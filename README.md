@@ -16,7 +16,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| [`courses/chmb42`](./courses/chmb42/) | UTSC CHMB42 有机化学 II：大纲（2026 夏、2015 冬）、CHMB41 复习清单、第 4 讲红外光谱、2010/2018/2019/2022 夏季期末与答案、FSG 练习、实验 4 资料与报告模板。在线目录：[`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
+| [`courses/chmb42`](./courses/chmb42/) | UTSC CHMB42 有机化学 II：大纲（2026 夏、2015 冬）、CHMB41 复习清单、第 4 讲红外光谱、2010/2018/2019/2022 夏季期末与答案、FSG 练习、实验 4 资料、报告模板与本人报告、研究信息图。在线目录：[`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
 
 ## 结构
 

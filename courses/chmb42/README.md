@@ -39,8 +39,11 @@ UTSC CHMB42（Organic Chemistry II）的原始课程资料，按用途分目录�
 |---|---|
 | [CHMB42 LSS 4 2025 Winter.pdf](./labs/CHMB42%20LSS%204%202025%20Winter.pdf) | 2025 冬 Lab Skill Seminar 4：实验 4 苯偶酰（benzil）还原与 TLC |
 | [CHMB42 Lab Report Template_2025.docx](./labs/CHMB42%20Lab%20Report%20Template_2025.docx) | 2025 实验报告模板（Word） |
+| [Fu's Lab Report 2025.pdf](./labs/Fu's%20Lab%20Report%202025.pdf) | 本人实验 4 报告：苯偶酰还原合成 meso-氢化安息香与表征（15 页，定稿） |
+| [CHMB42 Lab Report 2025.pdf](./labs/CHMB42%20Lab%20Report%202025.pdf) | 同一份报告早两分钟导出的版本，只有参考文献和附录的分页不同 |
+| [CHMB42 Fu Jiasheng.pdf](./labs/CHMB42%20Fu%20Jiasheng.pdf) | 本人研究信息图：胆碱酯酶检测，微型电化学传感器 vs Ellman 比色法 |
 
 ## 收录说明
 
 - 2010 期末另有一份 `.doc` 原件，内容与 PDF 相同，只收 PDF。
-- 个人作业（实验报告、海报）和整本教材（Ackroyd 等 *Organic Chemistry Mechanistic Patterns*，234 MB，超过 GitHub 单文件 100 MB 上限且有版权）不放在公开库里，只在私人云端备份。
+- 整本教材（Ackroyd、Bruice 7e、《基础有机化学》第四版上下册与习题解析）有版权，且多本超过 GitHub 单文件 100 MB 上限，不放在公开库里，只在私人云端备份。
