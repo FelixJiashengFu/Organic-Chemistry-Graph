@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="UTSC CHMB42 有机化学 II 课程资料：大纲、讲义、往年期末与答案、学习小组练习、实验资料。">
+<title>CHMB42 课程资料｜Organic Chemistry Graph</title>
+<style>
+:root{
+  --paper:#f6f5f1; --surface:#ffffff; --surface-2:#efede7;
+  --ink:#1c1e22; --ink-soft:#5c6068; --rule:#dbd7cc;
+  --accent:#c23b28; --wash:#f6e3de; --link:#2a66ad; --arrow:#e24b4a;
+  --p-fill:#eeedfe; --p-line:#534ab7; --t-fill:#e1f5ee; --t-line:#0f6e56;
+  --display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,"Times New Roman","STSong","SimSun",serif;
+  --body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,"Liberation Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#111316; --surface:#181b20; --surface-2:#1f2329; --ink:#e9e7e2; --ink-soft:#9ca1a9; --rule:#2c3138;
+  --accent:#ff7b62; --wash:#2f1a16; --link:#6ea8ff; --arrow:#ff6b66;
+  --p-fill:#3c3489; --p-line:#afa9ec; --t-fill:#085041; --t-line:#5dcaa5; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding-inline:20px}
+i{font-style:italic}
+header{padding-block:56px 40px;border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin:0 0 30px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,6.5vw,52px);line-height:1.15;letter-spacing:-.01em;margin:0 0 18px;text-wrap:balance}
+header p{color:var(--ink-soft);max-width:62ch;margin:0;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.legend li{font-size:12.5px;background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:4px 13px 4px 10px;display:inline-flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:13px;height:13px;border-radius:50%}
+.sw-p{background:var(--p-fill);border:1px solid var(--p-line)}
+.sw-t{background:var(--t-fill);border:1px solid var(--t-line)}
+.sw-a{width:22px;height:0;border-radius:0;border-top:2px solid var(--arrow)}
+main{padding-block:40px 20px}
+.group{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--ink-soft);margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+a.card{display:block;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:7px;padding:22px 24px;text-decoration:none;color:inherit;min-width:0}
+a.card:hover{background:var(--surface-2)}
+a.card:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--accent);background:var(--wash);padding:3px 8px;border-radius:4px;display:inline-block}
+a.card h2{font-family:var(--display);font-weight:600;font-size:21px;line-height:1.4;margin:14px 0 8px}
+a.card p{color:var(--ink-soft);font-size:13.5px;margin:0 0 14px}
+.open{color:var(--accent);font-size:13px;font-weight:600}
+.count{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin:34px 0 0}
+.note{background:var(--surface-2);border-left:3px solid var(--rule);padding:14px 18px;margin:20px 0 0;font-size:13px;color:var(--ink-soft)}
+footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;font-size:12px;color:var(--ink-soft)}
+
+.list{list-style:none;margin:0 0 34px;padding:0;display:grid;gap:10px}
+.list li{background:var(--surface);border:1px solid var(--rule);border-radius:7px;padding:12px 16px;min-width:0}
+.list a{color:var(--link);text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+.list a:hover{text-decoration:underline}
+.list span{display:block;color:var(--ink-soft);font-size:13px}
+.back{font-size:13px;color:var(--link);text-decoration:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="brand"><a class="back" href="../../index.html">← ORGANIC CHEMISTRY GRAPH</a></p>
+  <h1>CHMB42 有机化学 II<br>课程资料</h1>
+  <p>UTSC CHMB42 的原始课程文件，按用途分组，文件名保留原名。点开即下载或在浏览器里查看。</p>
+</div></header>
+<main class="wrap">
+  <p class="group">01 / 课程信息</p>
+  <ul class="list">
+    <li><a href="./course-info/CHMB42%20syllabus%20-%20Summer%202026.pdf">CHMB42 syllabus - Summer 2026.pdf</a><span>2026 夏季学期大纲 · 6 页</span></li>
+    <li><a href="./course-info/CHMB42%20W15.pdf">CHMB42 W15.pdf</a><span>2015 冬季学期大纲 · 10 页</span></li>
+    <li><a href="./course-info/CHMB41%20Review%20-%202026%20version.pdf">CHMB41 Review - 2026 version.pdf</a><span>上 CHMB42 前要复习的 CHMB41 清单：共振、杂化、酸碱、碳正离子、SN1/SN2、E1/E2</span></li>
+    <li><a href="./course-info/CHMB42%20Clematis%20Guide%20to%20Sharing%20and%20Submitting%20Infographic.pdf">CHMB42 Clematis Guide to Sharing and Submitting Infographic.pdf</a><span>信息图作业在 Clematis Discord 上分享与提交的指南 · 23 页</span></li>
+  </ul>
+  <p class="group">02 / 讲义</p>
+  <ul class="list">
+    <li><a href="./lectures/Lecture%204%20B42%202025_IR.pdf">Lecture 4 B42 2025_IR.pdf</a><span>第 4 讲 红外光谱 · 41 页：特征吸收带、峰强峰形、红外非活性振动、谱图解析</span></li>
+  </ul>
+  <p class="group">03 / 往年期末</p>
+  <ul class="list">
+    <li><a href="./exams/CHMB42%20Final%20exam%202010%20summer.pdf">CHMB42 Final exam 2010 summer.pdf</a><span>2010 夏 · 180 分钟 · 150 分 · 无答案</span></li>
+    <li><a href="./exams/Summer%202018%20final%20exam.pdf">Summer 2018 final exam.pdf</a><span>2018 夏 · 试卷</span></li>
+    <li><a href="./exams/Summer%202018%20final%20exam%20-%20answers.pdf">Summer 2018 final exam - answers.pdf</a><span>2018 夏 · 答案</span></li>
+    <li><a href="./exams/Summer%202019%20final%20exam.pdf">Summer 2019 final exam.pdf</a><span>2019 夏 · 试卷</span></li>
+    <li><a href="./exams/Summer%202019%20Final%20Exam%20-%20solutions.pdf">Summer 2019 Final Exam - solutions.pdf</a><span>2019 夏 · 答案（实验题未给）</span></li>
+    <li><a href="./exams/Summer%202022%20final%20exam.pdf">Summer 2022 final exam.pdf</a><span>2022 夏 · 试卷</span></li>
+    <li><a href="./exams/Summer%202022%20final%20exam%20-%20SOLUTIONS.pdf">Summer 2022 final exam - SOLUTIONS.pdf</a><span>2022 夏 · 答案</span></li>
+  </ul>
+  <p class="group">04 / 学习小组</p>
+  <ul class="list">
+    <li><a href="./study-groups/CHMB42-FSG-Week-11.pdf">CHMB42-FSG-Week-11.pdf</a><span>第 11 周 FSG 练习：吡咯、吡啶等芳香杂环的酸碱性与反应</span></li>
+  </ul>
+  <p class="group">05 / 实验</p>
+  <ul class="list">
+    <li><a href="./labs/CHMB42%20LSS%204%202025%20Winter.pdf">CHMB42 LSS 4 2025 Winter.pdf</a><span>2025 冬 Lab Skill Seminar 4：苯偶酰还原与 TLC</span></li>
+    <li><a href="./labs/CHMB42%20Lab%20Report%20Template_2025.docx">CHMB42 Lab Report Template_2025.docx</a><span>2025 实验报告模板（Word）</span></li>
+  </ul>
+  <p class="count">共 15 个文件</p>
+  <div class="note">个人作业和整本教材不在公开库里。</div>
+</main>
+<footer><div class="wrap">Organic Chemistry Graph · courses/chmb42</div></footer>
+</body>
+</html>

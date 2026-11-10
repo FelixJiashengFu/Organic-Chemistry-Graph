@@ -12,6 +12,12 @@
 | [`birch-anisic-acid-animation`](./topics/birch-anisic-acid-animation/) | 同一路线的 13 幕 2D 机理动画，每个原子全程可追踪 | 关键帧插值、弯箭头逐笔画出、逐幕守恒核验 |
 | [`ruo4-phenyl-to-cooh`](./topics/ruo4-phenyl-to-cooh/) | 环己基苯 → 环己甲酸（RuCl₃ / NaIO₄）：11 帧分步机理 + 9 幕 3D 球棍动画，Ru 价态与 28 个电子记账 | RuO₄ 催化氧化、[3+2] 环加成、钌酸酯碎裂、芳环降解、氧化脱羧、Sharpless 条件 |
 
+## 课程资料
+
+| 目录 | 内容 |
+|---|---|
+| [`courses/chmb42`](./courses/chmb42/) | UTSC CHMB42 有机化学 II：大纲（2026 夏、2015 冬）、CHMB41 复习清单、第 4 讲红外光谱、2010/2018/2019/2022 夏季期末与答案、FSG 练习、实验 4 资料与报告模板。在线目录：[`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
+
 ## 结构
 
 ```
@@ -19,6 +25,8 @@ Organic-Chemistry-Graph/
 ├── index.html                                   目录页（浅色／深色自适应）
 ├── README.md
 ├── .nojekyll
+├── courses/
+│   └── chmb42/                                  课程原始文件：index.html 目录页 + README.md + course-info/ lectures/ exams/ study-groups/ labs/
 └── topics/
     ├── birch-anisic-acid-steps/
     │   ├── index.html                           单文件专题页，可离线打开（由 source/build.mjs 生成）
