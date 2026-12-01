@@ -1,0 +1,279 @@
+{
+  "id": "fischer-esterification",
+  "title": "Fischer 酯化：乙酸 + 乙醇 → 乙酸乙酯",
+  "title_en": "Fischer esterification: acetic acid + ethanol → ethyl acetate (acid-catalysed, PADPED)",
+  "summary": "酸催化下羧酸与醇缩合成酯。共 6 步、每步一对弯箭头（共 12 根），依次是：质子化（P）、加成（A）、去质子（D）、质子化（P）、消除（E）、去质子（D），合称 **PADPED**。紫圈追踪羰基碳 C1，青圈追踪乙醇氧 O4——它最终留在酯里，离开的水分子带走的是原羧基上的 O3。H₃O⁺ 在第 1 帧消耗、第 7 帧再生，是催化剂。",
+  "highlight": {
+    "1": "purple",
+    "4": "teal"
+  },
+  "frames": [
+    {
+      "title": "羰基氧质子化",
+      "layer": "literature",
+      "caption": "羰基氧 O2 用一对孤对电子夺取 H₃O⁺ 上的质子 H9；O5–H9 键的电子回到 O5，H₃O⁺ 变回水。质子化后羰基碳更缺电子，才能被弱亲核的乙醇进攻。",
+      "species": [
+        {
+          "id": "etoh",
+          "smiles": "CC[O:4][H:6]",
+          "label": "乙醇 ethanol"
+        },
+        {
+          "id": "acid",
+          "smiles": "C[C:1](=[O:2])[OH:3]",
+          "label": "乙酸 acetic acid",
+          "flipX": true
+        },
+        {
+          "id": "h3o",
+          "smiles": "[H:9][OH2+:5]",
+          "label": "H₃O⁺"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "acid:2",
+          "to": "h3o:9"
+        },
+        {
+          "from": [
+            "h3o:9",
+            "h3o:5"
+          ],
+          "to": "h3o:5"
+        }
+      ]
+    },
+    {
+      "title": "乙醇氧进攻羰基碳",
+      "layer": "literature",
+      "caption": "乙醇氧 O4 的孤对电子进攻 C1；C1=O2 的 π 电子回到 O2，抵消它的正电荷。C1 由平面三角形变为四面体。",
+      "species": [
+        {
+          "id": "acidH",
+          "smiles": "C[C:1](=[O+:2][H:9])[OH:3]",
+          "label": "质子化的羧酸"
+        },
+        {
+          "id": "etoh",
+          "smiles": "CC[O:4][H:6]",
+          "label": "乙醇"
+        },
+        {
+          "id": "w",
+          "smiles": "[OH2:5]",
+          "label": "水"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "etoh:4",
+          "to": "acidH:1"
+        },
+        {
+          "from": [
+            "acidH:1",
+            "acidH:2"
+          ],
+          "to": "acidH:2"
+        }
+      ]
+    },
+    {
+      "title": "氧鎓去质子",
+      "layer": "literature",
+      "caption": "四面体中间体上 O4 带正电。水夺走 H6，O4–H6 键的电子留给 O4，得到中性的四面体中间体。",
+      "species": [
+        {
+          "id": "tet",
+          "smiles": "C[C:1]([OH:3])([O:2][H:9])[O+:4]([H:6])CC",
+          "label": "四面体氧鎓离子"
+        },
+        {
+          "id": "w",
+          "smiles": "[OH2:5]",
+          "label": "水"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "w:5",
+          "to": "tet:6"
+        },
+        {
+          "from": [
+            "tet:6",
+            "tet:4"
+          ],
+          "to": "tet:4"
+        }
+      ]
+    },
+    {
+      "title": "羟基质子化，造好离去基团",
+      "layer": "literature",
+      "caption": "H₃O⁺ 把质子 H6 交给 O3。O3H 变成 O3H₂⁺，以中性水的形式离去要容易得多（OH⁻ 是很差的离去基团）。真实体系中三个氧之间的质子交换都很快，这里画的是通向产物的那一条。",
+      "species": [
+        {
+          "id": "tet",
+          "smiles": "C[C:1]([OH:3])([O:2][H:9])[O:4]CC",
+          "label": "中性四面体中间体"
+        },
+        {
+          "id": "h3o",
+          "smiles": "[H:6][OH2+:5]",
+          "label": "H₃O⁺"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "tet:3",
+          "to": "h3o:6"
+        },
+        {
+          "from": [
+            "h3o:6",
+            "h3o:5"
+          ],
+          "to": "h3o:5"
+        }
+      ]
+    },
+    {
+      "title": "消除水，重建 C=O",
+      "layer": "literature",
+      "caption": "O2 的孤对电子回推形成 C1=O2 π 键，同时 C1–O3 键断开，电子随 O3 带走：离去的是一分子水（O3、H6 与 O3 上原有的 H）。",
+      "species": [
+        {
+          "id": "tet",
+          "smiles": "C[C:1]([OH+:3][H:6])([O:2][H:9])[O:4]CC",
+          "label": "O3 质子化的中间体"
+        },
+        {
+          "id": "w",
+          "smiles": "[OH2:5]",
+          "label": "水"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "tet:2",
+          "to": [
+            "tet:2",
+            "tet:1"
+          ]
+        },
+        {
+          "from": [
+            "tet:1",
+            "tet:3"
+          ],
+          "to": "tet:3"
+        }
+      ]
+    },
+    {
+      "title": "去质子，得到酯并再生催化剂",
+      "layer": "literature",
+      "caption": "水夺走 O2 上的 H9，得到乙酸乙酯，H₃O⁺ 再生。整步可逆：用过量乙醇或蒸出水（Dean–Stark）把平衡推向酯。",
+      "species": [
+        {
+          "id": "esterH",
+          "smiles": "C[C:1](=[O+:2][H:9])[O:4]CC",
+          "label": "质子化的酯"
+        },
+        {
+          "id": "w",
+          "smiles": "[OH2:5]",
+          "label": "水"
+        },
+        {
+          "id": "lv",
+          "smiles": "[OH:3][H:6]",
+          "label": "离去的水"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "w:5",
+          "to": "esterH:9"
+        },
+        {
+          "from": [
+            "esterH:9",
+            "esterH:2"
+          ],
+          "to": "esterH:2"
+        }
+      ]
+    },
+    {
+      "title": "产物：乙酸乙酯 + 水",
+      "layer": "exact",
+      "caption": "净反应 CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O；H₃O⁺ 前后不变。青圈 O4 是酯的烷氧基氧——这正是 ¹⁸O 标记实验看到的：醇的氧进入酯，羧酸的羟基氧进入水。",
+      "species": [
+        {
+          "id": "ester",
+          "smiles": "C[C:1](=[O:2])[O:4]CC",
+          "label": "乙酸乙酯 ethyl acetate"
+        },
+        {
+          "id": "water",
+          "smiles": "[OH:3][H:6]",
+          "label": "水 water"
+        },
+        {
+          "id": "h3o",
+          "smiles": "[H:9][OH2+:5]",
+          "label": "H₃O⁺（再生）"
+        }
+      ]
+    }
+  ],
+  "notes": "**为什么叫 PADPED**：P = protonation，A = addition，D = deprotonation，E = elimination。酸催化的羧酸衍生物取代（酯化、酯水解、酰胺水解）都走这一套。\n**电子账**：每一帧之间的键级增减都由弯箭头推出、再与下一帧画出的结构对照；7 帧的体系总组成始终是 C₄H₁₃O₄⁺。",
+  "glossary": [
+    {
+      "zh": "酯化",
+      "en": "esterification",
+      "note": "羧酸 + 醇 → 酯 + 水"
+    },
+    {
+      "zh": "质子化 / 去质子化",
+      "en": "protonation / deprotonation",
+      "note": "动词 protonate / deprotonate"
+    },
+    {
+      "zh": "四面体中间体",
+      "en": "tetrahedral intermediate"
+    },
+    {
+      "zh": "离去基团",
+      "en": "leaving group"
+    },
+    {
+      "zh": "氧鎓离子",
+      "en": "oxonium ion"
+    },
+    {
+      "zh": "亲核加成–消除",
+      "en": "nucleophilic addition–elimination"
+    },
+    {
+      "zh": "酸催化",
+      "en": "acid catalysis",
+      "note": "动词 catalyse"
+    },
+    {
+      "zh": "同位素标记",
+      "en": "isotopic labelling"
+    }
+  ],
+  "references": [
+    {
+      "text": "E. Fischer, A. Speier, Darstellung der Ester. Ber. Dtsch. Chem. Ges. 1895, 28, 3252–3258."
+    },
+    {
+      "text": "J. Clayden, N. Greeves, S. Warren, Organic Chemistry, 2nd ed., Oxford University Press, 2012, Ch. 10."
+    }
+  ]
+}

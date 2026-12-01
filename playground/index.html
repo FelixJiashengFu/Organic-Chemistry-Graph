@@ -1,0 +1,2717 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="在浏览器里输入 SMILES：现场画骨架式、算分子式 / 分子量 / 不饱和度、逐原子电子账，并检查反应式守恒。离线可用。">
+<title>结构式工作台｜有机化学图解</title>
+<style>
+:root{--paper:#f6f5f1;--surface:#fff;--surface-2:#efede7;--ink:#1c1e22;--ink-soft:#5c6068;--rule:#dbd7cc;--accent:#c23b28;--wash:#f6e3de;--link:#2a66ad;--arrow:#e24b4a;--ok:#1f7a4d;--warn:#a5640b;--bad:#c23b28;
+--p-fill:#eeedfe;--p-line:#534ab7;--t-fill:#e1f5ee;--t-line:#0f6e56;--a-fill:#fdf1d8;--a-line:#a5640b;--b-fill:#e3eefc;--b-line:#2a66ad;
+--display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;--body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#111316;--surface:#181b20;--surface-2:#1f2329;--ink:#e9e7e2;--ink-soft:#9ca1a9;--rule:#2c3138;--accent:#ff7b62;--wash:#2f1a16;--link:#6ea8ff;--arrow:#ff6b66;--ok:#5dcaa5;--warn:#f0b45a;--bad:#ff7b62;--p-fill:#3c3489;--p-line:#afa9ec;--t-fill:#085041;--t-line:#5dcaa5;--a-fill:#4a3510;--a-line:#f0b45a;--b-fill:#173459;--b-line:#6ea8ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7}
+.wrap{max-width:960px;margin:0 auto;padding-inline:16px}
+header{padding-block:40px 24px;border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin:0 0 18px}.brand a{color:inherit;text-decoration:none}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5vw,40px);margin:0 0 8px}
+header p{color:var(--ink-soft);margin:0;max-width:66ch}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin:32px 0 10px}
+label{display:block;font-size:13px;color:var(--ink-soft);margin:0 0 4px}
+input[type=text]{width:100%;font:15px var(--mono);padding:9px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--ink)}
+input[type=text]:focus{outline:2px solid var(--link);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 220px;gap:12px}
+@media (max-width:640px){.row{grid-template-columns:1fr}}
+.opts{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:13px;color:var(--ink-soft)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.ex button{font:12px var(--body);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 11px;cursor:pointer}
+.ex button:hover{background:var(--surface-2)}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;margin-top:14px}
+.fig{text-align:center;overflow-x:auto;min-height:120px}
+.fig svg{max-width:100%;height:auto}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv div{background:var(--surface-2);border-radius:6px;padding:8px 10px}.kv b{display:block;font-size:11px;color:var(--ink-soft);font-weight:400}.kv span{font-family:var(--mono);font-size:15px}
+ul.is{list-style:none;padding:0;margin:12px 0 0;font-size:13.5px}
+ul.is li{padding:3px 0 3px 22px;position:relative}ul.is li::before{position:absolute;left:4px;font-weight:700}
+ul.is .error::before{content:"✗";color:var(--bad)}ul.is .warning::before{content:"!";color:var(--warn)}ul.is .info::before{content:"i";color:var(--link)}ul.is .pass::before{content:"✓";color:var(--ok)}
+ul.nt{margin-top:4px;font-size:12.5px;color:var(--ink-soft)}ul.nt:empty{display:none}
+.err{color:var(--bad);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}th,td{border:1px solid var(--rule);padding:4px 8px;text-align:left}th{background:var(--surface-2);font-weight:600}
+.tw{overflow-x:auto}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:0 4px;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:44px;padding-block:20px 44px;font-size:12px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="brand"><a href="../index.html">ORGANIC CHEMISTRY GRAPH</a></p>
+<h1>结构式工作台</h1>
+<p>输入 SMILES，现场画出骨架式，并由同一份数据算出分子式、分子量、不饱和度（与共振式写法无关）与逐原子电子账（非键电子 = 价电子 − 形式电荷 − 键级和）。原子映射号（如 <code>[OH:3]</code>）可加彩色追踪圈。所有计算都在本页完成，离线可用。</p>
+</div></header>
+<main class="wrap">
+<h2>分子</h2>
+<div class="row">
+<div><label for="smi">SMILES</label><input type="text" id="smi" value="COc1ccccc1C(=O)O" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
+<div><label for="hl">追踪圈（映射号:颜色）</label><input type="text" id="hl" value="" placeholder="1:purple,4:teal" spellcheck="false"></div>
+</div>
+<div class="opts"><label><input type="checkbox" id="lp" checked> 孤对电子</label><label><input type="checkbox" id="mp"> 显示映射号</label></div>
+<div class="ex" id="ex"></div>
+<div class="card"><div class="fig" id="fig"></div><div class="kv" id="kv"></div><ul class="is" id="is"></ul><ul class="is nt" id="nt"></ul>
+<details><summary style="cursor:pointer;font-size:13px;color:var(--ink-soft);margin-top:10px">逐原子电子账</summary><div class="tw"><table id="tb"></table></div></details></div>
+
+<h2>反应守恒</h2>
+<label for="rx">反应 SMILES（反应物&gt;&gt;产物，或 反应物&gt;试剂&gt;产物）</label>
+<input type="text" id="rx" value="CC(=O)O.OCC>>CC(=O)OCC.O" spellcheck="false" autocomplete="off">
+<div class="card" id="rxo"></div>
+</main>
+<footer><div class="wrap">Organic Chemistry Graph 机理引擎 · 与 MCP 服务器、Agent Skill 共用同一份代码（core/）</div></footer>
+<script>
+// ── core/elements.js ──
+// 元素表：平均原子量（IUPAC 2021 常用值）、最丰同位素单同位素质量、主族族号、周期；
+// 另附常用同位素的精确质量（同位素标记 [13C]、[2H]、[18O] 用）。
+// group 只对主族元素有意义（1、2、13–18）；过渡金属 group = 0，不做价键 / 八隅体检查。
+
+const T = [
+  // sym, Z, avg mass, monoisotopic, group, period
+  ['H', 1, 1.008, 1.0078250319, 1, 1],
+  ['He', 2, 4.0026, 4.0026032545, 18, 1],
+  ['Li', 3, 6.94, 7.0160034366, 1, 2],
+  ['Be', 4, 9.0122, 9.012183065, 2, 2],
+  ['B', 5, 10.81, 11.0093053645, 13, 2],
+  ['C', 6, 12.011, 12.0, 14, 2],
+  ['N', 7, 14.007, 14.0030740048, 15, 2],
+  ['O', 8, 15.999, 15.9949146196, 16, 2],
+  ['F', 9, 18.998, 18.9984031627, 17, 2],
+  ['Ne', 10, 20.180, 19.9924401762, 18, 2],
+  ['Na', 11, 22.990, 22.989769282, 1, 3],
+  ['Mg', 12, 24.305, 23.985041697, 2, 3],
+  ['Al', 13, 26.982, 26.98153853, 13, 3],
+  ['Si', 14, 28.085, 27.9769265347, 14, 3],
+  ['P', 15, 30.974, 30.9737619984, 15, 3],
+  ['S', 16, 32.06, 31.9720711744, 16, 3],
+  ['Cl', 17, 35.45, 34.968852682, 17, 3],
+  ['Ar', 18, 39.95, 39.9623831237, 18, 3],
+  ['K', 19, 39.098, 38.9637064864, 1, 4],
+  ['Ca', 20, 40.078, 39.962590863, 2, 4],
+  ['Ti', 22, 47.867, 47.9479463, 0, 4],
+  ['V', 23, 50.942, 50.9439595, 0, 4],
+  ['Cr', 24, 51.996, 51.9405075, 0, 4],
+  ['Mn', 25, 54.938, 54.9380451, 0, 4],
+  ['Fe', 26, 55.845, 55.9349375, 0, 4],
+  ['Co', 27, 58.933, 58.933195, 0, 4],
+  ['Ni', 28, 58.693, 57.9353429, 0, 4],
+  ['Cu', 29, 63.546, 62.9295975, 0, 4],
+  ['Zn', 30, 65.38, 63.9291422, 0, 4],
+  ['Ga', 31, 69.723, 68.9255736, 13, 4],
+  ['Ge', 32, 72.630, 73.9211778, 14, 4],
+  ['As', 33, 74.922, 74.9215965, 15, 4],
+  ['Se', 34, 78.971, 79.9165213, 16, 4],
+  ['Br', 35, 79.904, 78.9183371, 17, 4],
+  ['Kr', 36, 83.798, 83.911507, 18, 4],
+  ['Rb', 37, 85.468, 84.911789738, 1, 5],
+  ['Sr', 38, 87.62, 87.9056121, 2, 5],
+  ['Zr', 40, 91.224, 89.9047044, 0, 5],
+  ['Mo', 42, 95.95, 97.9054082, 0, 5],
+  ['Ru', 44, 101.07, 101.9043493, 0, 5],
+  ['Rh', 45, 102.91, 102.905504, 0, 5],
+  ['Pd', 46, 106.42, 105.903486, 0, 5],
+  ['Ag', 47, 107.87, 106.905097, 0, 5],
+  ['Cd', 48, 112.41, 113.9033585, 0, 5],
+  ['In', 49, 114.82, 114.903878, 13, 5],
+  ['Sn', 50, 118.71, 119.9021947, 14, 5],
+  ['Sb', 51, 121.76, 120.9038157, 15, 5],
+  ['Te', 52, 127.60, 129.9062244, 16, 5],
+  ['I', 53, 126.90, 126.904473, 17, 5],
+  ['Xe', 54, 131.29, 131.9041535, 18, 5],
+  ['Cs', 55, 132.91, 132.905451933, 1, 6],
+  ['Ba', 56, 137.33, 137.9052472, 2, 6],
+  ['Ce', 58, 140.12, 139.9054387, 0, 6],
+  ['W', 74, 183.84, 183.9509312, 0, 6],
+  ['Os', 76, 190.23, 191.9614807, 0, 6],
+  ['Ir', 77, 192.22, 192.9629264, 0, 6],
+  ['Pt', 78, 195.08, 194.9647911, 0, 6],
+  ['Au', 79, 196.97, 196.9665687, 0, 6],
+  ['Hg', 80, 200.59, 201.970643, 0, 6],
+  ['Tl', 81, 204.38, 204.9744275, 13, 6],
+  ['Pb', 82, 207.2, 207.9766521, 14, 6],
+  ['Bi', 83, 208.98, 208.9803987, 15, 6],
+];
+
+const ELEMENTS = {};
+for (const [sym, Z, mass, mono, group, period] of T) ELEMENTS[sym] = { sym, Z, mass, mono, group, period };
+
+const isElement = s => Object.prototype.hasOwnProperty.call(ELEMENTS, s);
+
+// 主族元素的价电子数（第 1 周期 = 原子序数：H 1、He 2；1、2 族 = 族号；13–18 族 = 族号 − 10）；过渡金属返回 null
+function valenceElectrons(sym) {
+  const e = ELEMENTS[sym];
+  if (!e || !e.group) return null;
+  if (e.period === 1) return e.Z;
+  return e.group <= 2 ? e.group : e.group - 10;
+}
+
+// 主族元素的标准（最低）化合价：价电子 ≤ 4 取价电子数（H、Li、B、C、Si…），否则取 8 − 价电子（N 3、O 2、F 1、Ne 0），
+// 第 1 周期取 2 − 价电子（H 1、He 0）。不饱和度公式 Ω = 1 + ½Σnᵢ(vᵢ − 2) 用的就是它；过渡金属返回 null。
+function standardValence(sym) {
+  const ve = valenceElectrons(sym);
+  if (ve == null) return null;
+  if (ELEMENTS[sym].period === 1) return 2 - ve;
+  return ve <= 4 ? ve : 8 - ve;
+}
+
+// 常用同位素的精确质量（u，AME2020 / NIST）：键 = 质量数。
+// 未列出的同位素：质量数等于最丰同位素时用元素表的单同位素质量，否则只能按质量数近似（chem.js 会给 warning）。
+const ISOTOPE_MASS = {
+  H: { 1: 1.00782503223, 2: 2.01410177812, 3: 3.0160492779 },
+  He: { 3: 3.0160293201, 4: 4.00260325413 },
+  Li: { 6: 6.0151228874, 7: 7.0160034366 },
+  B: { 10: 10.01293695, 11: 11.00930536 },
+  C: { 11: 11.0114336, 12: 12, 13: 13.00335483507, 14: 14.0032419884 },
+  N: { 13: 13.00573861, 14: 14.00307400443, 15: 15.00010889888 },
+  O: { 15: 15.0030656, 16: 15.99491461957, 17: 16.9991317565, 18: 17.99915961286 },
+  F: { 18: 18.0009373, 19: 18.99840316273 },
+  Ne: { 20: 19.9924401762, 21: 20.993846685, 22: 21.991385114 },
+  Mg: { 24: 23.985041697, 25: 24.985836976, 26: 25.982592968 },
+  Si: { 28: 27.97692653465, 29: 28.9764946649, 30: 29.973770136 },
+  P: { 31: 30.97376199842, 32: 31.97390764 },
+  S: { 32: 31.9720711744, 33: 32.9714589098, 34: 33.967867004, 35: 34.96903231, 36: 35.96708071 },
+  Cl: { 35: 34.968852682, 37: 36.965902602 },
+  K: { 39: 38.9637064864, 40: 39.963998166, 41: 40.9618252579 },
+  Br: { 79: 78.9183376, 81: 80.9162897 },
+  I: { 125: 124.9046294, 127: 126.9044719, 131: 130.9061263 },
+};
+
+// 同位素质量数是否可能存在：质量数不小于质子数，也不会大得离谱（已知最重的同位素都在 3Z + 10 以内）
+function isotopePossible(sym, A) {
+  const e = ELEMENTS[sym];
+  return !!e && Number.isInteger(A) && A >= e.Z && A <= 3 * e.Z + 10;
+}
+
+// 同位素精确质量；最丰同位素直接用元素表的单同位素质量（保证 [12C] 与 C 算出同一个数），
+// 表里没有的其他同位素返回 null
+function isotopeMass(sym, A) {
+  const e = ELEMENTS[sym];
+  if (!e) return null;
+  if (A === Math.round(e.mono)) return e.mono;
+  const t = ISOTOPE_MASS[sym];
+  return t && t[A] != null ? t[A] : null;
+}
+
+// ── core/smiles.js ──
+// SMILES → 分子图。支持：有机子集原子、方括号原子（同位素 / 氢数 / 电荷 / 原子映射号）、
+// 分支、环闭合（含 %nn）、点号分隔的多组分、芳香小写原子（自动凯库勒化）。立体标记 @ / \ 只读不存。
+// 也接受对象格式 { atoms: [...], bonds: [...] }（见 normalizeMol）。纯函数，不碰 DOM。
+// 写法不合法时一律抛 ChemError，不猜：电荷混写（[C+-]）、连续两个键符号（C==C、C=#C）、悬空的键符号（=C、C=、C=(O)）、不存在的同位素（[1C]）。
+
+const ORGANIC = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1], Br: [1], I: [1] };
+const AROM_SYM = { b: 'B', c: 'C', n: 'N', o: 'O', p: 'P', s: 'S', se: 'Se', as: 'As' };
+
+class ChemError extends Error {
+  constructor(msg, detail) { super(msg); this.name = 'ChemError'; this.detail = detail; }
+}
+
+// 同位素质量数的合理性：质量数不能小于质子数（[1C]），也不能大得离谱（[300C]）
+function checkIsotope(el, A, where) {
+  if (isotopePossible(el, A)) return A;
+  const Z = ELEMENTS[el].Z;
+  throw new ChemError(A < Z ? `同位素 ${A}${el} 不存在：质量数 ${A} 小于 ${el} 的质子数 ${Z}（${where}）` : `同位素 ${A}${el} 不存在：质量数 ${A} 对 ${el}（Z = ${Z}）来说大得不可能（${where}）`);
+}
+
+function parseBracket(body, where) {
+  // 电荷部分先宽松地取下来（[+-][+-数字]*），再单独校验，好给出明确的错误
+  const m = body.match(/^(\d+)?(se|as|[A-Z][a-z]?|[a-z]|\*)(@{1,2}(?:TH[12]|AL[12]|SP[123]|TB\d+|OH\d+)?)?(H\d*)?([+-][+\-\d]*)?(?::(\d+))?$/);
+  if (!m) throw new ChemError(`无法解析方括号原子 [${body}]（位置 ${where}）`);
+  let [, iso, sym, , hs, chs, map] = m;
+  let el = sym, aromatic = false;
+  if (AROM_SYM[sym]) { el = AROM_SYM[sym]; aromatic = true; }
+  if (sym === '*') el = '*';
+  else if (!isElement(el)) {
+    // "[CH4]" 之类不会走到这里；"[Co]" 是钴。两字母不是元素时退回一个字母
+    throw new ChemError(`未知元素 ${sym}（位置 ${where}）`);
+  }
+  let charge = 0;
+  if (chs) {
+    // 合法写法只有：+、++、+++…、+2；-、--、-2。正负号混写（+-、-+）或 ++2 都不对
+    if (!/^(?:[+-]\d+|\++|-+)$/.test(chs)) throw new ChemError(`方括号原子 [${body}] 的电荷 “${chs}” 写法不对：正电荷写 +、++ 或 +2，负电荷写 -、-- 或 -2（位置 ${where}）`);
+    const sign = chs[0] === '+' ? 1 : -1, rest = chs.slice(1);
+    charge = /^\d+$/.test(rest) ? sign * +rest : sign * chs.length;
+  }
+  return {
+    el, aromatic, bracket: true, charge,
+    h: hs ? (hs.length > 1 ? +hs.slice(1) : 1) : 0,
+    isotope: iso ? (el === '*' ? +iso : checkIsotope(el, +iso, `方括号原子 [${body}]，位置 ${where}`)) : undefined,
+    map: map ? +map : undefined,
+  };
+}
+
+// opts.kekuleBudget：凯库勒化的工作量上限（默认 KEKULE_BUDGET；测试里调小它来验证超限时抛 ChemError）
+function parseSmiles(smiles, opts) {
+  const s = String(smiles || '').trim();
+  if (!s) throw new ChemError('SMILES 为空');
+  if (/\s/.test(s)) throw new ChemError('SMILES 里不能有空格');
+  const atoms = [], bonds = [], stack = [], rings = {};
+  let i = 0, prev = null, pend = null, pendRaw = null; // pend：待用的键符号（/ \ 记作 -）；pendRaw：原样，用于报错
+  // 键符号后面只能紧跟原子或环闭合数字
+  const noPend = what => { if (pend != null) throw new ChemError(`键符号 “${pendRaw}” 后面紧跟着${what}（位置 ${i}）；键符号后面要直接写原子或环闭合数字`); };
+  const bondOf = sym => (sym === '=' ? 2 : sym === '#' ? 3 : sym === '$' ? 4 : 1);
+  const bondKeys = new Set();
+  const addBond = (a, b, sym) => {
+    if (a === b) throw new ChemError('原子不能和自己成键');
+    const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+    if (bondKeys.has(key)) throw new ChemError(`原子 ${a} 与 ${b} 之间重复成键`);
+    bondKeys.add(key);
+    const aromatic = sym === ':' || (sym == null && atoms[a].aromatic && atoms[b].aromatic);
+    bonds.push({ a, b, order: aromatic ? 1 : bondOf(sym), aromatic });
+  };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '(') { noPend('左括号'); if (prev == null) throw new ChemError(`分支前没有原子（位置 ${i}）`); stack.push(prev); i++; continue; }
+    if (c === ')') { noPend('右括号'); if (!stack.length) throw new ChemError(`多余的右括号（位置 ${i}）`); prev = stack.pop(); i++; continue; }
+    if (c === '.') { noPend('点号'); prev = null; i++; continue; }
+    if ('-=#$:/\\'.includes(c)) {
+      if (pend != null) throw new ChemError(`连续写了两个键符号 “${pendRaw}${c}”（位置 ${i}）；两个原子之间只能写一个键符号`);
+      if (prev == null) throw new ChemError(`键符号 “${c}” 前面没有原子（位置 ${i}）`);
+      pend = c === '/' || c === '\\' ? '-' : c; pendRaw = c; i++; continue;
+    }
+    if (/[0-9%]/.test(c)) {
+      let n;
+      if (c === '%') { n = s.substr(i + 1, 2); if (!/^\d\d$/.test(n)) throw new ChemError(`环闭合 %nn 格式不对（位置 ${i}）`); i += 3; }
+      else { n = c; i++; }
+      if (prev == null) throw new ChemError(`环闭合 ${n} 前没有原子`);
+      if (rings[n]) {
+        const r = rings[n];
+        if (r.bond && pend && r.bond !== pend) throw new ChemError(`环闭合 ${n} 两端的键型不一致`);
+        addBond(r.atom, prev, pend || r.bond);
+        delete rings[n];
+      } else rings[n] = { atom: prev, bond: pend };
+      pend = null;
+      continue;
+    }
+    let atom;
+    if (c === '[') {
+      const j = s.indexOf(']', i);
+      if (j < 0) throw new ChemError(`方括号没有闭合（位置 ${i}）`);
+      atom = parseBracket(s.slice(i + 1, j), i);
+      i = j + 1;
+    } else {
+      const two = s.substr(i, 2);
+      if (two === 'Cl' || two === 'Br') { atom = { el: two }; i += 2; }
+      else if (ORGANIC[c]) { atom = { el: c }; i++; }
+      else if (AROM_SYM[c] && 'bcnops'.includes(c)) { atom = { el: AROM_SYM[c], aromatic: true }; i++; }
+      else if (c === '*') { atom = { el: '*' }; i++; }
+      else throw new ChemError(`无法识别的字符 “${c}”（位置 ${i}）；有机子集之外的元素要写在方括号里，如 [Na+]`);
+      atom.bracket = false; atom.charge = 0; atom.h = null;
+    }
+    const idx = atoms.push(atom) - 1;
+    if (prev != null) addBond(prev, idx, pend);
+    pend = null;
+    prev = idx;
+  }
+  if (pend != null) throw new ChemError(`SMILES 以键符号 “${pendRaw}” 结尾，后面缺了原子`);
+  if (stack.length) throw new ChemError('括号没有闭合');
+  const open = Object.keys(rings);
+  if (open.length) throw new ChemError(`环闭合 ${open.join(', ')} 没有配对`);
+  if (atoms.some(a => a.el === '*')) throw new ChemError('不支持通配原子 *；请写出具体基团');
+  kekulize(atoms, bonds, opts && Number.isFinite(opts.kekuleBudget) ? opts.kekuleBudget : KEKULE_BUDGET);
+  fillHydrogens(atoms, bonds);
+  return finish({ atoms, bonds }, s);
+}
+
+// 每个原子的键级和（一次遍历算好；逐原子扫全部键是 O(原子数 × 键数)）
+function bondSums(atoms, bonds) {
+  const s = new Array(atoms.length).fill(0);
+  for (const b of bonds) { s[b.a] += b.order; s[b.b] += b.order; }
+  return s;
+}
+
+// 凯库勒化的工作量上限（扫一个原子 / 一根键各算一步）。算法是多项式的，500 字符以内的 SMILES 只用几千步
+// （52 环并苯、498 元环、六角形 C96H24 都在 2000 步以内）；上限只是最后一道保险：超了就抛 ChemError，而不是卡住。
+const KEKULE_BUDGET = 20000000;
+
+// 芳香体系 → 交替单双键（凯库勒式）＝ 在“需要分到一根双键的芳香原子”之间沿芳香键找完美匹配。
+//  1. 这些原子沿芳香键连成的块互不影响，逐块单独求解；先对所有块做快速判定（奇数个原子，或块是二分图而两侧个数不等，
+//     都不可能两两配成双键），哪块不行立即报错并点名其中的原子。旧版把所有块放在一起回溯，一块无解就要试遍
+//     其他块的全部组合：19 个苯环加一个环丙烯基就要几秒，24 个要几分钟。
+//  2. 每块用 Edmonds 带花算法求最大匹配，配不满就是确实无解（报出落单的原子）。
+//  3. 能配满时，按旧版回溯的顺序定下单双键：先做强制步（只剩一个可配对象的原子直接配上，直到没有为止），
+//     再在可选对象最少的原子上依次看它的选项，取第一个“配上之后剩下的原子仍能配满”的——用第 2 步的匹配作见证，
+//     换选项时找一条交替路改道即可判断，所以不需要回溯。得到的凯库勒式与旧版的回溯逐键相同
+//     （渲染出的双键、机理里指向某根 π 键的箭头都不变），而总工作量是多项式的。
+//  4. 总步数超过上限（默认 KEKULE_BUDGET）就抛 ChemError（芳香体系过于复杂），不会卡死。
+function kekulize(atoms, bonds, limit) {
+  const arom = atoms.map((a, i) => (a.aromatic ? i : -1)).filter(i => i >= 0);
+  if (!arom.length) return;
+  for (const b of bonds) if (b.aromatic && !(atoms[b.a].aromatic && atoms[b.b].aromatic)) throw new ChemError('芳香键只能连接两个芳香原子');
+  const sums = bondSums(atoms, bonds), multi = new Array(atoms.length).fill(false);
+  for (const b of bonds) if (!b.aromatic && b.order >= 2) multi[b.a] = multi[b.b] = true;
+  const need = new Set();
+  for (const i of arom) {
+    // 已经有显式双键 / 三键的芳香原子（环外 C=O，或直接写出的 c1=cc=cc=c1），p 轨道已经用在这根 π 键上，
+    // 不能再从芳香键里分到双键；否则 c1=cc=cc=c1 会被凯库勒化成六根双键。
+    if (multi[i]) continue;
+    const a = atoms[i], used = sums[i] + (a.bracket ? a.h : 0);
+    const eg = (ELEMENTS[a.el]?.group || 14) - (a.charge || 0);
+    const target = { 13: 3, 14: 4, 15: 3, 16: 2, 17: 1 }[eg];
+    if (target == null) continue;
+    let needs;
+    if (a.bracket) needs = target - used >= 1;
+    else if (a.el === 'C') needs = used <= 3;
+    else if (a.el === 'N' || a.el === 'P' || a.el === 'B') needs = used === 2;
+    else needs = false; // o、s 提供孤对电子
+    if (needs) need.add(i);
+  }
+  const nb = new Map();
+  for (const i of need) nb.set(i, []);
+  for (const b of bonds) if (b.aromatic && need.has(b.a) && need.has(b.b)) { nb.get(b.a).push(b); nb.get(b.b).push(b); }
+  // 按芳香键拆块；块内原子按序号升序（与旧版的扫描顺序一致）
+  const blocks = [], seen = new Set();
+  for (const s of need) {
+    if (seen.has(s)) continue;
+    const blk = [s];
+    seen.add(s);
+    for (let k = 0; k < blk.length; k++) for (const b of nb.get(blk[k])) {
+      const j = b.a === blk[k] ? b.b : b.a;
+      if (!seen.has(j)) { seen.add(j); blk.push(j); }
+    }
+    blocks.push(kekuleBlock(atoms, blk.sort((x, y) => x - y), nb));
+  }
+  const budget = { left: limit, limit }, pick = new Set();
+  for (const blk of blocks) blk.precheck(budget); // 先把一眼就无解的块挑出来，不必先解完前面的块
+  for (const blk of blocks) blk.solve(budget, pick);
+  for (const b of bonds) if (b.aromatic) b.order = pick.has(b) ? 2 : 1;
+}
+
+// 报错时点名原子：芳香原子写成小写（与 SMILES 一致），# 后是原子在 SMILES 里的序号（从 0 数起）
+function kekuleNames(atoms, idxs) {
+  const name = i => { const a = atoms[i]; return `${a.aromatic ? a.el.toLowerCase() : a.el}${a.map != null ? ':' + a.map : ''}#${i}`; };
+  return idxs.slice(0, 8).map(name).join('、') + (idxs.length > 8 ? ' 等' : '');
+}
+
+// 一个块的凯库勒化。blk：块内原子（全局序号，升序）；nb：原子 → 能分到双键的芳香键。块内一律用局部序号。
+function kekuleBlock(atoms, blk, nb) {
+  const n = blk.length, loc = new Map(blk.map((g, k) => [g, k]));
+  const adj = blk.map(g => nb.get(g).map(b => ({ j: loc.get(b.a === g ? b.b : b.a), b })));
+  const where = `原子 ${kekuleNames(atoms, blk)}（共 ${n} 个，都需要分到一根双键，沿芳香键连成一块）`;
+  // detail.atoms：这一块的原子（全局序号）；detail.unmatched：最大匹配里落单的原子
+  const fail = (why, unmatched) => new ChemError(`芳香体系无法写成凯库勒式：${where}${why}；检查吡咯型 N 是否写成了 [nH]，或芳香环原子数是否正确`, unmatched ? { atoms: blk, unmatched } : { atoms: blk });
+  const spend = (budget, c) => {
+    if ((budget.left -= c) < 0) throw new ChemError(`芳香体系过于复杂：${where}算了 ${budget.limit} 步仍没排出单双键；请把这部分直接写成凯库勒式（大写原子 + 显式的 = 键）`, { atoms: blk });
+  };
+
+  // ── Edmonds 带花算法：在 off[v] = 0 的原子之间，从未配的 root 找增广路，找到就沿路翻转 W ──
+  const W = new Int32Array(n).fill(-1); // 当前的完美 / 最大匹配（第 3 步里作“剩下的还能配满”的见证）
+  const off = new Uint8Array(n); // 已经定下来的原子不再参与
+  // 搜索树只复原上一次碰过的原子（tree），所以一次搜索的代价只与它走到的范围有关，不随整块的大小增长
+  const inTree = new Uint8Array(n), par = new Int32Array(n).fill(-1), base = Int32Array.from(adj, (_, i) => i);
+  const mark = new Int32Array(n), tree = [], q = [];
+  let stamp = 0;
+  const lca = (a, b) => {
+    const s = ++stamp;
+    for (;;) { a = base[a]; mark[a] = s; if (W[a] < 0) break; a = par[W[a]]; }
+    for (;;) { b = base[b]; if (mark[b] === s) return b; b = par[W[b]]; }
+  };
+  const markPath = (v, b, child, s) => {
+    while (base[v] !== b) { mark[base[v]] = mark[base[W[v]]] = s; par[v] = child; child = W[v]; v = par[W[v]]; }
+  };
+  const augment = (budget, root) => {
+    spend(budget, tree.length + 1);
+    for (const v of tree) { inTree[v] = 0; par[v] = -1; base[v] = v; }
+    tree.length = 0; q.length = 0;
+    inTree[root] = 1; tree.push(root); q.push(root);
+    for (let h = 0; h < q.length; h++) {
+      const v = q[h];
+      spend(budget, 1 + adj[v].length);
+      for (const { j: to } of adj[v]) {
+        if (off[to] || base[v] === base[to] || W[v] === to) continue;
+        if (to === root || (W[to] >= 0 && par[W[to]] >= 0)) { // 奇环：缩成一朵花
+          const cb = lca(v, to), s = ++stamp;
+          markPath(v, cb, to, s); markPath(to, cb, v, s);
+          spend(budget, tree.length);
+          for (let k = 0, m = tree.length; k < m; k++) {
+            const i = tree[k];
+            if (mark[base[i]] === s) { base[i] = cb; if (!inTree[i]) { inTree[i] = 1; q.push(i); } }
+          }
+        } else if (par[to] < 0) {
+          par[to] = v; tree.push(to);
+          if (W[to] < 0) { // 到了另一个未配原子：沿路翻转
+            for (let u = to; u >= 0;) { const pv = par[u], next = W[pv]; W[u] = pv; W[pv] = u; u = next; }
+            return true;
+          }
+          inTree[W[to]] = 1; tree.push(W[to]); q.push(W[to]);
+        }
+      }
+    }
+    return false;
+  };
+  // 把 x 改配给 y（y ≠ W[x]）后剩下的原子还能否配满：拆掉 x–W[x] 与 y–W[y]，看能否从 W[x] 找到通向 W[y] 的增广路。
+  // 能就把 W 改成新的完美匹配，不能就原样恢复。
+  const reroute = (budget, x, y) => {
+    const a = W[x], b = W[y];
+    off[x] = off[y] = 1; W[x] = y; W[y] = x; W[a] = W[b] = -1;
+    if (augment(budget, a)) return true;
+    off[x] = off[y] = 0; W[x] = a; W[a] = x; W[y] = b; W[b] = y;
+    return false;
+  };
+
+  return {
+    // 快速判定：奇数个，或是二分图而两侧个数不等
+    precheck(budget) {
+      const side = new Int8Array(n).fill(-1);
+      let ones = 0, bipartite = true;
+      side[0] = 0;
+      for (const st = [0]; st.length;) {
+        const u = st.pop();
+        ones += side[u];
+        for (const { j } of adj[u]) if (side[j] < 0) { side[j] = side[u] ^ 1; st.push(j); } else if (side[j] === side[u]) bipartite = false;
+      }
+      spend(budget, n);
+      if (n % 2) throw fail('是奇数个，没法两两配成双键');
+      if (bipartite && ones * 2 !== n) throw fail('在环上隔一个取一个分成两组后，两组个数不等，没法两两配成双键');
+    },
+    solve(budget, pick) {
+      // 最大匹配：先贪心配一遍，再从每个落单的原子找一次增广路（此刻找不到的，以后也找不到）
+      for (let x = 0; x < n; x++) if (W[x] < 0) for (const { j } of adj[x]) if (W[j] < 0) { W[x] = j; W[j] = x; break; }
+      for (let x = 0; x < n; x++) if (W[x] < 0) augment(budget, x);
+      const alone = [];
+      for (let x = 0; x < n; x++) if (W[x] < 0) alone.push(blk[x]);
+      if (alone.length) throw fail(`找不到单双键交替的排法：最多只能配出 ${(n - alone.length) / 2} 对，总有 ${alone.length} 个原子落单（如 ${kekuleNames(atoms, alone)}）`, alone);
+      // 按旧版回溯的顺序定下来。旧版里 SMILES 第 0 号原子从不被选作分支点或强制步的起点（只会被别的原子配走），
+      // 这里照样处理，才能保证结果与旧版逐键相同；这对能否配满没有影响。
+      const skip = blk[0] === 0 ? 0 : -1;
+      const mate = new Int32Array(n).fill(-1), cnt = Int32Array.from(adj, e => e.length), queue = [];
+      // 分支点 = 可选对象最少的未配原子，同数取序号小的。按可选对象数分桶放进最小堆（按序号），取的时候丢掉过期项，
+      // 这样整块只花 O((原子 + 键) · log 原子)，而不是每个分支点都扫一遍全块
+      const heaps = [];
+      const push = x => {
+        const h = heaps[cnt[x]] || (heaps[cnt[x]] = []);
+        let i = h.push(x) - 1;
+        while (i > 0) { const p = (i - 1) >> 1; if (h[p] <= x) break; h[i] = h[p]; i = p; }
+        h[i] = x;
+      };
+      const pop = h => {
+        const last = h.pop();
+        if (!h.length) return;
+        let i = 0;
+        for (;;) {
+          let c = 2 * i + 1;
+          if (c >= h.length) break;
+          if (c + 1 < h.length && h[c + 1] < h[c]) c++;
+          if (h[c] >= last) break;
+          h[i] = h[c]; i = c;
+        }
+        h[i] = last;
+      };
+      const nextBranch = () => {
+        for (let c = 0; c < heaps.length; c++) {
+          const h = heaps[c];
+          while (h && h.length && (mate[h[0]] >= 0 || cnt[h[0]] !== c)) pop(h);
+          if (h && h.length) return h[0];
+        }
+        return -1;
+      };
+      const match = (x, e) => {
+        const y = e.j;
+        mate[x] = y; mate[y] = x; off[x] = off[y] = 1;
+        pick.add(e.b);
+        spend(budget, 1 + adj[x].length + adj[y].length);
+        for (const u of [x, y]) for (const { j } of adj[u]) if (mate[j] < 0) {
+          if (--cnt[j] === 1) queue.push(j);
+          if (j !== skip) push(j);
+        }
+      };
+      for (let x = 0; x < n; x++) {
+        if (cnt[x] === 1) queue.push(x);
+        if (x !== skip) push(x);
+      }
+      for (;;) {
+        // 强制步：唯一的可配对象必定就是见证匹配里的那个，W 始终是已定部分的延伸
+        while (queue.length) {
+          const x = queue.pop();
+          if (mate[x] < 0 && x !== skip && cnt[x] === 1) match(x, adj[x].find(f => mate[f.j] < 0));
+        }
+        const best = nextBranch();
+        if (best < 0) break;
+        // 第一个配上之后剩下的仍能配满的选项（见证里的那个一定可以，所以总能找到）
+        match(best, adj[best].find(f => mate[f.j] < 0 && (f.j === W[best] || reroute(budget, best, f.j))));
+      }
+    },
+  };
+}
+
+function fillHydrogens(atoms, bonds) {
+  const sums = bondSums(atoms, bonds);
+  atoms.forEach((a, i) => {
+    if (a.bracket) return;
+    const used = sums[i], vals = ORGANIC[a.el];
+    const v = vals.find(x => x >= used);
+    a.h = v == null ? 0 : v - used;
+  });
+}
+
+function finish(mol, source) {
+  mol.atoms.forEach((a, i) => {
+    a.idx = i;
+    a.charge = a.charge || 0;
+    a.h = a.h || 0;
+    if (a.radical == null) a.radical = undefined;
+    delete a.bracket;
+  });
+  mol.bonds.forEach(b => { b.aromatic = !!b.aromatic; });
+  mol.source = source;
+  return mol;
+}
+
+// 对象格式：{ atoms: [{ id?, el, charge?, h?, x?, y?, map?, radical?, isotope? }], bonds: [{ a, b, order? }] }
+// a / b 可以是原子下标，也可以是 id。坐标单位 = 键长。
+// radical = 该原子的单电子数（1 = 自由基，2 = 三线态卡宾 / 氮宾）；isotope = 质量数（13 表示 ¹³C）。
+function normalizeMol(obj) {
+  if (!obj || !Array.isArray(obj.atoms)) throw new ChemError('分子对象需要 atoms 数组');
+  const ids = {};
+  const atoms = obj.atoms.map((a, i) => {
+    const el = a.el || a.element || a.symbol;
+    if (!isElement(el)) throw new ChemError(`第 ${i} 个原子的元素 “${el}” 未知`);
+    if (a.id != null) ids[a.id] = i;
+    // 整数字段：写错（"1+"、1.5、负的氢数）直接报错，不悄悄当 0
+    const int = (v, what, min) => {
+      const n = typeof v === 'string' ? +v.trim().replace(/^−/, '-') : +v;
+      if (!Number.isInteger(n) || (min != null && n < min)) throw new ChemError(`第 ${i} 个原子的 ${what} 应为${min != null ? '非负' : ''}整数，收到 ${JSON.stringify(v)}`);
+      return n;
+    };
+    const o = { el, charge: a.charge == null ? 0 : int(a.charge, 'charge'), h: int(a.h ?? a.hydrogens ?? 0, 'h', 0), aromatic: false };
+    if (a.map != null) o.map = +a.map;
+    if (a.radical != null) o.radical = int(a.radical, 'radical', 0);
+    if (a.isotope != null) o.isotope = checkIsotope(el, int(a.isotope, 'isotope', 0), `第 ${i} 个原子`);
+    if (a.x != null && a.y != null) { o.x = +a.x; o.y = +a.y; }
+    if (a.id != null) o.id = String(a.id);
+    return o;
+  });
+  const ref = r => {
+    if (typeof r === 'number' && atoms[r]) return r;
+    if (ids[r] != null) return ids[r];
+    throw new ChemError(`键引用了不存在的原子 ${JSON.stringify(r)}`);
+  };
+  const seen = new Set();
+  const bonds = (obj.bonds || []).map(b => {
+    const order = b.order == null ? 1 : +b.order;
+    if (![1, 2, 3].includes(order)) throw new ChemError(`键级必须是 1、2、3，收到 ${b.order}`);
+    const x = ref(b.a), y = ref(b.b), k = x < y ? `${x}-${y}` : `${y}-${x}`;
+    if (x === y) throw new ChemError(`原子 ${JSON.stringify(b.a)} 不能和自己成键`);
+    if (seen.has(k)) throw new ChemError(`原子 ${JSON.stringify(b.a)} 与 ${JSON.stringify(b.b)} 之间重复成键`);
+    seen.add(k);
+    return { a: x, b: y, order, aromatic: false };
+  });
+  const hasXY = atoms.every(a => a.x != null);
+  const mol = finish({ atoms, bonds }, obj.name || 'object');
+  if (hasXY) mol.coords = true;
+  return mol;
+}
+
+// 统一入口：字符串当 SMILES，对象当分子对象
+function toMol(input) {
+  if (typeof input === 'string') return parseSmiles(input);
+  if (input && typeof input === 'object') {
+    if (typeof input.smiles === 'string') return parseSmiles(input.smiles);
+    return normalizeMol(input);
+  }
+  throw new ChemError('分子需要是 SMILES 字符串或 { atoms, bonds } 对象');
+}
+
+// 按连通分量拆开（点号分隔的组分）
+function components(mol) {
+  const n = mol.atoms.length, adj = Array.from({ length: n }, () => []), seen = new Array(n).fill(false), out = [];
+  for (const b of mol.bonds) { adj[b.a].push(b.b); adj[b.b].push(b.a); }
+  for (let s = 0; s < n; s++) {
+    if (seen[s]) continue;
+    const st = [s], mem = [];
+    seen[s] = true;
+    while (st.length) { const u = st.pop(); mem.push(u); for (const v of adj[u]) if (!seen[v]) { seen[v] = true; st.push(v); } }
+    out.push(mem.sort((x, y) => x - y));
+  }
+  return out;
+}
+
+function subMol(mol, idxs) {
+  const remap = new Map(idxs.map((v, k) => [v, k]));
+  return {
+    atoms: idxs.map((i, k) => ({ ...mol.atoms[i], idx: k })),
+    bonds: mol.bonds.filter(b => remap.has(b.a) && remap.has(b.b)).map(b => ({ ...b, a: remap.get(b.a), b: remap.get(b.b) })),
+    coords: mol.coords,
+    source: mol.source,
+  };
+}
+
+// ── core/chem.js ──
+// 价键与电子记账：逐原子算非键电子、孤对、单电子、价层电子数；分子式（含同位素标记）、分子量、不饱和度、电子总数；
+// 反应两侧的元素 / 同位素标记 / 电荷 / 电子守恒与原子映射号守恒。
+
+function neighbors(mol, i) {
+  const out = [];
+  for (const b of mol.bonds) {
+    if (b.a === i) out.push({ j: b.b, order: b.order, bond: b });
+    else if (b.b === i) out.push({ j: b.a, order: b.order, bond: b });
+  }
+  return out;
+}
+
+// 价层上限（价层电子数 = 2 × 键级和 + 非键电子）与最大配位数（相连原子数，含氢），按周期：
+//   第 1 周期最多 2 个电子；第 2 周期是八隅体 8 个，不能扩展（配位数因此不超过 4）；
+//   第 3、4 周期允许扩展价层：常规 Lewis 写法最多 14 个（ClO₄⁻、BrO₄⁻ 的四双键式、ClF₃O₂），最多连 6 个原子（SF₆、PF₆⁻、SiF₆²⁻）；
+//   第 5 周期起最多 18 个（s + p + d 共 9 个轨道：XeO₄、IF₈⁻、XeF₈²⁻），最多连 8 个原子（IF₇、IF₈⁻、XeF₈²⁻）。
+// 再往上就是画错了，如 O=[S-2](=O)(=O)=O（S 周围 16 个电子）、ClF₇、PF₇²⁻（P 连 7 个原子）。
+// 注意非键电子 ≥ 0 已经保证价层电子数 ≤ 2 ×（价电子 − 形式电荷），所以“2 × 价电子”之类的上限是空的，挡不住任何东西。
+const SHELL_LIMIT = p => (p === 1 ? 2 : p === 2 ? 8 : p <= 4 ? 14 : 18);
+const SHELL_WHY = p => (p === 1 ? '第 1 周期只容纳 2 个' : p === 2 ? '八隅体' : p <= 4 ? '第 3、4 周期扩展价层上限' : '第 5 周期起扩展价层上限');
+const COORD_LIMIT = p => (p <= 2 ? null : p <= 4 ? 6 : 8);
+
+// 单个原子的电子账
+// unpaired：默认按非键电子的奇偶（0 或 1）；原子上声明了 radical（单电子数，如三线态卡宾 / 氮宾 radical: 2）
+// 且与电子账相容（不超过非键电子数、与之同奇偶）时按声明，此时 lonePairs = (非键电子 − 单电子) / 2。
+function atomElectrons(mol, i) {
+  const a = mol.atoms[i], e = ELEMENTS[a.el], ve = valenceElectrons(a.el);
+  const nbs = neighbors(mol, i);
+  const bo = nbs.reduce((t, n) => t + n.order, 0) + (a.h || 0);
+  const coordination = nbs.length + (a.h || 0);
+  if (ve == null) return { el: a.el, metal: true, bondOrder: bo, charge: a.charge, coordination };
+  const nb = ve - a.charge - bo; // 非键电子
+  const total = 2 * bo + nb;
+  const r = a.radical;
+  const declared = r != null && Number.isInteger(r) && r >= 0 && nb >= 0 && r <= nb && (nb - r) % 2 === 0;
+  const unpaired = nb <= 0 ? 0 : declared ? r : nb % 2;
+  return {
+    el: a.el, bondOrder: bo, charge: a.charge, nonbonding: nb,
+    lonePairs: nb > 0 ? (nb - unpaired) / 2 : 0,
+    unpaired,
+    shellElectrons: total, shell: SHELL_LIMIT(e.period),
+    coordination, maxCoordination: COORD_LIMIT(e.period),
+  };
+}
+
+const ATOM_NAME = (mol, i) => {
+  const a = mol.atoms[i];
+  return `${a.el}${a.map != null ? ':' + a.map : ''}#${i}`;
+};
+
+// 逐原子检查：error = 化学上不可能（负的非键电子、超出价层上限或最大配位数）；
+// warning = 需要确认（未声明的自由基、与电子账不符的 radical 声明、没收录精确质量的同位素）；info = 说明（缺电子中心）
+function checkAtoms(mol) {
+  const issues = [], atoms = [];
+  mol.atoms.forEach((a, i) => {
+    const r = atomElectrons(mol, i);
+    atoms.push(r);
+    const name = ATOM_NAME(mol, i);
+    if (a.isotope != null && isotopeMass(a.el, a.isotope) == null) issues.push({ level: 'warning', atom: i, msg: `${name}：没有收录同位素 ${a.isotope}${a.el} 的精确质量，分子量按质量数 ${a.isotope} 近似` });
+    if (r.metal) return;
+    const p = ELEMENTS[a.el].period;
+    if (r.nonbonding < 0) issues.push({ level: 'error', atom: i, msg: `${name}：键级和 ${r.bondOrder} 加形式电荷 ${fmtQ(a.charge)} 超过了它的价电子数（${valenceElectrons(a.el)}）` });
+    else if (r.shellElectrons > r.shell) issues.push({ level: 'error', atom: i, msg: `${name}：价层 ${r.shellElectrons} 个电子，超过 ${r.shell}（${SHELL_WHY(p)}）` });
+    if (r.maxCoordination != null && r.coordination > r.maxCoordination) issues.push({ level: 'error', atom: i, msg: `${name}：连了 ${r.coordination} 个原子，超过第 ${p} 周期主族原子的最大配位数 ${r.maxCoordination}` });
+    if (a.radical != null) {
+      if (r.nonbonding >= 0 && r.unpaired !== a.radical) issues.push({ level: 'warning', atom: i, msg: `${name}：声明 ${a.radical} 个单电子，但电子账只有 ${r.nonbonding} 个非键电子（单电子数要与它同奇偶且不超过它），按 ${r.unpaired} 个计` });
+    } else if (r.unpaired) issues.push({ level: 'warning', atom: i, msg: `${name}：有 ${r.unpaired} 个单电子，但没有声明自由基；确是自由基就在原子上写 radical: ${r.unpaired}（对象格式），否则检查氢数与电荷` });
+    const g = ELEMENTS[a.el].group;
+    if (ELEMENTS[a.el].period === 2 && g >= 14 && g <= 16 && r.nonbonding >= 0 && r.shellElectrons < 8 && !r.unpaired)
+      issues.push({ level: 'info', atom: i, msg: `${name}：缺电子中心，价层只有 ${r.shellElectrons} 个电子（如碳正离子 / 氮宾 / 卡宾）` });
+  });
+  return { atoms, issues };
+}
+
+const fmtQ = q => (q === 0 ? '0' : (q > 0 ? '+' : '−') + (Math.abs(q) > 1 ? Math.abs(q) : ''));
+
+// 元素组成（不区分同位素；同位素标记的原子照样计入所属元素）
+function elementCounts(mol) {
+  const el = {};
+  for (const a of mol.atoms) {
+    el[a.el] = (el[a.el] || 0) + 1;
+    if (a.h) el.H = (el.H || 0) + a.h;
+  }
+  return el;
+}
+
+// 同位素标记原子的计数：键 = 质量数 + 元素符号，如 { '13C': 1, '2H': 3 }。
+// 方括号原子上的隐式氢（[13CH4] 的 4 个 H）是天然丰度的，不计入。
+function isotopeCounts(mol) {
+  const iso = {};
+  for (const a of mol.atoms) if (a.isotope != null) { const k = a.isotope + a.el; iso[k] = (iso[k] || 0) + 1; }
+  return iso;
+}
+
+// Hill 式：有碳时 C、H 在前，其余按字母序；无碳时全部按字母序。
+// 给出 iso（isotopeCounts 的结果）时，同位素标记的原子写成 [质量数元素]，排在同种元素的天然丰度部分之后、按质量数升序：
+// [13C]H4、C[2H]Cl3、CH2[2H]2、C2H6[18O]。不给 iso 时与旧版一致（纯元素组成）。
+function hill(el, iso) {
+  const keys = Object.keys(el).filter(k => el[k]);
+  const order = keys.includes('C') ? ['C', ...(keys.includes('H') ? ['H'] : []), ...keys.filter(k => k !== 'C' && k !== 'H').sort()] : keys.sort();
+  const labelled = {};
+  for (const k in iso || {}) {
+    const m = /^(\d+)([A-Z][a-z]?)$/.exec(k);
+    if (m && iso[k] > 0) (labelled[m[2]] = labelled[m[2]] || []).push([+m[1], iso[k]]);
+  }
+  const term = (sym, n) => sym + (n > 1 ? n : '');
+  return order.map(k => {
+    const L = (labelled[k] || []).sort((x, y) => x[0] - y[0]);
+    const plain = el[k] - L.reduce((t, x) => t + x[1], 0);
+    return (plain > 0 ? term(k, plain) : '') + L.map(([A, n]) => term(`[${A}${k}]`, n)).join('');
+  }).join('');
+}
+
+const withCharge = (f, q) => f + (q ? (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−') : '');
+
+const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+
+// 一个连通组分的不饱和度 Ω：按结构数环与 π 键，再做三项与共振式写法无关的校正——
+//   Ω = 环数 + Σ(键级 − 1) + Σ 原子校正 + 共振补上的 π 键
+//   原子校正（主族原子；过渡金属没有标准化合价，不校正，approx = true）：
+//     · 中性原子：(vᵢ − 键级和ᵢ) / 2，vᵢ 为标准化合价（C/Si 4，N/P/B/Al 3，O/S 2，H/卤素 1）。
+//       价层超过八隅体的原子（DMSO、砜、磷酸、叶立德里的 S、P）为负，扣掉只因扩展价层才画得出的 π 键：CS(C)=O 为 0；
+//       比标准化合价少成键的原子为正：自由基 ½、卡宾 / 氮宾 1。全是中性原子时，结果恰好等于课本公式 Ω = 1 + ½Σnᵢ(vᵢ − 2)。
+//     · 带电原子：只扣扩展价层 −max(0, (价层电子 − 8) / 2)（第 1 周期按 2），另加单电子数 / 2。
+//       八隅体的离子与 Lewis 加合物因此与中性物种同法计数：NH₄⁺、BH₄⁻、BF₄⁻ 为 0，乙酸根 1，
+//       BF₃·OEt₂、H₃N·BH₃、Me₂S·BH₃ 为 0，BH₃·THF 为 1（环），AcCl·AlCl₃ 为 1（C=O）；[S+2]([O-])[O-] 与 S(=O)=O 一样。
+//   共振补上的 π 键：缺电子的正离子中心经共振能从孤对得到的 π 键数（见 lonePairResonance），
+//     所以 C[C+]=O 与 CC#[O+] 都是 2，[CH2+]O 与 C=[OH+] 都是 1，[CH2+][O-] 与 C=O 都是 1；
+//     找不到孤对的空轨道不计：CH₃⁺、叔丁基正离子为 0，草鎓离子 C₇H₇⁺ 为 4。
+//   有扩展价层的高价物种可以是负数（PF₆⁻、SF₆ 为 −2），奇电子物种是半整数。
+function componentUnsaturation(mol, idxs, info) {
+  const set = new Set(idxs);
+  let nBonds = 0, pi = 0;
+  for (const b of mol.bonds) if (set.has(b.a) && set.has(b.b)) { nBonds++; pi += b.order - 1; }
+  const out = { rings: nBonds - idxs.length + 1, pi, expanded: 0, lowValence: 0, odd: 0, approx: false };
+  let corr = 0;
+  for (const i of idxs) {
+    const a = mol.atoms[i], r = info[i], v = standardValence(a.el);
+    if (r.metal || v == null) { out.approx = true; continue; }
+    // expanded 只记合法的扩展价层（第 3 周期起），供 notes 用；CN(=O)=O 这类画错的结构照样按公式校正，但不说成扩展价层
+    const legit = ELEMENTS[a.el].period >= 3 && r.nonbonding >= 0;
+    if (r.unpaired) out.odd += r.unpaired;
+    if (!a.charge) {
+      const d = (v - r.bondOrder) / 2;
+      corr += d;
+      if (d < 0 && legit) out.expanded -= d;
+      else if (d > 0 && !r.unpaired) out.lowValence += d;
+    } else {
+      const ex = Math.max(0, r.shellElectrons - (ELEMENTS[a.el].period === 1 ? 2 : 8)) / 2;
+      corr += r.unpaired / 2 - ex;
+      if (legit) out.expanded += ex;
+    }
+  }
+  const res = lonePairResonance(mol, idxs, info);
+  out.filled = res.filled; out.vacant = res.vacant;
+  out.value = out.rings + pi + corr + res.filled;
+  return out;
+}
+
+// 缺电子的正离子中心（p 区、带正电、价层 ≤ 6 个电子且没有单电子：碳正离子、氮正离子…）经共振能从孤对得到的 π 键数。
+// 沿“σ 键 → π 键 → σ 键 → …”交替的路径找一个带孤对、形式电荷 ≤ 0 的 p 区原子（增广路径；BFS，每个原子按 σ / π 两种到达方式各走一次），
+// 找到就在副本上翻转路径上的键级（中心 +1 根 π，供体失去一对孤对），记 1 根，再看这个中心是否还缺电子。
+// 例：C[C+]=O → CC#[O+]、[CH2+]O → C=[OH+]、[CH2+]C=C(C)O → C=CC(C)=[OH+]（隔着 C=C 也行）；
+// CH₃⁺、草鎓离子找不到孤对。中性的缺电子中心（BF₃、AlCl₃、卡宾）不补：它们按标准化合价已经计过，
+// 再从孤对拉一根 π 键只会造出 F⁺=B⁻ 这类多一对形式电荷的写法。只读分子，不改动它。
+function lonePairResonance(mol, idxs, info) {
+  const adj = new Map(idxs.map(i => [i, []])), order = new Map();
+  for (const b of mol.bonds) if (adj.has(b.a) && adj.has(b.b)) { adj.get(b.a).push([b.b, b]); adj.get(b.b).push([b.a, b]); order.set(b, b.order); }
+  const q = new Map(), lp = new Map(), shell = new Map();
+  for (const i of idxs) { q.set(i, mol.atoms[i].charge); lp.set(i, info[i].metal ? 0 : info[i].lonePairs); shell.set(i, info[i].shellElectrons); }
+  const pBlock = i => { const e = ELEMENTS[mol.atoms[i].el]; return e.period >= 2 && e.group >= 13; };
+  const vacant = i => !info[i].metal && pBlock(i) && q.get(i) > 0 && !info[i].unpaired && shell.get(i) <= 6;
+  const donor = i => !info[i].metal && pBlock(i) && lp.get(i) > 0 && q.get(i) <= 0;
+  let filled = 0, left = 0;
+  for (const v of idxs) {
+    while (vacant(v)) {
+      // BFS 的状态是（原子, 到达方式）：2i = 经 π 步到达（或中心本身，下一步走 σ），2i + 1 = 经 σ 步到达（下一步走 π）。
+      // 两种到达分开记 visited：先经 π 键到达的原子仍能再经 σ 键到达并当供体（[CH+]1C=NC=C1 → C1=CC=[N+]=C1）。
+      // from[s] = [上一个状态, 键]；σ 步键级 < 3（翻转后 +1），π 步键级 ≥ 2（翻转后 −1）；一条路径上每根键只用一次，翻转后键级仍在 1–3。
+      const start = 2 * v, from = new Map([[start, null]]), frontier = [start];
+      const used = (s, b) => { for (let t = s; from.get(t); t = from.get(t)[0]) if (from.get(t)[1] === b) return true; return false; };
+      let end = -1;
+      for (let k = 0; k < frontier.length && end < 0; k++) {
+        const su = frontier[k];
+        for (const [w, b] of adj.get(su >> 1)) {
+          const sw = 2 * w + 1;
+          if (from.has(sw) || order.get(b) >= 3 || used(su, b)) continue;
+          from.set(sw, [su, b]);
+          if (donor(w)) { end = sw; break; }
+          for (const [x, c] of adj.get(w)) if (!from.has(2 * x) && order.get(c) >= 2 && !used(sw, c)) { from.set(2 * x, [sw, c]); frontier.push(2 * x); }
+        }
+      }
+      if (end < 0) { left++; break; }
+      for (let s = end, gain = true; s !== start; gain = !gain) { const [t, b] = from.get(s); order.set(b, order.get(b) + (gain ? 1 : -1)); s = t; }
+      end >>= 1;
+      q.set(v, q.get(v) - 1); shell.set(v, shell.get(v) + 2);
+      q.set(end, q.get(end) + 1); lp.set(end, lp.get(end) - 1);
+      filled++;
+    }
+  }
+  return { filled, vacant: left };
+}
+
+// 整个分子（或混合物）的分析。主要字段：
+//   formula        Hill 式；同位素标记的原子写成 [13C]、[2H]（见 hill），如 [13C]H4、C[2H]Cl3
+//   elementalFormula / elements  不区分同位素的元素组成（C[2H]Cl3 → CHCl3）；isotopes：标记原子计数 { '2H': 1 }
+//   molecularWeight / monoisotopicMass  标记原子用该同位素的精确质量，其余原子分别用平均原子量 / 最丰同位素质量
+//   unsaturation   不饱和度 Ω（环 + π 键，扣掉扩展价层多画的 π 键，与共振式写法无关；见 componentUnsaturation）；
+//                  ringsPlusPi = 图上直接数的环 + π 键（随共振式变）；species[k].unsaturation 是各组分自己的 Ω
+//   notes          用到上述约定时的文字说明
+function analyze(input) {
+  const mol = input && input.atoms && input.bonds && input.atoms[0] && 'idx' in input.atoms[0] ? input : toMol(input);
+  const comps = components(mol);
+  const el = elementCounts(mol), iso = isotopeCounts(mol);
+  const charge = mol.atoms.reduce((t, a) => t + a.charge, 0);
+  let mass = 0, mono = 0, Z = 0;
+  for (const k in el) { mass += ELEMENTS[k].mass * el[k]; mono += ELEMENTS[k].mono * el[k]; Z += ELEMENTS[k].Z * el[k]; }
+  // 同位素标记的原子：把天然丰度的平均原子量 / 最丰同位素质量换成该同位素的精确质量（没收录的按质量数近似，checkAtoms 会给 warning）
+  for (const a of mol.atoms) if (a.isotope != null) {
+    const m = isotopeMass(a.el, a.isotope) ?? a.isotope;
+    mass += m - ELEMENTS[a.el].mass; mono += m - ELEMENTS[a.el].mono;
+  }
+  const electrons = Z - charge;
+  const { atoms, issues } = checkAtoms(mol);
+  // 图上的环数与 π 键数（随共振式变化，只作参考）
+  const rings = mol.bonds.length - mol.atoms.length + comps.length;
+  const pi = mol.bonds.reduce((t, b) => t + (b.order - 1), 0);
+  const radicals = atoms.map((r, i) => (r.unpaired ? i : -1)).filter(i => i >= 0);
+  const omegas = comps.map(c => componentUnsaturation(mol, c, atoms));
+  const species = comps.map((c, k) => {
+    const m = subMol(mol, c), e = elementCounts(m), q = m.atoms.reduce((t, a) => t + a.charge, 0), f = hill(e, isotopeCounts(m));
+    return { formula: f, charge: q, display: withCharge(f, q), atoms: c.length, unsaturation: omegas[k].value };
+  });
+  const unsaturation = omegas.reduce((t, o) => t + o.value, 0);
+  const notes = [];
+  const some = k => omegas.some(o => o[k] > 0);
+  if (comps.some((c, k) => species[k].charge && !omegas[k].approx && c.length > 1)) notes.push('离子的不饱和度同样按结构数：环 + π 键，不看形式电荷画在哪个原子上；八隅体结构之间的质子转移不改变它（乙酸与乙酸根都是 1，NH₃ 与 NH₄⁺ 都是 0）。');
+  if (some('expanded')) notes.push('扩展价层（S=O、P=O、Cl=O、叶立德的 P=C 等）只因价层超过八隅体才画得出的 π 键不计入不饱和度：每个这样的原子扣 (价层电子 − 8) / 2，所以 CS(C)=O 与 C[S+](C)[O-] 都是 0。');
+  if (some('filled')) notes.push('缺电子的正离子中心经共振能从孤对得到 π 键时，按共振后的结构计：C[C+]=O 与 CC#[O+] 都是 2，[CH2+]O 与 C=[OH+] 都是 1。');
+  if (some('vacant')) notes.push('找不到孤对来补的空轨道（如碳正离子的空 p 轨道）不计入不饱和度：CH₃⁺ 为 0，草鎓离子 C₇H₇⁺ 为 4。');
+  if (some('odd') || some('lowValence')) notes.push('中性原子比标准化合价每少成一根键计 ½（自由基 ½、卡宾 / 氮宾 1，与课本公式 Ω = 1 + ½Σnᵢ(vᵢ − 2) 一致），带电原子上的单电子也计 ½；奇电子物种（自由基）因此是半整数。');
+  if (Object.keys(iso).length) notes.push('分子式里的 [13C]、[2H] 等表示同位素标记的原子（排在同种元素的天然丰度部分之后）；分子量与单同位素质量按标记同位素的精确质量计算；elementalFormula 是不区分同位素的元素组成。');
+  if (unsaturation < 0 && some('expanded')) notes.push('不饱和度为负：氢 / 卤素比标准化合价能容纳的还多，说明含扩展价层的高价原子（如 PF₆⁻、SF₆、IF₇）。');
+  if (omegas.some(o => o.approx)) notes.push('含过渡金属的组分：金属没有标准化合价，不做校正，不饱和度按图上的环 + π 键计（主族原子照常校正），只是近似。');
+  const formula = hill(el, iso);
+  return {
+    formula,
+    elementalFormula: hill(el),
+    charge,
+    display: withCharge(formula, charge),
+    elements: el,
+    isotopes: iso,
+    molecularWeight: round(mass, 3),
+    monoisotopicMass: round(mono - charge * 0.000548579909, 5),
+    electrons,
+    electronParity: electrons % 2 ? 'odd' : 'even',
+    rings,
+    piBonds: pi,
+    ringsPlusPi: rings + pi,
+    unsaturation,
+    radicalAtoms: radicals,
+    species,
+    ok: !issues.some(x => x.level === 'error'),
+    issues,
+    notes,
+    atoms: mol.atoms.map((a, i) => ({
+      index: i, el: a.el, map: a.map, charge: a.charge, h: a.h, ...(a.isotope != null ? { isotope: a.isotope } : {}),
+      lonePairs: atoms[i].lonePairs, unpaired: atoms[i].unpaired, shellElectrons: atoms[i].shellElectrons,
+    })),
+  };
+}
+
+// 解析 "A.B>>C.D" 或 "A.B>C>D"（中间是试剂，不计入守恒）
+function parseReaction(rxn) {
+  const parts = String(rxn).split('>');
+  if (parts.length === 3) return { left: parts[0], agents: parts[1], right: parts[2] };
+  throw new ChemError('反应 SMILES 需写成 “反应物>>产物” 或 “反应物>试剂>产物”');
+}
+
+const sumEl = list => {
+  const el = {}, iso = {};
+  let q = 0, e = 0;
+  for (const m of list) {
+    const a = analyze(m);
+    for (const k in a.elements) el[k] = (el[k] || 0) + a.elements[k];
+    for (const k in a.isotopes) iso[k] = (iso[k] || 0) + a.isotopes[k];
+    q += a.charge; e += a.electrons;
+  }
+  return { el, iso, q, e };
+};
+const mapsOf = list => {
+  const out = new Map();
+  for (const m of list) for (const a of (typeof m === 'object' && m.atoms && 'idx' in (m.atoms[0] || {}) ? m : toMol(m)).atoms) if (a.map != null) {
+    if (out.has(a.map)) out.get(a.map).dup = true; else out.set(a.map, { el: a.el, label: a.isotope != null ? a.isotope + a.el : a.el });
+  }
+  return out;
+};
+const countDiff = (L, R) => {
+  const d = {};
+  for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) { const x = (R[k] || 0) - (L[k] || 0); if (x) d[k] = x; }
+  return d;
+};
+const describeDiff = (diff, fmt = k => k) => Object.entries(diff).map(([k, d]) => `${d > 0 ? '多' : '少'} ${Math.abs(d)} 个 ${fmt(k)}`).join('，');
+
+// 守恒检查。left / right 为分子数组（SMILES 或分子对象）。
+// 同位素标记按示踪原子记账：[18O] 必须在另一侧仍是 [18O]（经典的 ¹⁸O 酯化示踪就靠这一条），
+// 映射号标记的原子在两侧的元素与同位素都要一致。
+function checkBalance(left, right) {
+  const L = sumEl(left), R = sumEl(right), diff = countDiff(L.el, R.el), isoDiff = countDiff(L.iso, R.iso);
+  const issues = [];
+  if (Object.keys(diff).length) issues.push({ level: 'error', msg: '元素不守恒：产物比反应物' + describeDiff(diff) });
+  if (Object.keys(isoDiff).length) issues.push({ level: 'error', msg: '同位素标记不守恒：产物比反应物' + describeDiff(isoDiff, k => `[${k}]`) });
+  if (L.q !== R.q) issues.push({ level: 'error', msg: `电荷不守恒：左 ${fmtQ(L.q)}，右 ${fmtQ(R.q)}` });
+  if (L.e !== R.e && !Object.keys(diff).length && L.q === R.q) issues.push({ level: 'error', msg: `电子数不守恒：左 ${L.e}，右 ${R.e}` });
+  const ml = mapsOf(left), mr = mapsOf(right);
+  for (const [k, v] of ml) {
+    if (v.dup) issues.push({ level: 'error', msg: `映射号 ${k} 在左侧重复` });
+    if (!mr.has(k)) issues.push({ level: 'warning', msg: `映射号 ${k}（${v.label}）在右侧消失了` });
+    else if (mr.get(k).label !== v.label) issues.push({ level: 'error', msg: `映射号 ${k} 左边是 ${v.label}，右边变成了 ${mr.get(k).label}` });
+  }
+  for (const [k, v] of mr) {
+    if (v.dup) issues.push({ level: 'error', msg: `映射号 ${k} 在右侧重复` });
+    if (!ml.has(k)) issues.push({ level: 'warning', msg: `映射号 ${k}（${v.label}）在右侧凭空出现` });
+  }
+  return {
+    balanced: !issues.some(x => x.level === 'error'),
+    left: { formula: hill(L.el, L.iso), charge: L.q, electrons: L.e },
+    right: { formula: hill(R.el, R.iso), charge: R.q, electrons: R.e },
+    difference: diff,
+    isotopeDifference: isoDiff,
+    issues,
+  };
+}
+
+function checkReaction(rxn) {
+  const r = parseReaction(rxn);
+  const split = s => (s ? s.split('.').filter(Boolean) : []);
+  // 组分里可能有环闭合跨点号的情况极少，这里按整串解析后再拆
+  const L = r.left ? [r.left] : [], R = r.right ? [r.right] : [];
+  const out = checkBalance(L, R);
+  out.reactants = split(r.left).length; out.products = split(r.right).length;
+  if (r.agents) out.agents = r.agents;
+  return out;
+}
+
+// ── core/layout.js ──
+// 2D 坐标：没有给坐标的分子，按“环系模板 + 锯齿链”逐原子展开，拥挤处翻转 / 局部应力优化。单位 = 键长，y 向下。
+// ① 最小环集（SSSR：Horton 候选环 + GF(2) 消元），共用原子的环并成一个环系。
+// ② 环系：首环画成正多边形；之后每个环只补上还没放的那几段，把每段放成“等长弦组成的圆弧”接到已放的两端——
+//    稠合（共用一条边）时正好是正多边形，螺环（共用一个原子）是绕该原子的正多边形，迫位稠合（共用三个原子）也恰好闭合。
+//    桥环 / 笼（降冰片烷、金刚烷、立方烷）这样拼会叠在一起：再试 Tutte 重心嵌入（每个环轮流当外框）+ 应力优化，按打分挑最好的。
+// ③ 从最大的环系（无环时从最长链的一端）出发展开：链走 120° 锯齿，sp 中心（叁键、累积双键）走直线，
+//    环上取代基放在环外的角平分线上，下一个环系整体旋转 / 镜像后接上。
+// ④ 非键原子靠得太近：沿二者之间的最短路试“绕非环键把较小的一侧镜像翻过去”，取最好的；仍然太近再做一次只推不拉的应力优化。
+// ⑤ 主轴转成水平（按 30° 取整，保持六元环与锯齿的方向）。全程不用随机数，结果确定、可复现。
+
+function adjacency(mol) {
+  const n = mol.atoms.length, adj = Array.from({ length: n }, () => []);
+  for (const b of mol.bonds) { adj[b.a].push(b.b); adj[b.b].push(b.a); }
+  return adj;
+}
+
+function bfsAll(adj) {
+  const n = adj.length, D = Array.from({ length: n }, () => new Array(n).fill(Infinity));
+  for (let s = 0; s < n; s++) {
+    D[s][s] = 0;
+    const q = [s];
+    for (let k = 0; k < q.length; k++) { const u = q[k]; for (const v of adj[u]) if (D[s][v] === Infinity) { D[s][v] = D[s][u] + 1; q.push(v); } }
+  }
+  return D;
+}
+
+// 每条键所在的最小环（≤ 8 元），去重
+function smallRings(mol, maxSize = 8) {
+  const adj = adjacency(mol), rings = [], keys = new Set();
+  for (const b of mol.bonds) {
+    // 去掉这条键后 a → b 的最短路
+    const prev = new Map([[b.a, -1]]), q = [b.a];
+    let found = false;
+    for (let k = 0; k < q.length && !found; k++) {
+      const u = q[k];
+      for (const v of adj[u]) {
+        if ((u === b.a && v === b.b) || prev.has(v)) continue;
+        prev.set(v, u); q.push(v);
+        if (v === b.b) { found = true; break; }
+      }
+    }
+    if (!found) continue;
+    const path = [];
+    for (let x = b.b; x !== -1; x = prev.get(x)) path.push(x);
+    if (path.length > maxSize) continue;
+    const key = [...path].sort((x, y) => x - y).join(',');
+    if (!keys.has(key)) { keys.add(key); rings.push(path); }
+  }
+  return rings;
+}
+
+const edgeKey = (a, b) => (a < b ? a + '-' + b : b + '-' + a);
+
+// 去掉这条键后两端还连通 → 环上的键
+function ringBondFlags(n, adj, bonds) {
+  return bonds.map(b => {
+    const seen = new Uint8Array(n), q = [b.a];
+    seen[b.a] = 1;
+    for (let k = 0; k < q.length; k++) {
+      const u = q[k];
+      for (const v of adj[u]) {
+        if (u === b.a && v === b.b) continue;
+        if (v === b.b) return true;
+        if (!seen[v]) { seen[v] = 1; q.push(v); }
+      }
+    }
+    return false;
+  });
+}
+
+// 最小环集（SSSR）：环原子数 = 环键数 − 环原子数 + 连通分量数 个线性无关的最短环，每个环按环上顺序给出原子下标
+function sssr(mol) {
+  const n = mol.atoms.length, adj = adjacency(mol);
+  const flags = ringBondFlags(n, adj, mol.bonds);
+  const E = mol.bonds.filter((b, k) => flags[k]);
+  if (!E.length) return [];
+  const radj = Array.from({ length: n }, () => []), eid = new Map();
+  E.forEach((b, k) => { radj[b.a].push(b.b); radj[b.b].push(b.a); eid.set(edgeKey(b.a, b.b), BigInt(k)); });
+  const ringAtoms = [...new Set(E.flatMap(b => [b.a, b.b]))].sort((x, y) => x - y);
+  let comps = 0;
+  const seen = new Uint8Array(n);
+  for (const s of ringAtoms) {
+    if (seen[s]) continue;
+    comps++;
+    const st = [s]; seen[s] = 1;
+    while (st.length) { const u = st.pop(); for (const v of radj[u]) if (!seen[v]) { seen[v] = 1; st.push(v); } }
+  }
+  const mu = E.length - ringAtoms.length + comps;
+  // Horton 候选：从每个环原子 v 的最短路树出发，任取一条非树边 (x, y)，P(v→x) + xy + P(y→v) 是简单环就收下
+  const cand = new Map();
+  for (const v of ringAtoms) {
+    const par = new Map([[v, -1]]), q = [v];
+    for (let k = 0; k < q.length; k++) { const u = q[k]; for (const w of radj[u]) if (!par.has(w)) { par.set(w, u); q.push(w); } }
+    const pathTo = x => { const p = []; for (let y = x; y !== -1; y = par.get(y)) p.push(y); return p.reverse(); };
+    for (const b of E) {
+      const x = b.a, y = b.b;
+      if (!par.has(x) || !par.has(y) || par.get(x) === y || par.get(y) === x) continue;
+      const px = pathTo(x), py = pathTo(y), sx = new Set(px.slice(1));
+      if (py.slice(1).some(z => sx.has(z))) continue;
+      const cyc = [...px, ...py.slice(1).reverse()];
+      let mask = 0n;
+      for (let k = 0; k < cyc.length; k++) mask |= 1n << eid.get(edgeKey(cyc[k], cyc[(k + 1) % cyc.length]));
+      const key = mask.toString(36);
+      if (!cand.has(key)) cand.set(key, { cyc, mask, sorted: [...cyc].sort((p, q2) => p - q2) });
+    }
+  }
+  const cmp = (p, q) => { for (let k = 0; k < p.length; k++) if (p[k] !== q[k]) return p[k] - q[k]; return 0; };
+  const list = [...cand.values()].sort((p, q) => p.cyc.length - q.cyc.length || cmp(p.sorted, q.sorted));
+  const basis = new Map(), out = [];
+  for (const c of list) {
+    if (out.length >= mu) break;
+    let v = c.mask;
+    while (v) {
+      const p = v.toString(2).length - 1, bv = basis.get(p);
+      if (!bv) { basis.set(p, v); out.push(c.cyc); break; }
+      v ^= bv;
+    }
+  }
+  return out;
+}
+
+function ringSystems(rings) {
+  const parent = rings.map((_, k) => k);
+  const find = k => (parent[k] === k ? k : (parent[k] = find(parent[k])));
+  const owner = new Map();
+  rings.forEach((r, k) => r.forEach(a => { if (owner.has(a)) parent[find(k)] = find(owner.get(a)); else owner.set(a, k); }));
+  const groups = new Map();
+  rings.forEach((r, k) => { const g = find(k); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
+  return [...groups.values()].map(rs => ({ rings: rs, atoms: [...new Set(rs.flat())].sort((x, y) => x - y) }));
+}
+
+function isLinearCenter(mol, i, adj) {
+  if (adj[i].length !== 2) return false;
+  const orders = mol.bonds.filter(b => b.a === i || b.b === i).map(b => b.order);
+  return orders.includes(3) || (orders.length === 2 && orders[0] === 2 && orders[1] === 2);
+}
+
+// ───────── 几何小工具（坐标是 {x, y}） ─────────
+const gdist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const gang = (p, q) => Math.atan2(q.y - p.y, q.x - p.x);
+const gnorm = t => { t %= 2 * Math.PI; return t < 0 ? t + 2 * Math.PI : t; };
+function segCross(a, b, c, d) {
+  const cr = (o, p, q) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+  const d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d), e = 1e-9;
+  return ((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e));
+}
+function insidePoly(p, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+
+// u、v 之间补 s 个原子：s + 1 段长为 1 的弦组成的圆弧，向 (nx, ny) 一侧鼓出。u = v 时就是过 u 的正 (s+1) 边形。
+function arcFill(u, v, s, nx, ny) {
+  const d = gdist(u, v), out = [];
+  if (d >= s + 1 - 1e-9) {
+    for (let k = 1; k <= s; k++) out.push({ x: u.x + (v.x - u.x) * k / (s + 1), y: u.y + (v.y - u.y) * k / (s + 1) });
+    return out;
+  }
+  // 每段弦对的圆心角 α：sin((s+1)α/2) / sin(α/2) = d，在 (0, 2π/(s+1)] 上单调
+  let lo = 0, hi = 2 * Math.PI / (s + 1);
+  for (let it = 0; it < 64; it++) {
+    const md = (lo + hi) / 2;
+    if (Math.sin((s + 1) * md / 2) / Math.sin(md / 2) > d) lo = md; else hi = md;
+  }
+  const al = (lo + hi) / 2, rho = 1 / (2 * Math.sin(al / 2)), th = (s + 1) * al;
+  const cx = (u.x + v.x) / 2 - nx * rho * Math.cos(th / 2), cy = (u.y + v.y) / 2 - ny * rho * Math.cos(th / 2);
+  const pu = Math.atan2(u.y - cy, u.x - cx);
+  let df = Math.atan2(ny, nx) - pu;
+  while (df > Math.PI) df -= 2 * Math.PI;
+  while (df <= -Math.PI) df += 2 * Math.PI;
+  const sg = df >= 0 ? 1 : -1;
+  for (let k = 1; k <= s; k++) { const g = pu + sg * k * al; out.push({ x: cx + rho * Math.cos(g), y: cy + rho * Math.sin(g) }); }
+  return out;
+}
+
+// 拥挤度：新点到已放点的 Σ 1/(d² + 0.01)
+function crowd(pts, others) {
+  let p = 0;
+  for (const a of pts) for (const b of others) p += 1 / ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + 0.01);
+  return p;
+}
+
+// 环系模板（圆弧拼接）。start：先画成正多边形的那个环（默认取与别的环共用原子最多的）
+function arcTemplate(sys, start = null) {
+  const { rings } = sys, pos = new Map();
+  let r0 = start;
+  if (!r0) {
+    const share = rings.map((r, k) => rings.reduce((c, q, j) => c + (j !== k && q.some(a => r.includes(a)) ? 1 : 0), 0));
+    const pref = k => share[k] * 10 - Math.abs(rings[k].length - 6);
+    let first = 0;
+    for (let k = 1; k < rings.length; k++) if (pref(k) > pref(first)) first = k;
+    r0 = rings[first];
+  }
+  const m0 = r0.length, R0 = 1 / (2 * Math.sin(Math.PI / m0));
+  const th0 = m0 % 4 === 0 ? -Math.PI / 2 + Math.PI / m0 : -Math.PI / 2; // 六元环尖朝上、四 / 八元环边水平
+  r0.forEach((a, k) => pos.set(a, { x: R0 * Math.cos(th0 + 2 * Math.PI * k / m0), y: R0 * Math.sin(th0 + 2 * Math.PI * k / m0) }));
+  const done = new Set(rings.filter(r => r.every(a => pos.has(a))));
+  while (done.size < rings.length) {
+    let best = null, bc = 0;
+    for (const r of rings) { if (done.has(r)) continue; const c = r.filter(a => pos.has(a)).length; if (c > bc) { bc = c; best = r; } }
+    if (!best) break;
+    done.add(best);
+    fillRing(best, pos);
+  }
+  return pos;
+}
+
+// 两个共用一段路径的环，去掉公共边后剩下的大环（降冰片烷的六元环、桥环的“外框”）
+function envelopes(rings) {
+  const out = [], keys = new Set(rings.map(r => [...r].sort((a, b) => a - b).join(',')));
+  for (let i = 0; i < rings.length; i++) for (let j = i + 1; j < rings.length; j++) {
+    const ea = new Set(rings[i].map((a, k) => edgeKey(a, rings[i][(k + 1) % rings[i].length])));
+    const eb = rings[j].map((a, k) => edgeKey(a, rings[j][(k + 1) % rings[j].length]));
+    if (!eb.some(e => ea.has(e))) continue;
+    const x = new Set(ea);
+    for (const e of eb) { if (x.has(e)) x.delete(e); else x.add(e); }
+    const nb = new Map();
+    for (const e of x) { const [a, b] = e.split('-').map(Number); for (const [p, q] of [[a, b], [b, a]]) { if (!nb.has(p)) nb.set(p, []); nb.get(p).push(q); } }
+    if ([...nb.values()].some(v => v.length !== 2) || nb.size > 12) continue;
+    const start = Math.min(...nb.keys()), cyc = [start];
+    let prev = -1, cur = start;
+    for (;;) { const nx = nb.get(cur).find(v => v !== prev); if (nx === start) break; cyc.push(nx); prev = cur; cur = nx; if (cyc.length > nb.size) break; }
+    const key = [...cyc].sort((a, b) => a - b).join(',');
+    if (cyc.length === nb.size && !keys.has(key)) { keys.add(key); out.push(cyc); }
+  }
+  return out;
+}
+
+function fillRing(r, pos) {
+  const m = r.length, k0 = r.findIndex(a => pos.has(a));
+  const rr = [...r.slice(k0), ...r.slice(0, k0)];
+  let k = 0;
+  while (k < m) {
+    if (pos.has(rr[(k + 1) % m])) { k++; continue; }
+    let e = k + 1;
+    while (!pos.has(rr[e % m])) e++;
+    const u = pos.get(rr[k]), v = pos.get(rr[e % m]), seg = rr.slice(k + 1, e), s = seg.length;
+    const placed = [...pos.values()], d = gdist(u, v);
+    const cands = [];
+    if (d < 1e-6) for (let t = 0; t < 36; t++) cands.push(arcFill(u, v, s, Math.cos(t * Math.PI / 18), Math.sin(t * Math.PI / 18)));
+    else { const nx = -(v.y - u.y) / d, ny = (v.x - u.x) / d; cands.push(arcFill(u, v, s, nx, ny), arcFill(u, v, s, -nx, -ny)); }
+    let best = cands[0], bp = Infinity;
+    for (const c of cands) { const p = crowd(c, placed); if (p < bp - 1e-9) { bp = p; best = c; } }
+    seg.forEach((a, t) => pos.set(a, best[t]));
+    k = e;
+  }
+}
+
+// 环系内部的应力目标：键 1；同一小环内 = 正多边形弦长；隔一个原子 √3；其余 ≈ 0.866·拓扑距离
+function systemTargets(atoms, adjL, rings) {
+  const n = atoms.length, idx = new Map(atoms.map((a, k) => [a, k]));
+  const ladj = atoms.map(a => adjL[a].filter(b => idx.has(b)).map(b => idx.get(b)));
+  const G = bfsAll(ladj), T = G.map(r => r.map((g, j) => 0.866 * g + 0.134));
+  for (let i = 0; i < n; i++) {
+    T[i][i] = 0;
+    for (const j of ladj[i]) T[i][j] = 1;
+    for (const j of ladj[i]) for (const k of ladj[j]) if (k !== i && G[i][k] === 2) T[i][k] = Math.sqrt(3);
+  }
+  for (const r of [...rings].sort((a, b) => b.length - a.length)) {
+    const m = r.length;
+    for (let p = 0; p < m; p++) for (let q = p + 1; q < m; q++) {
+      const kk = Math.min(q - p, m - (q - p)), d = Math.sin(Math.PI * kk / m) / Math.sin(Math.PI / m);
+      T[idx.get(r[p])][idx.get(r[q])] = T[idx.get(r[q])][idx.get(r[p])] = d;
+    }
+  }
+  return T;
+}
+
+// 局部应力优化（逐点 SMACOF）。oneSided[i][j] 为真的对只在“太近”时起作用（只推不拉）。fixed[i] 为真的点不动。
+// 内层循环用扁平的 Float64Array、不在每一步分配新对象（150 个原子时这里曾是主要耗时）；收敛了就提前停。
+// budget.left：共用的工作量（每轮记 n²），用完就停
+function stressRelax(P, T, W, iters, oneSided = null, fixed = null, budget = null) {
+  const n = P.length, X = new Float64Array(n), Y = new Float64Array(n);
+  const t = new Float64Array(n * n), w = new Float64Array(n * n), one = oneSided ? new Uint8Array(n * n) : null;
+  for (let i = 0; i < n; i++) {
+    X[i] = P[i].x; Y[i] = P[i].y;
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      t[i * n + j] = T[i][j]; w[i * n + j] = W[i][j] || 0;
+      if (one && oneSided[i][j]) one[i * n + j] = 1;
+    }
+  }
+  for (let it = 0; it < iters; it++) {
+    if (budget) { if (budget.left <= 0) break; budget.left -= n * n; }
+    let moved = 0;
+    for (let i = 0; i < n; i++) {
+      if (fixed && fixed[i]) continue;
+      const r = i * n, xi = X[i], yi = Y[i];
+      let sx = 0, sy = 0, sw = 0;
+      for (let j = 0; j < n; j++) {
+        const wij = w[r + j];
+        if (!wij) continue;
+        let dx = xi - X[j], dy = yi - Y[j], d = Math.sqrt(dx * dx + dy * dy);
+        if (one && one[r + j] && d >= t[r + j]) continue;
+        if (d < 1e-6) { const g = (i * 2.399 + j * 0.7) % (2 * Math.PI); dx = Math.cos(g) * 1e-3; dy = Math.sin(g) * 1e-3; d = 1e-3; }
+        const k = t[r + j] / d;
+        sx += wij * (X[j] + k * dx); sy += wij * (Y[j] + k * dy); sw += wij;
+      }
+      if (sw > 0) { const nx = sx / sw, ny = sy / sw; moved = Math.max(moved, Math.abs(nx - xi) + Math.abs(ny - yi)); X[i] = nx; Y[i] = ny; }
+    }
+    if (moved < 1e-7) break;
+  }
+  for (let i = 0; i < n; i++) P[i] = { x: X[i], y: Y[i] };
+  return P;
+}
+
+// 点到线段的距离（标量版，内层循环用）
+function dSegXY(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+  let t = L2 > 1e-12 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const ex = px - ax - t * dx, ey = py - ay - t * dy;
+  return Math.sqrt(ex * ex + ey * ey);
+}
+function crossXY(ax, ay, bx, by, cx, cy, dx, dy) {
+  const d1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx), d2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+  const d3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), d4 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+  return d1 * d2 < -1e-12 && d3 * d4 < -1e-12;
+}
+
+// 保持平面性的应力优化：逐点 SMACOF，但每一步都不许让这个原子的键与别的键新增交叉、
+// 也不许让它离别的原子 / 键（或别的原子离它的键）近到比 0.3 还近（本来就更近的不许更糟）；走不通就减半步长，三次不行就不动。
+// 从没有交叉的嵌入（Tutte、圆弧模板）出发，结果仍没有交叉，键长却均匀得多——笼、桥环里被挤扁的内圈靠它撑开。
+// budget.left：整个分子共用的工作量（按内层循环的次数记，不按时间，结果才确定），用完就停
+function guardedRelax(P, T, W, edges, iters, oneSided = null, maxStep = 0.2, budget = null) {
+  const n = P.length, m = edges.length, X = new Float64Array(n), Y = new Float64Array(n);
+  P.forEach((p, i) => { X[i] = p.x; Y[i] = p.y; });
+  const inc = Array.from({ length: n }, () => []), bonded = new Set();
+  edges.forEach(([a, b], e) => { inc[a].push(e); inc[b].push(e); bonded.add(a * n + b); bonded.add(b * n + a); });
+  const EA = Int32Array.from(edges.map(e => e[0])), EB = Int32Array.from(edges.map(e => e[1]));
+  // 原子 i 放在 (x, y) 时：它的键与别的键的交叉数、离别的键 / 原子的最近距离、别的原子离它的键的最近距离
+  const local = (i, x, y) => {
+    let c = 0, near = Infinity;
+    if (budget) budget.left -= (inc[i].length + 1) * (m + n);
+    for (const e of inc[i]) {
+      const j = EA[e] === i ? EB[e] : EA[e], xj = X[j], yj = Y[j];
+      for (let f = 0; f < m; f++) {
+        const a = EA[f], b = EB[f];
+        if (a === i || b === i || a === j || b === j) continue;
+        if (crossXY(x, y, xj, yj, X[a], Y[a], X[b], Y[b])) c++;
+      }
+      for (let k = 0; k < n; k++) if (k !== i && k !== j) { const d = dSegXY(X[k], Y[k], x, y, xj, yj); if (d < near) near = d; }
+    }
+    for (let f = 0; f < m; f++) { const a = EA[f], b = EB[f]; if (a === i || b === i) continue; const d = dSegXY(x, y, X[a], Y[a], X[b], Y[b]); if (d < near) near = d; }
+    for (let k = 0; k < n; k++) if (k !== i && !bonded.has(i * n + k)) { const d = 0.6 * Math.hypot(x - X[k], y - Y[k]); if (d < near) near = d; }
+    return { c, near };
+  };
+  for (let it = 0; it < iters && !(budget && budget.left <= 0); it++) {
+    let moved = 0;
+    for (let i = 0; i < n; i++) {
+      let sx = 0, sy = 0, sw = 0;
+      for (let j = 0; j < n; j++) {
+        const wij = i === j ? 0 : W[i][j];
+        if (!wij) continue;
+        let dx = X[i] - X[j], dy = Y[i] - Y[j], d = Math.sqrt(dx * dx + dy * dy);
+        if (oneSided && oneSided[i][j] && d >= T[i][j]) continue;
+        if (d < 1e-6) { const g = (i * 2.399 + j * 0.7) % (2 * Math.PI); dx = Math.cos(g) * 1e-3; dy = Math.sin(g) * 1e-3; d = 1e-3; }
+        sx += wij * (X[j] + T[i][j] * dx / d); sy += wij * (Y[j] + T[i][j] * dy / d); sw += wij;
+      }
+      if (!sw) continue;
+      let tx = sx / sw - X[i], ty = sy / sw - Y[i];
+      const L = Math.hypot(tx, ty);
+      if (L < 1e-5) continue;
+      if (L > maxStep) { tx *= maxStep / L; ty *= maxStep / L; }
+      const before = local(i, X[i], Y[i]), floor = Math.min(0.3, before.near);
+      for (let h = 0; h < 3; h++, tx /= 2, ty /= 2) {
+        const after = local(i, X[i] + tx, Y[i] + ty);
+        if (after.c <= before.c && after.near >= floor) { X[i] += tx; Y[i] += ty; moved = Math.max(moved, Math.abs(tx) + Math.abs(ty)); break; }
+      }
+    }
+    if (moved < 1e-4) break;
+  }
+  return P.map((_, i) => ({ x: X[i], y: Y[i] }));
+}
+
+// Tutte 重心嵌入：外框是正多边形，内部原子 = 邻居的平均
+function tutte(atoms, adjL, outer) {
+  const inSys = new Set(atoms), pos = new Map(), m = outer.length;
+  const Rr = Math.max(1 / (2 * Math.sin(Math.PI / m)), 0.75 * Math.sqrt(atoms.length));
+  const th0 = m % 4 === 0 ? -Math.PI / 2 + Math.PI / m : -Math.PI / 2;
+  outer.forEach((a, k) => pos.set(a, { x: Rr * Math.cos(th0 + 2 * Math.PI * k / m), y: Rr * Math.sin(th0 + 2 * Math.PI * k / m) }));
+  const inner = atoms.filter(a => !pos.has(a));
+  inner.forEach((a, k) => pos.set(a, { x: 0.01 * Math.cos(k * 2.399), y: 0.01 * Math.sin(k * 2.399) }));
+  for (let it = 0; it < 400; it++) {
+    for (const a of inner) {
+      const nb = adjL[a].filter(b => inSys.has(b));
+      let x = 0, y = 0;
+      for (const b of nb) { x += pos.get(b).x; y += pos.get(b).y; }
+      pos.set(a, { x: x / nb.length, y: y / nb.length });
+    }
+  }
+  // 平均键长缩放到 1
+  let s = 0, c = 0;
+  for (const a of atoms) for (const b of adjL[a]) if (b > a && inSys.has(b)) { s += gdist(pos.get(a), pos.get(b)); c++; }
+  const f = c && s > 1e-9 ? c / s : 1;
+  for (const a of atoms) { const p = pos.get(a); pos.set(a, { x: p.x * f, y: p.y * f }); }
+  return pos;
+}
+
+// 环系打分：越小越好（交叉、重叠、原子落进别的环、键长、环的变形）
+// ctx.deg[a]：原子 a 的总连接数；ctx.plain[a]：骨架式里不写元素符号的碳（键角拉直了就“消失”）
+function systemScore(pos, atoms, bonds, rings, ctx = null) {
+  let s = 0;
+  const pts = atoms.map(a => pos.get(a)), bonded = new Set(bonds.map(b => edgeKey(b.a, b.b)));
+  for (const b of bonds) {
+    const d = gdist(pos.get(b.a), pos.get(b.b));
+    s += 20 * (d - 1) ** 2;
+    // 读者靠键长认原子：短于 0.7 或长于 1.4 个键长的键一律重罚，比一处交叉还重
+    if (d < 0.7) s += 150 + 400 * (0.7 - d); else if (d > 1.4) s += 150 + 400 * (d - 1.4);
+  }
+  for (let i = 0; i < atoms.length; i++) for (let j = i + 1; j < atoms.length; j++) {
+    if (bonded.has(edgeKey(atoms[i], atoms[j]))) continue;
+    const d = gdist(pts[i], pts[j]);
+    // 两个原子几乎重合（读者看不出那里有两个原子）和一处交叉一样糟
+    if (d < 0.35) s += xpen(atoms.length);
+    if (d < 0.6) s += 150 + 400 * (0.6 - d);
+    else if (d < 0.8) s += 40 * (0.8 - d);
+  }
+  for (let i = 0; i < bonds.length; i++) for (let j = i + 1; j < bonds.length; j++) {
+    const p = bonds[i], q = bonds[j];
+    if (p.a === q.a || p.a === q.b || p.b === q.a || p.b === q.b) continue;
+    if (segCross(pos.get(p.a), pos.get(p.b), pos.get(q.a), pos.get(q.b))) s += xpen(atoms.length);
+  }
+  // 原子贴在一根不相连的键上：几乎压上去的（看着像连着）和一处交叉一样糟，靠得近的按距离加分
+  for (const a of atoms) {
+    const p = pos.get(a);
+    for (const b of bonds) {
+      if (b.a === a || b.b === a) continue;
+      const u = pos.get(b.a), v = pos.get(b.b), d = dSegXY(p.x, p.y, u.x, u.y, v.x, v.y);
+      if (d < 0.2) s += xpen(atoms.length); else if (d < 0.45) s += 150 * (0.45 - d);
+    }
+  }
+  // 只有两个环系邻居的原子被拉成一条直线（桥被画成对角线）时，看起来像一根键，读者数不出原子；
+  // 没有别的取代基、又不写元素符号的碳（CH2 桥）尤其如此，重罚
+  for (const a of atoms) {
+    const nb = bonds.filter(b => b.a === a || b.b === a).map(b => pos.get(b.a === a ? b.b : b.a));
+    if (nb.length !== 2) continue;
+    let t = Math.abs(gang(pos.get(a), nb[0]) - gang(pos.get(a), nb[1]));
+    if (t > Math.PI) t = 2 * Math.PI - t;
+    const bare = ctx && ctx.deg[a] === 2 && ctx.plain[a];
+    if (t > Math.PI * 165 / 180) s += bare ? 80 : 12;
+  }
+  for (const r of rings) {
+    if (r.length > 8) continue;
+    const poly = r.map(a => pos.get(a)), m = r.length, ideal = Math.PI * (m - 2) / m;
+    // 环里包着别的原子：要么一个都不包（是一个面），要么全包（是外框），只包一部分说明画法有叠压
+    const ins = atoms.filter(a => !r.includes(a) && insidePoly(pos.get(a), poly)).length;
+    if (ins && ins < atoms.length - m) s += 20 * ins;
+    // 内角偏离正多边形；凹进去的角（与多数角转向相反）另外重罚
+    const crs = poly.map((B, k) => { const A = poly[(k + m - 1) % m], C = poly[(k + 1) % m]; return (B.x - A.x) * (C.y - B.y) - (B.y - A.y) * (C.x - B.x); });
+    const sg = Math.sign(crs.reduce((t, c) => t + Math.sign(c), 0)) || 1;
+    for (let k = 0; k < m; k++) {
+      const A = poly[(k + m - 1) % m], B = poly[k], C = poly[(k + 1) % m];
+      let t = Math.abs(gang(B, A) - gang(B, C));
+      if (t > Math.PI) t = 2 * Math.PI - t;
+      if (crs[k] * sg < -1e-9) t = 2 * Math.PI - t, s += 25;
+      s += 4 * (t - ideal) ** 2;
+    }
+  }
+  return s;
+}
+
+// 一个环系的局部坐标（候选，按分数从好到坏）：圆弧模板合格就只用它；
+// 不合格（桥环、笼）再加上换个起始环 / 外框的圆弧模板、Tutte 嵌入及它们应力优化后的结果，留几个给整体拼装时挑（取代基要有地方放）
+// 整个分子里环系候选的优化共用的工作量（内层循环次数）：WORK 给保持平面性的应力优化，STRESS_WORK 给普通应力优化。
+// 真实分子的笼、桥环用不完（吗啡、二金刚烷约 1000 万）；150 个原子、十几个稠密环系的人造图到这里就停手，布局才能在几百毫秒内完成
+const WORK = 1.2e7, STRESS_WORK = 1.5e7;
+// 一处交叉（或两个原子重合、原子压在键上）的罚分。≤ 40 个原子的笼、桥环先比交叉数，再比键长、间距、拉直的桥
+// （篮烷、高立方烷、二金刚烷宁可键长不匀也不交叉）；更大的环系（C60）没有交叉的嵌入键长差几十倍，仍按旧的权衡
+const XPEN = 1000, xpen = n => (n <= 40 ? XPEN : 100);
+function placeSystem(sys, adjL, bonds, ctx = null) {
+  const inSys = new Set(sys.atoms);
+  const sb = bonds.filter(b => inSys.has(b.a) && inSys.has(b.b));
+  const tpl = arcTemplate(sys);
+  const base = systemScore(tpl, sys.atoms, sb, sys.rings, ctx);
+  // 正多边形模板的角度误差为 0：只有交叉、重叠或拉长的键才会让分数明显上升。单个环（哪怕是大环）永远画正多边形
+  if (base < 1 || sys.rings.length === 1) return [{ pos: tpl, score: base }];
+  const n = sys.atoms.length;
+  // 工作量预算（按原子数，不按时间，结果才确定）：≤ 40 个原子的笼、桥环全力找；
+  // 原子多、环又密的大环系按 n² 与 n × 键数缩减外框数与迭代数，150 个原子、210 根键也只要几百毫秒
+  const effort = Math.min(1, 1600 / (n * n), 1500 / (n * sb.length));
+  const nFrames = Math.max(2, Math.round(12 * effort)), relaxIters = Math.max(20, Math.round(300 * effort));
+  const T = systemTargets(sys.atoms, adjL, sys.rings), W = T.map((r, i) => r.map((d, j) => (i === j ? 0 : 1 / (d * d))));
+  const relax = pos => {
+    const P = sys.atoms.map(a => ({ ...pos.get(a) }));
+    stressRelax(P, T, W, relaxIters, null, null, stressWork);
+    return new Map(sys.atoms.map((a, k) => [a, P[k]]));
+  };
+  const idx = new Map(sys.atoms.map((a, k) => [a, k])), edges = sb.map(b => [idx.get(b.a), idx.get(b.b)]);
+  // 逐点、带交叉检查的优化每步都要扫一遍全部键，代价约 n × 键数：真实分子里的笼、桥环（马钱子碱 ≈ 800）做，
+  // 更密的（人造的高密度环图）不做
+  const load = n * sb.length, nPol = load <= 1500 ? 1 : 0, work = (ctx && ctx.work) || { left: Infinity };
+  const stressWork = (ctx && ctx.stress) || { left: Infinity };
+  // 收尾打磨：只管键长（= 1）和不相连原子的间距（不近于 0.75，只推不拉），逐点移动、每步不许新增交叉。
+  // 从排名靠前、只差一两根过长 / 过短键的候选出发很管用（整体被挤扁的 Tutte 起点推不动，所以不拿它们来磨）
+  const bondedL = new Set(edges.flatMap(([a, b]) => [a * n + b, b * n + a]));
+  const TP = sys.atoms.map((_, i) => sys.atoms.map((_, j) => (bondedL.has(i * n + j) ? 1 : 0.75)));
+  const WP = sys.atoms.map((_, i) => sys.atoms.map((_, j) => (i === j ? 0 : 1)));
+  const oneP = sys.atoms.map((_, i) => sys.atoms.map((_, j) => !bondedL.has(i * n + j)));
+  // 没有交叉的嵌入（Tutte 的内圈常被挤得很小）做保持平面性的应力优化，把键长撑匀：
+  // 一种按环系目标距离，一种只当弹簧（键 = 1，不相连的只推不拉）
+  const T2 = T.map((r, i) => r.map((d, j) => (d === 1 ? 1 : i === j ? 0 : Math.abs(d - Math.sqrt(3)) < 1e-9 ? 1.35 : 1)));
+  const W2 = T2.map((r, i) => r.map((d, j) => (i === j ? 0 : 1)));
+  const one2 = T.map(r => r.map(d => d !== 1));
+  const tidy = (pos, springs = false) => {
+    const P = sys.atoms.map(a => pos.get(a)), it = 200;
+    const Q = springs ? guardedRelax(P, T2, W2, edges, it, one2, 0.2, work) : guardedRelax(P, T, W, edges, it, null, 0.2, work);
+    return new Map(sys.atoms.map((a, k) => [a, Q[k]]));
+  };
+  const polish = pos => {
+    const Q = guardedRelax(sys.atoms.map(a => pos.get(a)), TP, WP, edges, 300, oneP, 0.05, work);
+    return new Map(sys.atoms.map((a, k) => [a, Q[k]]));
+  };
+  const nCross = pos => {
+    let c = 0;
+    for (let i = 0; i < sb.length; i++) for (let j = i + 1; j < sb.length; j++) {
+      const p = sb[i], q = sb[j];
+      if (p.a === q.a || p.a === q.b || p.b === q.a || p.b === q.b) continue;
+      if (segCross(pos.get(p.a), pos.get(p.b), pos.get(q.a), pos.get(q.b))) c++;
+    }
+    return c;
+  };
+  // Tutte 嵌入里，夹在两个邻居正中间的桥原子三点共线，看上去像一根键；
+  // 把它们往同一侧推开一点，得到常见的“弯桥”画法（对称的应力推不弯它，只能显式给出这个候选）
+  const bend = (pos, sgn) => {
+    const out = new Map(pos);
+    let moved = false;
+    for (const a of sys.atoms) {
+      const nb = sb.filter(b => b.a === a || b.b === a).map(b => pos.get(b.a === a ? b.b : b.a));
+      if (nb.length !== 2) continue;
+      const p = pos.get(a), ux = nb[1].x - nb[0].x, uy = nb[1].y - nb[0].y, un = Math.hypot(ux, uy) || 1;
+      if (Math.abs(((p.x - nb[0].x) * -uy + (p.y - nb[0].y) * ux) / un) > 0.05) continue;
+      let nx = -uy / un, ny = ux / un;
+      if (nx * 0.6 + ny * 0.8 < 0) { nx = -nx; ny = -ny; }
+      out.set(a, { x: p.x + sgn * 0.3 * nx, y: p.y + sgn * 0.3 * ny });
+      moved = true;
+    }
+    return moved ? out : null;
+  };
+  // 外框：“两环拼成的大环”（降冰片烷、金刚烷的常见画法）和 SSSR 环本身（五棱柱烷要用五元环当外框）都要有
+  const byLen = (a, b) => b.length - a.length;
+  const env = envelopes(sys.rings).sort(byLen), own = [...sys.rings].sort(byLen), kEnv = Math.ceil(nFrames * 0.6);
+  const frames = [...env.slice(0, kEnv), ...own.slice(0, nFrames - Math.min(kEnv, env.length))];
+  // SMACOF 的折中常把几个不相连的原子挤到一起：把太近的原子对、过短 / 过长的键加大权重，再优化几轮
+  const declash = pos => {
+    const P = sys.atoms.map(a => ({ ...pos.get(a) })), T3 = T.map(r => r.slice()), W3 = W.map(r => r.slice());
+    for (let round = 0; round < 8; round++) {
+      let changed = false;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const d = gdist(P[i], P[j]);
+        if (T[i][j] === 1) { if (d < 0.8 || d > 1.25) { W3[i][j] = W3[j][i] = W3[i][j] * 4; changed = true; } }
+        else if (d < 0.95) { T3[i][j] = T3[j][i] = Math.max(T3[i][j], 1.2); W3[i][j] = W3[j][i] = W3[i][j] * 8 + 1; changed = true; }
+      }
+      if (!changed || stressWork.left <= 0) break;
+      stressRelax(P, T3, W3, Math.max(20, Math.round(relaxIters / 3)), null, null, stressWork);
+    }
+    return new Map(sys.atoms.map((a, k) => [a, P[k]]));
+  };
+  const prism = prismTemplate(sys, adjL);
+  const opts = [tpl, relax(tpl)], plane = [tpl];
+  if (prism) opts.push(prism);
+  opts.push(declash(opts[1]));
+  for (const r of frames) {
+    const a = arcTemplate(sys, r), t = tutte(sys.atoms, adjL, r), ra = relax(a), rt = relax(t);
+    opts.push(a, ra, t, rt, declash(ra), declash(rt));
+    plane.push(a, t);
+    for (const sg of [1, -1]) { const k = bend(t, sg); if (k) { opts.push(k); plane.push(k); } }
+  }
+  // 第一轮的外框选法（SSSR 环与外框混在一起按大小取前 10 个）也留着当候选：
+  // 篮烷、高立方烷、二金刚烷靠它们才有不交叉的画法，再交给下面的打磨把键长撑匀
+  if (n <= 40) {
+    const seen = new Set(frames);
+    for (const r of [...sys.rings, ...envelopes(sys.rings)].sort(byLen).slice(0, 10)) {
+      if (seen.has(r) || frames.some(f => f.length === r.length && f.every(a => r.includes(a)))) continue;
+      const a = arcTemplate(sys, r), t = tutte(sys.atoms, adjL, r);
+      opts.push(a, relax(a), t, relax(t));
+      plane.push(a, t);
+      for (const sg of [1, -1]) { const k = bend(t, sg); if (k) { opts.push(k); plane.push(k); } }
+    }
+  }
+  // 取代基要有地方放：在每个带环外取代基的原子的环外空隙里放“虚拟取代基”，与环系原子 / 彼此太近就加分
+  const ext = sys.atoms.map(a => adjL[a].filter(b => !sys.atoms.includes(b)).length);
+  const subScore = pos => {
+    let s = 0;
+    const virt = [];
+    sys.atoms.forEach((a, k) => {
+      if (!ext[k]) return;
+      const nb = adjL[a].filter(b => sys.atoms.includes(b)).map(b => pos.get(b));
+      const cents = sys.rings.filter(r => r.includes(a)).map(r => ({ x: r.reduce((t, b) => t + pos.get(b).x, 0) / r.length, y: r.reduce((t, b) => t + pos.get(b).y, 0) / r.length }));
+      const gp = bestGap(pos.get(a), nb, cents);
+      if (gp.score < gp.size - 1) s += 30 * ext[k];
+      for (let t = 1; t <= ext[k]; t++) { const g = gp.start + gp.size * t / (ext[k] + 1); virt.push({ a, p: { x: pos.get(a).x + Math.cos(g), y: pos.get(a).y + Math.sin(g) } }); }
+    });
+    const hit = d => (d < 0.6 ? 100 + 200 * (0.6 - d) : d < 0.9 ? 60 * (0.9 - d) : 0);
+    virt.forEach((v, i) => {
+      for (const b of sys.atoms) if (b !== v.a) s += hit(gdist(v.p, pos.get(b)));
+      for (let j = i + 1; j < virt.length; j++) s += hit(gdist(v.p, virt[j].p));
+    });
+    return s;
+  };
+  const rate = pos => ({ pos, score: systemScore(pos, sys.atoms, sb, sys.rings, ctx) + subScore(pos) });
+  if (prism && prism.textbook) return [rate(prism)];
+  // 只去掉形状完全相同的（旋转 / 平移 / 镜像后重合的，用原子两两距离判断；组装时还会再试旋转和镜像）。
+  // 对称的环系里分数相同、形状不同的候选，放上取代基后可能大不一样，要保留
+  const sig = pos => { const q = sys.atoms.map(a => pos.get(a)), t = []; for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) t.push(Math.round(gdist(q[i], q[j]) * 20)); return t.join(','); };
+  const uniq = list => { const out = [], seen = new Set(); for (const c of list) { const g = sig(c.pos); if (!seen.has(g)) { seen.add(g); out.push(c); } } return out; };
+  const byScore = (a, b) => a.score - b.score;
+  // 没有交叉的起点只挑分数最好的几个来撑（全都撑一遍太慢：150 个原子的环系要好几秒）
+  const flat = uniq(plane.filter(p => nCross(p) === 0).map(rate).sort(byScore)).slice(0, Math.round(4 * nPol));
+  for (const c of flat) opts.push(tidy(c.pos), tidy(c.pos, true));
+  const first = uniq(opts.map(rate).sort(byScore));
+  // 排名靠前的几个再打磨一遍，与原样的一起重新排名
+  // （没有交叉的也单独挑几个：交叉的候选磨完键长全是 1，不能让它们只因为键长好看就压过平面的）
+  const top = [...first.slice(0, Math.round(6 * nPol)), ...first.filter(c => nCross(c.pos) === 0).slice(0, Math.round(3 * nPol))];
+  let polished = [...new Set(top)].map(c => rate(polish(c.pos)));
+  // 小环系（≤ 40 个原子）：没有交叉的再多磨两遍（二金刚烷第一遍磨完还有 1.5 倍长的键）
+  if (n <= 40) polished = polished.concat(polished.filter(c => nCross(c.pos) === 0).map(c => rate(polish(polish(c.pos)))));
+  return uniq([...first, ...polished].sort(byScore)).slice(0, 8);
+}
+
+// 棱柱类的笼（立方烷、五棱柱烷、六棱柱烷：两个 k 元环由 k 根键一一相连）：外圈正 k 边形，内圈小一号、转半个扇区。
+// 内外圈半径之比取“最长键 / 最短键”最小的那个（同时让内圈顶点离外圈的边不太近），再缩放到键长的几何平均 = 1：
+// 立方烷 0.72–1.39、五棱柱烷 0.74–1.35，平面、没有交叉。应力优化从对称的“方中方”出发转不出这一步，只能直接给出
+function prismTemplate(sys, adjL) {
+  const n = sys.atoms.length, k = n / 2, inS = new Set(sys.atoms);
+  if (n % 2 || k < 4 || k > 8) return null;
+  const nb = a => adjL[a].filter(b => inS.has(b));
+  if (sys.atoms.some(a => nb(a).length !== 3)) return null;
+  for (const outer of sys.rings) {
+    if (outer.length !== k) continue;
+    const inO = new Set(outer), match = outer.map(a => nb(a).filter(b => !inO.has(b)));
+    if (match.some(m => m.length !== 1)) continue;
+    const inner = match.map(m => m[0]);
+    if (new Set(inner).size !== k || !inner.every((a, i) => nb(a).includes(inner[(i + 1) % k]))) continue;
+    const sn = Math.sin(Math.PI / k), cs = Math.cos(Math.PI / k);
+    if (k === 4) {
+      // 立方烷：课本上的“方中方”，内外两个正方形同向、四根键沿对角线相连。内圈边长 = 连接键长（q = √2 − 1）时
+      // 最长键 / 最短键最小（2.41），内圈顶点离外圈的边 0.53 个键长；再缩放到键长的几何平均 = 1
+      const q = Math.SQRT2 - 1, g = Math.cbrt(2 * sn * (2 * sn * q) * (1 - q)), R = 1 / g, pos = new Map();
+      outer.forEach((a, i) => { const t = -Math.PI / 4 + Math.PI / 2 * i; pos.set(a, { x: R * Math.cos(t), y: R * Math.sin(t) }); });
+      inner.forEach((a, i) => { const t = -Math.PI / 4 + Math.PI / 2 * i; pos.set(a, { x: R * q * Math.cos(t), y: R * q * Math.sin(t) }); });
+      pos.textbook = true;
+      return pos;
+    }
+    let best = null;
+    for (let q = 0.3; q <= 0.95 + 1e-9; q += 0.005) {
+      const a = 2 * sn, b = 2 * sn * q, sp = Math.sqrt(1 + q * q - 2 * q * cs), hi = Math.max(a, b, sp), lo = Math.min(a, b, sp);
+      if (cs - q < 0.12 * a) continue;
+      if (!best || hi / lo < best.ratio - 1e-12) best = { q, ratio: hi / lo, g: Math.sqrt(hi * lo) };
+    }
+    if (!best) return null;
+    const R = 1 / best.g, pos = new Map(), th0 = -Math.PI / 2;
+    outer.forEach((a, i) => { const t = th0 + 2 * Math.PI * i / k; pos.set(a, { x: R * Math.cos(t), y: R * Math.sin(t) }); });
+    inner.forEach((a, i) => { const t = th0 + 2 * Math.PI * i / k + Math.PI / k; pos.set(a, { x: R * best.q * Math.cos(t), y: R * best.q * Math.sin(t) }); });
+    return pos;
+  }
+  return null;
+}
+
+// 从 c 看出去、在 nbPts 方向之间找最大的空隙；落在环内部（含某个环心方向）的空隙不要，除非别无选择
+function bestGap(c, nbPts, ringCentres) {
+  const dirs = nbPts.map(p => gnorm(gang(c, p))).sort((a, b) => a - b);
+  const inner = ringCentres.map(p => gnorm(gang(c, p)));
+  let best = null;
+  for (let k = 0; k < dirs.length; k++) {
+    const a = dirs[k], b = k + 1 < dirs.length ? dirs[k + 1] : dirs[0] + 2 * Math.PI, size = dirs.length === 1 ? 2 * Math.PI : b - a;
+    const isInner = inner.some(t => { const u = gnorm(t - a); return u > 1e-6 && u < size - 1e-6; });
+    const score = size - (isInner ? 10 : 0);
+    if (!best || score > best.score + 1e-9) best = { start: a, size, score };
+  }
+  return best;
+}
+
+// 一个连通分量的坐标
+function layoutComponent(mol) {
+  const n = mol.atoms.length;
+  if (n === 1) return [{ x: 0, y: 0 }];
+  const adj = adjacency(mol), bonds = mol.bonds;
+  const rings = sssr(mol), systems = ringSystems(rings);
+  const sysOf = new Array(n).fill(-1);
+  systems.forEach((s, k) => s.atoms.forEach(a => { sysOf[a] = k; }));
+  const ringsOf = Array.from({ length: n }, () => []);
+  rings.forEach(r => r.forEach(a => ringsOf[a].push(r)));
+  const lin = Array.from({ length: n }, (_, i) => isLinearCenter(mol, i, adj));
+  // 分子越大，拼装、去拥挤本身越费时，留给环系候选的工作量按 (40 / n)² 缩小
+  const share = Math.min(1, (40 / n) ** 2);
+  const ctx = { deg: adj.map(l => l.length), plain: mol.atoms.map(a => a.el === 'C' && !a.isotope), work: { left: WORK * share }, stress: { left: STRESS_WORK * share } };
+  systems.forEach(s => { s.cands = placeSystem(s, adj, bonds, ctx); });
+  const maxSys = Math.max(0, ...systems.map(s => s.atoms.length));
+  // 去掉 i 之后从 j 能走到的原子数（子树大小）
+  const weight = (i, j) => {
+    const seen = new Uint8Array(n); seen[i] = 1; seen[j] = 1;
+    const q = [j];
+    for (let k = 0; k < q.length; k++) for (const v of adj[q[k]]) if (!seen[v]) { seen[v] = 1; q.push(v); }
+    return q.length;
+  };
+  const bonded = new Set(bonds.map(b => Math.min(b.a, b.b) * n + Math.max(b.a, b.b)));
+  const total = (P, choice) => {
+    let s = systems.reduce((t, sys, k) => t + sys.cands[choice[k]].score, 0) + xpen(maxSys) * crossings(P, bonds);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      if (bonded.has(i * n + j) || (sysOf[i] >= 0 && sysOf[i] === sysOf[j])) continue;
+      const d = gdist(P[i], P[j]);
+      if (d < 0.6) s += 100 + 200 * (0.6 - d); else if (d < 0.85) s += 40 * (0.85 - d);
+    }
+    return s;
+  };
+  const assemble = choice => {
+    const P = new Array(n).fill(null), turn = new Array(n).fill(0), queue = [];
+    const placedPts = () => P.filter(Boolean);
+    const ringCentresAt = i => ringsOf[i].map(r => ({ x: r.reduce((s, a) => s + P[a].x, 0) / r.length, y: r.reduce((s, a) => s + P[a].y, 0) / r.length }));
+    // 把环系 k 整体放下：原子 j 落在 at，j 的环外方向指向 back（弧度，从 j 指回父原子）
+    const putSystem = (k, j, at, back) => {
+      const sys = systems[k], tpl = sys.cands[choice[k]].pos;
+      const tj = tpl.get(j), nbs = adj[j].filter(b => sysOf[b] === k).map(b => tpl.get(b));
+      const cents = ringsOf[j].map(r => ({ x: r.reduce((s, a) => s + tpl.get(a).x, 0) / r.length, y: r.reduce((s, a) => s + tpl.get(a).y, 0) / r.length }));
+      const gp = bestGap(tj, nbs, cents), exit = gp.start + gp.size / 2;
+      const others = placedPts();
+      let best = null;
+      for (const mir of [false, true]) {
+        // 镜像：沿 exit 方向的轴翻转，exit 方向不变
+        const pts = sys.atoms.map(a => {
+          let x = tpl.get(a).x - tj.x, y = tpl.get(a).y - tj.y;
+          if (mir) { const c2 = Math.cos(2 * exit), s2 = Math.sin(2 * exit); [x, y] = [x * c2 + y * s2, x * s2 - y * c2]; }
+          const t = back - exit, c = Math.cos(t), s = Math.sin(t);
+          return { x: at.x + x * c - y * s, y: at.y + x * s + y * c };
+        });
+        const p = crowd(pts, others);
+        if (!best || p < best.p - 1e-9) best = { p, pts };
+      }
+      sys.atoms.forEach((a, t) => { P[a] = best.pts[t]; });
+      for (const a of sys.atoms) queue.push(a);
+    };
+    if (systems.length) {
+      let root = 0;
+      systems.forEach((s, k) => { if (s.atoms.length > systems[root].atoms.length) root = k; });
+      const tpl = systems[root].cands[choice[root]].pos;
+      systems[root].atoms.forEach(a => { P[a] = { ...tpl.get(a) }; queue.push(a); });
+    } else {
+      // 无环：从最长链（两次 BFS 求出的伪直径）的一端出发
+      const far = s => { const D = new Array(n).fill(-1), q = [s]; D[s] = 0; for (let k = 0; k < q.length; k++) for (const v of adj[q[k]]) if (D[v] < 0) { D[v] = D[q[k]] + 1; q.push(v); } let b = s; for (let i = 0; i < n; i++) if (D[i] > D[b]) b = i; return b; };
+      const root = far(far(0));
+      P[root] = { x: 0, y: 0 }; queue.push(root);
+    }
+    const D30 = Math.PI / 6, D60 = Math.PI / 3;
+    for (let qi = 0; qi < queue.length; qi++) {
+      const i = queue[qi];
+      const todo = adj[i].filter(j => !P[j]);
+      if (!todo.length) continue;
+      const done = adj[i].filter(j => P[j]);
+      todo.sort((a, b) => weight(i, b) - weight(i, a) || a - b);
+      const k = todo.length, out = []; // [方向, 锯齿符号]
+      if (done.length === 0) {
+        for (let t = 0; t < k; t++) out.push([-D30 + t * 2 * Math.PI / k, -1]);
+      } else if (done.length === 1) {
+        const tin = gang(P[i], P[done[0]]), fwd = tin + Math.PI;
+        let sg = -turn[i];
+        if (!sg) {
+          // 不知道上一段往哪边拐（环上取代基、链的起点）：试两边，取不挤的；一样挤就取 +1
+          const probe = s => crowd([{ x: P[i].x + Math.cos(fwd + s * D60), y: P[i].y + Math.sin(fwd + s * D60) }], placedPts());
+          sg = probe(-1) < probe(1) - 1e-9 ? -1 : 1;
+        }
+        if (k === 1) out.push(lin[i] ? [fwd, turn[i] || sg] : [fwd + sg * D60, sg]);
+        else if (k === 2) out.push([fwd + sg * D60, sg], [fwd - sg * D60, -sg]);
+        else if (k === 3) out.push([fwd, 0], [tin + Math.PI / 2, 0], [tin - Math.PI / 2, 0]);
+        else for (let t = 1; t <= k; t++) out.push([tin + t * 2 * Math.PI / (k + 1), 0]);
+      } else {
+        const gp = bestGap(P[i], done.map(j => P[j]), ringCentresAt(i));
+        for (let t = 1; t <= k; t++) out.push([gp.start + gp.size * t / (k + 1), 0]);
+      }
+      todo.forEach((j, t) => {
+        const [g, sg] = out[t], at = { x: P[i].x + Math.cos(g), y: P[i].y + Math.sin(g) };
+        if (sysOf[j] >= 0) putSystem(sysOf[j], j, at, g + Math.PI);
+        else { P[j] = at; turn[j] = sg; queue.push(j); }
+      });
+    }
+    resolveClashes(P, adj, bonds, sysOf, n, lin);
+    return P;
+  };
+  // 先用每个环系最好的模板；整体仍拥挤时，逐个环系换用备选模板（桥环的取代基可能换个外框就有地方放）。
+  // 每次重新拼装都是 O(n²) 起步，原子多时限制重拼的次数（按原子数定，结果确定）
+  let choice = systems.map(() => 0), P = assemble(choice), best = total(P, choice);
+  let tries = n <= 40 ? 64 : n <= 80 ? 12 : 4;
+  if (best >= 1) {
+    systems.forEach((s, k) => {
+      for (let c = 1; c < s.cands.length && tries > 0; c++, tries--) {
+        const ch = choice.slice(); ch[k] = c;
+        const Q = assemble(ch), sc = total(Q, ch);
+        if (sc < best - 1e-6) { best = sc; P = Q; choice = ch; }
+      }
+    });
+  }
+  bendStraight(P, adj, bonds, lin, ctx);
+  return orient(P);
+}
+
+// ───────── 拉直的 sp3 原子 ─────────
+// 只连两个原子、不写元素符号的碳（CH2 桥、链上的 CH2），键角接近 180° 时两根键连成一条线，读者数不出这个原子
+// （双环[3.3.1]壬烷会和十氢萘一模一样）。最后再查一遍：超过 165° 的，沿两个邻居连线的法向推出去，
+// 键角约 145°；两侧、两种推出距离都试，只接受不新增交叉、不贴近别的原子 / 键的那个（都不行就留着）。
+function bendStraight(P, adj, bonds, lin, ctx) {
+  const n = P.length, LIM = Math.PI * 165 / 180;
+  const angleAt = i => { const [a, b] = adj[i]; let t = Math.abs(gang(P[i], P[a]) - gang(P[i], P[b])); return t > Math.PI ? 2 * Math.PI - t : t; };
+  const bondedTo = (i, k) => adj[i].includes(k);
+  // 原子 i 放在 q 时：它两根键与别的键的交叉数、离别的原子 / 键（别的原子离它的键）最近的距离
+  const local = (i, q) => {
+    let c = 0, near = Infinity;
+    for (const j of adj[i]) {
+      for (const b of bonds) {
+        if (b.a === i || b.b === i || b.a === j || b.b === j) continue;
+        if (segCross(q, P[j], P[b.a], P[b.b])) c++;
+      }
+      for (let k = 0; k < n; k++) if (k !== i && k !== j) near = Math.min(near, dSegXY(P[k].x, P[k].y, q.x, q.y, P[j].x, P[j].y) * 1.6);
+    }
+    for (let k = 0; k < n; k++) if (k !== i && !bondedTo(i, k)) near = Math.min(near, gdist(q, P[k]));
+    for (const b of bonds) if (b.a !== i && b.b !== i) near = Math.min(near, dSegXY(q.x, q.y, P[b.a].x, P[b.a].y, P[b.b].x, P[b.b].y) * 1.6);
+    return { c, near };
+  };
+  for (let i = 0; i < n; i++) {
+    if (adj[i].length !== 2 || lin[i] || !ctx.plain[i] || angleAt(i) <= LIM) continue;
+    const [a, b] = adj[i], d = gdist(P[a], P[b]);
+    if (d < 1e-6) continue;
+    const ux = (P[b].x - P[a].x) / d, uy = (P[b].y - P[a].y) / d, t = (P[i].x - P[a].x) * ux + (P[i].y - P[a].y) * uy;
+    const foot = { x: P[a].x + ux * t, y: P[a].y + uy * t }, h = (d / 2) * Math.tan(Math.PI * 17.5 / 180);
+    const now = local(i, P[i]);
+    let best = null;
+    for (const f of [1, 0.75, 0.5]) for (const s of [1, -1]) {
+      const q = { x: foot.x - uy * s * h * f, y: foot.y + ux * s * h * f }, r = local(i, q);
+      // 弯得少（f = 0.5，约 162°）时允许离得更近一点：挤在笼子中间的桥原子往哪边弯都会靠近别的原子
+      if (r.c > now.c || r.near < Math.min(f < 0.6 ? 0.6 : 0.75, now.near)) continue;
+      const key = r.c * 100 - Math.min(r.near, 0.85) - f * 0.1;
+      if (!best || key < best.key - 1e-9) best = { key, q };
+    }
+    if (best) P[i] = best.q;
+  }
+}
+
+// ───────── 拥挤处理 ─────────
+function clashScore(P, bonds, bonded, n) {
+  let s = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (bonded.has(i * n + j)) continue;
+    const d2 = (P[i].x - P[j].x) ** 2 + (P[i].y - P[j].y) ** 2;
+    s += 1 / Math.max(d2, 1e-4);
+  }
+  return s + 50 * crossings(P, bonds);
+}
+function crossings(P, bonds) {
+  // 先比外接矩形，绝大多数键对在这里就排除了（去拥挤时这里要算上百次）
+  const m = bonds.length, X0 = new Float64Array(m), X1 = new Float64Array(m), Y0 = new Float64Array(m), Y1 = new Float64Array(m);
+  bonds.forEach((b, k) => { const p = P[b.a], q = P[b.b]; X0[k] = Math.min(p.x, q.x); X1[k] = Math.max(p.x, q.x); Y0[k] = Math.min(p.y, q.y); Y1[k] = Math.max(p.y, q.y); });
+  let c = 0;
+  for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+    if (X0[i] > X1[j] || X0[j] > X1[i] || Y0[i] > Y1[j] || Y0[j] > Y1[i]) continue;
+    const p = bonds[i], q = bonds[j];
+    if (p.a === q.a || p.a === q.b || p.b === q.a || p.b === q.b) continue;
+    if (segCross(P[p.a], P[p.b], P[q.a], P[q.b])) c++;
+  }
+  return c;
+}
+function clashPairs(P, bonded, n, lim) {
+  const out = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (bonded.has(i * n + j)) continue;
+    const d = gdist(P[i], P[j]);
+    if (d < lim) out.push([i, j, d]);
+  }
+  return out.sort((a, b) => a[2] - b[2]);
+}
+
+function resolveClashes(P, adj, bonds, sysOf, n, lin) {
+  const bonded = new Set(bonds.map(b => Math.min(b.a, b.b) * n + Math.max(b.a, b.b)));
+  const flags = ringBondFlags(n, adj, bonds);
+  const acyclic = new Set(bonds.filter((b, k) => !flags[k]).map(b => Math.min(b.a, b.b) * n + Math.max(b.a, b.b)));
+  const bad = () => clashPairs(P, bonded, n, 0.8).length > 0 || crossings(P, bonds) > 0;
+  if (!bad()) return;
+  // 1) 绕非环键翻转
+  const side = (a, b) => { const seen = new Uint8Array(n); seen[a] = 1; seen[b] = 1; const q = [b]; for (let k = 0; k < q.length; k++) for (const v of adj[q[k]]) if (!seen[v]) { seen[v] = 1; q.push(v); } return q; };
+  const path = (s, t) => { const par = new Array(n).fill(-2); par[s] = -1; const q = [s]; for (let k = 0; k < q.length && par[t] === -2; k++) for (const v of adj[q[k]]) if (par[v] === -2) { par[v] = q[k]; q.push(v); } const p = []; for (let x = t; x >= 0; x = par[x]) p.push(x); return p; };
+  let cur = clashScore(P, bonds, bonded, n);
+  // 每试翻一次都要 O(n² + 键数²) 重新打分：原子多时限制试翻的总次数（小分子远远用不完）
+  let budget = Math.max(60, Math.floor(6e6 / (n * n + bonds.length * bonds.length)));
+  for (let round = 0; round < 40 && budget > 0; round++) {
+    const pairs = clashPairs(P, bonded, n, 0.8).slice(0, 12);
+    const axes = new Set();
+    for (const [i, j] of pairs) { const p = path(i, j); for (let k = 0; k + 1 < p.length; k++) { const a = Math.min(p[k], p[k + 1]), b = Math.max(p[k], p[k + 1]); if (acyclic.has(a * n + b)) axes.add(a * n + b); } }
+    if (!axes.size && crossings(P, bonds)) for (const key of acyclic) axes.add(key);
+    let best = null;
+    for (const key of axes) {
+      if (budget-- <= 0) break;
+      const a = Math.floor(key / n), b = key % n;
+      let s = side(a, b);
+      if (s.length * 2 > n) s = side(b, a);
+      const o = s[0] === b ? a : b, piv = P[o], ax = P[s[0]], ux = ax.x - piv.x, uy = ax.y - piv.y, ul = Math.hypot(ux, uy) || 1;
+      const cx = ux / ul, cy = uy / ul, save = s.map(v => P[v]);
+      for (const v of s) { const dx = P[v].x - piv.x, dy = P[v].y - piv.y, t = dx * cx + dy * cy; P[v] = { x: piv.x + 2 * t * cx - dx, y: piv.y + 2 * t * cy - dy }; }
+      const sc = clashScore(P, bonds, bonded, n);
+      s.forEach((v, t) => { P[v] = save[t]; });
+      if (sc < cur - 1e-6 && (!best || sc < best.sc)) best = { sc, s, piv, cx, cy };
+    }
+    if (!best) break;
+    for (const v of best.s) { const dx = P[v].x - best.piv.x, dy = P[v].y - best.piv.y, t = dx * best.cx + dy * best.cy; P[v] = { x: best.piv.x + 2 * t * best.cx - dx, y: best.piv.y + 2 * t * best.cy - dy }; }
+    cur = best.sc;
+    if (!bad()) return;
+  }
+  if (clashPairs(P, bonded, n, 0.6).length === 0 && crossings(P, bonds) === 0) return;
+  // 2) 只推不拉的应力优化：键长 1；同一环系内的距离保持模板；隔一个原子的按理想键角（sp 180°、四个邻居 90°、其余 120°）；
+  //    其余原子对只要求不近于 min(1.2, 0.866·拓扑距离 + 0.134)
+  const T = [], W = [], one = [];
+  const G = bfsAll(adj);
+  for (let i = 0; i < n; i++) {
+    T.push(new Array(n).fill(0)); W.push(new Array(n).fill(0)); one.push(new Array(n).fill(false));
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const same = sysOf[i] >= 0 && sysOf[i] === sysOf[j];
+      if (same) T[i][j] = gdist(P[i], P[j]);
+      else if (G[i][j] === 1) T[i][j] = 1;
+      else if (G[i][j] === 2) {
+        const mid = adj[i].find(k => adj[j].includes(k));
+        T[i][j] = lin[mid] ? 2 : adj[mid].length >= 4 ? Math.SQRT2 : Math.sqrt(3);
+      } else { T[i][j] = Math.min(1.2, 0.866 * G[i][j] + 0.134); W[i][j] = 2; one[i][j] = true; continue; }
+      W[i][j] = 4 / (T[i][j] * T[i][j]);
+    }
+  }
+  const before = P.map(p => ({ ...p })), sc0 = clashScore(P, bonds, bonded, n);
+  // 每轮 O(n²)：原子多时少迭代几轮（100 个原子以上 200 → 100）
+  stressRelax(P, T, W, n > 100 ? 100 : 200, one);
+  if (clashScore(P, bonds, bonded, n) > sc0) before.forEach((p, k) => { P[k] = p; });
+}
+
+// 主轴水平（按 30° 取整，近似各向同性时不转）；第一个原子放在左上；保证结果确定
+function orient(P) {
+  const n = P.length, cx = P.reduce((s, p) => s + p.x, 0) / n, cy = P.reduce((s, p) => s + p.y, 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const p of P) { const dx = p.x - cx, dy = p.y - cy; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const aniso = Math.hypot(sxx - syy, 2 * sxy) / ((sxx + syy) || 1);
+  let th = 0;
+  if (aniso > 0.15) th = Math.round(0.5 * Math.atan2(2 * sxy, sxx - syy) / (Math.PI / 6)) * (Math.PI / 6);
+  const c = Math.cos(-th), s = Math.sin(-th);
+  let Q = P.map(p => ({ x: (p.x - cx) * c - (p.y - cy) * s, y: (p.x - cx) * s + (p.y - cy) * c }));
+  if (Q[0].x > 1e-6) Q = Q.map(p => ({ x: -p.x, y: p.y }));
+  if (Q.length > 1 && Q[0].y > 0.001) Q = Q.map(p => ({ x: p.x, y: -p.y }));
+  return Q.map(p => ({ x: Math.abs(p.x) < 1e-9 ? 0 : p.x, y: Math.abs(p.y) < 1e-9 ? 0 : p.y }));
+}
+
+// 给 mol.atoms 写入 x / y（单位：键长，y 向下）。已有坐标（mol.coords）的不动，但必须是有限数。
+function layout(mol) {
+  if (mol.coords || (mol.atoms.length && mol.atoms.every(a => a.x != null && a.y != null))) {
+    mol.atoms.forEach((a, i) => {
+      if (!Number.isFinite(+a.x) || !Number.isFinite(+a.y)) throw new ChemError(`第 ${i} 个原子（${a.el}）的坐标不是有限数：x = ${a.x}，y = ${a.y}`);
+      a.x = +a.x; a.y = +a.y;
+    });
+    mol.coords = true;
+    return mol;
+  }
+  const comps = components(mol);
+  let cursor = 0;
+  for (const c of comps) {
+    const sub = subMol(mol, c), P = layoutComponent(sub);
+    const minX = Math.min(...P.map(p => p.x)), maxX = Math.max(...P.map(p => p.x));
+    c.forEach((idx, k) => { mol.atoms[idx].x = P[k].x - minX + cursor; mol.atoms[idx].y = P[k].y; });
+    cursor += maxX - minX + 1.6;
+  }
+  mol.coords = true;
+  return mol;
+}
+
+function transform(mol, { rotate = 0, flipX = false, flipY = false } = {}) {
+  const deg0 = rotate == null || rotate === '' ? 0 : Number(rotate);
+  if (!Number.isFinite(deg0)) throw new ChemError(`rotate 必须是角度（数字），收到 ${JSON.stringify(rotate)}`);
+  const r = deg0 * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  for (const a of mol.atoms) {
+    const x = flipX ? -a.x : a.x, y = flipY ? -a.y : a.y;
+    a.x = x * c - y * s; a.y = x * s + y * c;
+  }
+  return mol;
+}
+
+// ── core/svg.js ──
+// 结构式 → SVG。沿用本库画风：骨架式、圈出的 ⊕ / ⊖、孤对电子画成成对小点、单电子画成一个点、
+// 红色弯箭头 = 一对电子的流向（二次贝塞尔 + 实心箭头）、紫 / 青圈追踪原子。
+// 颜色全部写成 var(--token, 兜底色)：嵌进本库页面时跟随浅色 / 深色主题；standaloneSVG 自带两套配色与底色，单独打开也能看。
+// 每个图元画出来时都记下自己的范围（文字按字宽估算），物种间距、“+” 号位置、视框都按实际画出的范围算。
+
+const COLORS = {
+  ink: 'var(--ink,#1c1e22)', faint: 'var(--ink-soft,#8a8f98)', arrow: 'var(--arrow,#e24b4a)',
+  purple: ['var(--p-fill,#eeedfe)', 'var(--p-line,#534ab7)'],
+  teal: ['var(--t-fill,#e1f5ee)', 'var(--t-line,#0f6e56)'],
+  amber: ['var(--a-fill,#fdf1d8)', 'var(--a-line,#a5640b)'],
+  blue: ['var(--b-fill,#e3eefc)', 'var(--b-line,#2a66ad)'],
+};
+const HALOS = Object.keys(COLORS).filter(k => Array.isArray(COLORS[k]));
+// 输出前的最后一道关：任何非有限数都报错，绝不把 NaN 写进 SVG
+const R = v => {
+  if (!Number.isFinite(v)) throw new ChemError('绘图坐标出现了非有限数（NaN / Infinity）：请检查原子坐标与 bondLength / scale / rotate 选项');
+  return Math.round(v * 10) / 10;
+};
+const P = (x, y) => ({ x, y });
+const rad = g => g * Math.PI / 180;
+const deg = r => r * 180 / Math.PI;
+const ang = (a, b) => deg(Math.atan2(b.y - a.y, b.x - a.x));
+const pol = (p, g, d) => P(p.x + d * Math.cos(rad(g)), p.y + d * Math.sin(rad(g)));
+const mid = (a, b) => P((a.x + b.x) / 2, (a.y + b.y) / 2);
+const tow = (a, b, d) => { const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1; return P(a.x + dx / n * d, a.y + dy / n * d); };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const norm = g => ((g % 360) + 360) % 360;
+const angDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+
+// ───────── 字宽估算（偏宽一点，宁可视框大些也不裁字） ─────────
+const CJK = /[⺀-鿿豈-﫿＀-￯　-〿]/;
+function glyphW(s, size) {
+  let w = 0;
+  for (const ch of String(s)) {
+    w += size * (CJK.test(ch) ? 1.0 : /[iIl.,:;'|!·]/.test(ch) ? 0.34 : ch === ' ' ? 0.3 : /[A-Z]/.test(ch) ? 0.74 : /[₀-₉⁰-⁹⁺⁻]/.test(ch) ? 0.45 : 0.6);
+  }
+  return w;
+}
+const plain = s => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+// ───────── 画笔：拼 SVG 字符串，同时记下画到的范围 ─────────
+function pen() {
+  const bb = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  const grow = (x0, y0, x1, y1) => { bb.x0 = Math.min(bb.x0, x0); bb.y0 = Math.min(bb.y0, y0); bb.x1 = Math.max(bb.x1, x1); bb.y1 = Math.max(bb.y1, y1); };
+  const pn = {
+    bb, s: '', grow,
+    line(a, b, col = COLORS.ink, w = 1.5, dash) {
+      pn.s += `<line x1="${R(a.x)}" y1="${R(a.y)}" x2="${R(b.x)}" y2="${R(b.y)}" style="stroke:${col};stroke-width:${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+      grow(Math.min(a.x, b.x) - w / 2, Math.min(a.y, b.y) - w / 2, Math.max(a.x, b.x) + w / 2, Math.max(a.y, b.y) + w / 2);
+    },
+    // s 是已转义的 SVG 文本（可含 tspan）
+    text(x, y, s, { size = 14, anchor = 'middle', col = COLORS.ink, weight, cls, sub = 0 } = {}) {
+      pn.s += `<text${cls ? ` class="${cls}"` : ''} x="${R(x)}" y="${R(y)}" text-anchor="${anchor}" dominant-baseline="central" style="fill:${col};font-size:${size}px${weight ? ';font-weight:' + weight : ''}">${s}</text>`;
+      const w = glyphW(plain(s), size), x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      grow(x0, y - 0.62 * size, x0 + w, y + 0.62 * size + sub);
+    },
+    circle(c, r, style) {
+      pn.s += `<circle cx="${R(c.x)}" cy="${R(c.y)}" r="${R(r)}" style="${style}"/>`;
+      grow(c.x - r, c.y - r, c.x + r, c.y + r);
+    },
+    poly(pts, style) {
+      pn.s += `<polygon points="${pts.map(p => `${R(p.x)},${R(p.y)}`).join(' ')}" style="${style}"/>`;
+      for (const p of pts) grow(p.x, p.y, p.x, p.y);
+    },
+    // 二次贝塞尔：范围取曲线上的采样点
+    quad(p0, c, e, pre, post) {
+      pn.s += `<path ${pre} d="M${R(p0.x)} ${R(p0.y)} Q${R(c.x)} ${R(c.y)} ${R(e.x)} ${R(e.y)}" ${post}/>`;
+      for (let t = 0; t <= 1.0001; t += 0.05) { const q = bez(p0, c, e, t); grow(q.x - 1, q.y - 1, q.x + 1, q.y + 1); }
+    },
+  };
+  return pn;
+}
+const bez = (p0, c, e, t) => P((1 - t) ** 2 * p0.x + 2 * (1 - t) * t * c.x + t * t * e.x, (1 - t) ** 2 * p0.y + 2 * (1 - t) * t * c.y + t * t * e.y);
+
+function head(pn, t, g, col, hl = 7.5, hw = 3.4) {
+  pn.poly(headPts(t, g, hl, hw), `fill:${col}`);
+}
+function headPts(t, g, hl = 7.5, hw = 3.4) {
+  const ux = Math.cos(rad(g)), uy = Math.sin(rad(g));
+  return [t, P(t.x - ux * hl - uy * hw, t.y - uy * hl + ux * hw), P(t.x - ux * hl * 0.7, t.y - uy * hl * 0.7), P(t.x - ux * hl + uy * hw, t.y - uy * hl - ux * hw)];
+}
+
+// ───────── 几何：点到线段 / 盒子的距离 ─────────
+function dSeg(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+const dBox = (p, b) => Math.hypot(Math.max(b.x0 - p.x, 0, p.x - b.x1), Math.max(b.y0 - p.y, 0, p.y - b.y1));
+const inBox = (p, b, m = 0) => p.x > b.x0 - m && p.x < b.x1 + m && p.y > b.y0 - m && p.y < b.y1 + m;
+function segX(a, b, c, d) {
+  const cr = (o, p, q) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+  const d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d);
+  return d1 * d2 < -1e-9 && d3 * d4 < -1e-9;
+}
+
+// ───────── 原子周围的“空位”：被占的方向（点）与区间把一圈分成若干缺口，按缺口大小均摊 count 个位置 ─────────
+// 贪心地把下一个位置给“放进去之后间距仍最大”的缺口，这样最小间距最大；缺口一样时偏向 prefer。
+function spreadSlots(points, intervals, count, prefer = -45) {
+  if (count <= 0) return [];
+  const arcs = [...points.map(g => [norm(g), norm(g)]), ...intervals.map(([c, w]) => [norm(c - w), norm(c - w) + 2 * w])];
+  if (!arcs.length) return Array.from({ length: count }, (_, k) => norm(prefer + k * 360 / count));
+  // 合并成互不重叠的被占弧（在 [a, a+360) 上展开）
+  arcs.sort((p, q) => p[0] - q[0]);
+  const merged = [];
+  for (const [a, b] of arcs) {
+    const last = merged[merged.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b); else merged.push([a, b]);
+  }
+  // 绕回去的部分
+  const first = merged[0], last = merged[merged.length - 1];
+  if (merged.length > 1 && last[1] - 360 >= first[0]) { first[0] = last[0] - 360; first[1] = Math.max(first[1], last[1] - 360); merged.pop(); }
+  const gaps = merged.map((m, k) => { const nx = merged[(k + 1) % merged.length]; const end = k + 1 < merged.length ? nx[0] : nx[0] + 360; return { start: m[1], len: Math.max(0, end - m[1]), n: 0 }; });
+  if (merged.length === 1 && gaps[0].len <= 0) gaps[0].len = 0;
+  for (let k = 0; k < count; k++) {
+    let best = null;
+    for (const g of gaps) {
+      const sp = g.len / (g.n + 2), off = angDiff(g.start + g.len / 2, prefer);
+      if (!best || sp > best.sp + 1e-6 || (Math.abs(sp - best.sp) <= 1e-6 && off < best.off)) best = { g, sp, off };
+    }
+    best.g.n++;
+  }
+  const out = [];
+  for (const g of gaps) for (let j = 1; j <= g.n; j++) out.push(norm(g.start + g.len * j / (g.n + 1)));
+  return out;
+}
+
+const LABEL_HW = s => 4.6 * s.length + 1; // H 文字与键截断用的半宽（沿用原画风）
+const LP_SEP = 2.6, LP_R = 1.4, RAD_R = 1.9, CHG_R = 5.2, H_DY = 15;
+// 氢标签的四个位置：1 右、-1 左、2 下、-2 上（对应的方向角）
+const H_SIDES = [[1, 0, 30], [-1, 180, 25], [2, 90, 0], [-2, 270, 0]];
+
+// 元素符号实际字形的半宽 / 半高（碰撞检测用）
+const elemBox = A => { const hw = glyphW(A.el, 14) / 2 + 0.6; return { x0: A.x - hw, x1: A.x + hw, y0: A.y - 5.6, y1: A.y + 5.6 }; };
+// 从原子中心沿 g 方向走出元素符号框的距离
+function exitDist(A, g) {
+  if (!A.showLabel) return 0;
+  const hw = glyphW(A.el, 14) / 2 + 0.6, hh = 5.6, c = Math.abs(Math.cos(rad(g))), s = Math.abs(Math.sin(rad(g)));
+  return Math.min(c > 1e-6 ? hw / c : Infinity, s > 1e-6 ? hh / s : Infinity);
+}
+// 同位素质量数：元素符号左上角的小号上标（¹³C）。右端紧贴元素符号，中线比元素符号高 7px；
+// 左上方有键、或 H 写在上方时，上下挪一点（A.isoDy，正数向下）让开
+const ISO_SIZE = 9, ISO_DY = 7;
+// 左上方被键挡住时改写到右上方（A.isoSide = 1；只在 H 不写在右边、上边时）
+function isoBox(A) {
+  const w = glyphW(String(A.isotope), ISO_SIZE), dy = A.isoDy || 0, dx = A.isoDx || 0;
+  const x1 = (A.isoSide === 1 ? A.x + glyphW(A.el, 14) / 2 + 0.5 + w : A.x - glyphW(A.el, 14) / 2 - 0.5) + dx;
+  return { x0: x1 - w, x1, y0: A.y - 12 + dy, y1: A.y - 2 + dy };
+}
+// 线段到盒子的距离（相交为 0）
+function dSegBox(a, b, box) {
+  if (inBox(a, box) || inBox(b, box)) return 0;
+  const cs = [P(box.x0, box.y0), P(box.x1, box.y0), P(box.x1, box.y1), P(box.x0, box.y1)];
+  for (let k = 0; k < 4; k++) if (segX(a, b, cs[k], cs[(k + 1) % 4])) return 0;
+  return Math.min(...cs.map(c => dSeg(c, a, b)), dBox(a, box), dBox(b, box));
+}
+// 同位素上标的上下位置：依次试 0、上 3、下 3、上 6、下 5、上 9px，取第一个离键线（双键、三键按两侧的线算）≥ 1.5px 的；
+// 都不行就取间隙最大的（键再在 clipLen 里绕开它）。H 标签自己让开上标（见 hLeftX、hTopDx），这里不用管
+function placeIsotope(A, atoms, ringOf = () => null) {
+  const clipOf = B => (B.showLabel ? Math.max(8.5, LABEL_HW(B.el) + 3) : 0);
+  // 按画出来的线算（见 bondLines）：环内双键的第二条线向环心偏 5px，环外双键两条线各偏 2.6px，三键两侧各 3.4px
+  const segs = A.nb.flatMap(n => {
+    const B = atoms[n.j], a = tow(A, B, clipOf(A) * 0.5), b = tow(B, A, clipOf(B)), d = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / d, ny = (b.x - a.x) / d;
+    let offs = [0];
+    if (n.order === 3) offs = [0, 3.4, -3.4];
+    else if (n.order === 2) {
+      const r = ringOf(A.i, n.j);
+      if (!r) offs = [2.6, -2.6];
+      else { const cx = r.reduce((t, k) => t + atoms[k].x, 0) / r.length, cy = r.reduce((t, k) => t + atoms[k].y, 0) / r.length; offs = [0, (cx - a.x) * nx + (cy - a.y) * ny >= 0 ? 5 : -5]; }
+    }
+    return offs.map(o => ({ a: P(a.x + nx * o, a.y + ny * o), b: P(b.x + nx * o, b.y + ny * o), hw: 0.75 }));
+  });
+  // 先试左上（常规写法），左边被挡住再试右上；H 写在右边或上边时右上方没有位置
+  const sides = A.h && (A.hSide === 1 || A.hSide === -2) ? [-1] : [-1, 1];
+  let best = null;
+  // 左边两根键夹着（环上的 ¹³CH）时，往外挪 2.5 / 5px、再往下挪到与元素符号平齐，键之间的空隙更宽
+  const steps = [[0, 0], [0, -3], [0, 3], [0, -6], [0, 5], [0, -9], [2.5, 0], [2.5, -3], [2.5, 3], [2.5, -6], [2.5, 5], [0, 7], [2.5, 7], [5, 5], [5, -6], [5, 7]];
+  for (const side of sides) for (const [ox, dy] of steps) {
+    A.isoSide = side; A.isoDy = dy; A.isoDx = side * ox;
+    const box = isoBox(A);
+    let c = Infinity;
+    for (const sg of segs) c = Math.min(c, dSegBox(sg.a, sg.b, box) - sg.hw - 1.5);
+    if (c >= 0) return { side, dy, dx: A.isoDx };
+    if (!best || c > best.c + 1e-9) best = { side, dy, dx: A.isoDx, c };
+  }
+  return best;
+}
+
+// H 写在左边时的右端（文字 anchor=end 的位置）：有同位素上标就再往左让出上标的宽度（H₃¹³C–）
+const hLeftX = A => (A.isotope && A.isoSide !== 1 ? isoBox(A).x0 - 1 : A.x - LABEL_HW(A.el));
+// H 写在上方时往右挪多少，才不压左上角的同位素上标
+function hTopDx(A, w) {
+  if (!A.isotope || A.hSide !== -2 || A.isoSide === 1) return 0;
+  const b = isoBox(A), top = A.y - H_DY + 7;
+  return b.y0 < top ? Math.max(0, b.x1 + 1 - (A.x - w / 2)) : 0;
+}
+// 氢标签（含下标）的框；hBoxes 再加上同位素质量数的框
+function hBox(A) {
+  if (!A.showLabel || !A.h) return null;
+  const hw = LABEL_HW(A.el), wH = glyphW('H', 14), wS = A.h > 1 ? glyphW(String(A.h), 10) : 0;
+  if (Math.abs(A.hSide) === 2) { const cy = A.y + A.hSide / 2 * H_DY, x0 = A.x - (wH + wS) / 2 + hTopDx(A, wH + wS); return { x0, x1: x0 + wH + wS, y0: cy - 5.6, y1: cy + (A.h > 1 ? 7 : 5.6) }; }
+  const x0 = A.hSide >= 0 ? A.x + hw : hLeftX(A) - wH - wS;
+  return { x0, x1: x0 + wH + wS, y0: A.y - 5.6, y1: A.y + (A.h > 1 ? 7 : 5.6) };
+}
+function hBoxes(A) {
+  const out = [], hb = hBox(A);
+  if (hb) out.push(hb);
+  if (A.showLabel && A.isotope) out.push(isoBox(A));
+  return out;
+}
+// 从 o 出发朝 t 的射线离开盒子 b 的距离（射线碰不到盒子时为 0）
+function rayExit(o, t, b) {
+  const dx = t.x - o.x, dy = t.y - o.y, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
+  let lo = -Infinity, hi = Infinity;
+  for (const [p, u, a, c] of [[o.x, ux, b.x0, b.x1], [o.y, uy, b.y0, b.y1]]) {
+    if (Math.abs(u) < 1e-9) { if (p < a || p > c) return 0; continue; }
+    const t1 = (a - p) / u, t2 = (c - p) / u;
+    lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2));
+  }
+  return hi >= Math.max(lo, 0) ? hi : 0;
+}
+// 键从原子 A 出发时截掉的长度：元素符号按半径截；穿过同位素上标的键再截到上标外（但至少留下 8px 的键）
+function clipLen(A, B) {
+  if (!A.clip) return 0;
+  if (!A.showLabel || !A.isotope) return A.clip;
+  const room = Math.hypot(B.x - A.x, B.y - A.y) - (B.clip || 0) - 8;
+  return Math.max(A.clip, Math.min(rayExit(A, B, isoBox(A)) + 1.5, room));
+}
+
+// ───────── 准备一个分子：坐标（像素）、显示标签、氢的方向、孤对 / 电荷 / 单电子 / 映射号的位置 ─────────
+function posNum(v, def, name) {
+  if (v == null || v === '') return def;
+  const x = Number(v);
+  if (!Number.isFinite(x) || x <= 0) throw new ChemError(`${name} 必须是正数，收到 ${JSON.stringify(v)}`);
+  return x;
+}
+
+function prepare(input, opts = {}) {
+  const mol = input && typeof input === 'object' && Array.isArray(input.atoms) && input.atoms[0] && 'idx' in input.atoms[0] ? input : toMol(input);
+  if (!mol.atoms || !mol.atoms.length) throw new ChemError('分子里没有原子，无法绘制');
+  layout(mol);
+  // rotate 给了就交给 transform 校验（NaN / 字符串报错），不能因为 NaN 是假值就悄悄跳过
+  if (opts.rotate != null || opts.flipX || opts.flipY) transform(mol, opts);
+  mol.atoms.forEach((a, i) => { if (!Number.isFinite(a.x) || !Number.isFinite(a.y)) throw new ChemError(`第 ${i} 个原子（${a.el}）的坐标不是有限数`); });
+  const L = posNum(opts.bondLength, 30, 'bondLength');
+  // 环：每条环键记下它所在的最小环（一样大时取双键多的，即芳环），画内侧双键线时按此刻的像素坐标求环心
+  const rings = sssr(mol), bondRing = new Map();
+  const bkey = (a, b) => (a < b ? a + '-' + b : b + '-' + a);
+  const dbl = r => r.reduce((c, a, k) => c + (mol.bonds.some(b => b.order === 2 && bkey(b.a, b.b) === bkey(a, r[(k + 1) % r.length])) ? 1 : 0), 0);
+  for (const r of rings) {
+    for (let k = 0; k < r.length; k++) {
+      const key = bkey(r[k], r[(k + 1) % r.length]), cur = bondRing.get(key);
+      if (!cur || r.length < cur.length || (r.length === cur.length && dbl(r) > dbl(cur))) bondRing.set(key, r);
+    }
+  }
+  const atomRings = mol.atoms.map((_, i) => rings.filter(r => r.includes(i)));
+  const atoms = mol.atoms.map((a, i) => {
+    const e = atomElectrons(mol, i), nb = neighbors(mol, i);
+    const isC = a.el === 'C';
+    // 累积双键中间的碳（O=C=O、C=C=C）两条双键共线，不写 C 就看不见这个原子
+    const cumulated = isC && nb.length === 2 && nb.every(x => x.order === 2);
+    const showLabel = !!(!isC || nb.length === 0 || a.isotope || opts.showCarbons || cumulated);
+    return { i, el: a.el, map: a.map, charge: a.charge, h: a.h, isotope: a.isotope, x: a.x * L, y: a.y * L, nb, e, showLabel };
+  });
+  // 第一遍：方向、氢写在哪侧、键截断
+  for (const A of atoms) {
+    A.dirs = A.nb.map(n => ang(A, atoms[n.j]));
+    A.ringDirs = atomRings[A.i].map(r => ang(A, P(r.reduce((s, k) => s + atoms[k].x, 0) / r.length, r.reduce((s, k) => s + atoms[k].y, 0) / r.length)));
+    // 氢写在哪一侧：离键最远的一侧；左右优先（右边最优先），左右都被键挡住时写到上方或下方
+    A.hSide = 0;
+    if (A.showLabel && A.h) {
+      const clear = c => Math.min(180, ...A.dirs.map(g => angDiff(g, c)), ...A.ringDirs.map(g => angDiff(g, c)));
+      const pick = sides => sides.reduce((b, h) => (!b || clear(h[1]) + h[2] > clear(b[1]) + b[2] + 1e-6 ? h : b), null);
+      const horiz = pick(H_SIDES.slice(0, 2)), vert = pick(H_SIDES.slice(2));
+      A.hSide = clear(horiz[1]) >= 60 || clear(horiz[1]) >= clear(vert[1]) ? horiz[0] : vert[0];
+    }
+    A.clip = A.showLabel ? Math.max(8.5, LABEL_HW(A.el) + 3) : 0;
+    if (A.showLabel && A.isotope) { const pl = placeIsotope(A, atoms, (i, j) => bondRing.get(bkey(i, j)) || null); A.isoSide = pl.side; A.isoDy = pl.dy; A.isoDx = pl.dx; }
+    A.boxes = A.showLabel ? [elemBox(A), ...hBoxes(A)] : [];
+  }
+  // 第二遍：电荷、孤对、单电子、映射号各占一个空位，再沿径向推到不碰任何东西为止
+  const placed = []; // 已放好的小图元（圆），供后面的原子避让
+  const bonds = mol.bonds.map(b => ({ ...b, ring: bondRing.get(bkey(b.a, b.b)) || null }));
+  // 障碍用键实际画出的线（双键的第二条线、三键的外侧线都算），而不只是两原子的连线
+  const segs = bonds.flatMap(b => bondLines({ atoms, bonds }, b));
+  for (const A of atoms) {
+    const lp = A.e.metal ? 0 : (opts.lonePairs === 'all' || (opts.lonePairs !== false && opts.lonePairs !== 'none' && A.el !== 'C' && A.el !== 'H') || (opts.lonePairsFor || []).includes(A.map)) ? A.e.lonePairs : 0;
+    const roles = [];
+    if (A.charge) roles.push('charge');
+    for (let k = 0; k < lp; k++) roles.push('lp');
+    for (let k = 0; k < A.e.unpaired; k++) roles.push('rad');
+    if (opts.showMaps && A.map != null) roles.push('map');
+    const ivs = [];
+    if (A.hSide) ivs.push([H_SIDES.find(h => h[0] === A.hSide)[1], A.h > 1 ? 34 : 30]);
+    if (A.showLabel && A.isotope) ivs.push([215, 14]);
+    const slots = spreadSlots([...A.dirs, ...A.ringDirs], ivs, roles.length, -45);
+    const take = want => { let k = 0; slots.forEach((g, j) => { if (angDiff(g, want) < angDiff(slots[k], want)) k = j; }); return slots.splice(k, 1)[0]; };
+    A.chargeAngle = A.charge ? take(-45) : null;
+    A.mapAngle = opts.showMaps && A.map != null ? take(45) : null;
+    // 单电子：一个画在上方；三线态卡宾 / 氮宾这类有两个（或更多）的，各占一个空位、分开画（不画成一对，免得像孤对）
+    A.radAngles = [];
+    for (let k = 0; k < A.e.unpaired; k++) A.radAngles.push(take([-90, 90, 180, 0][k % 4]));
+    A.lpAngles = slots.splice(0, lp).sort((p, q) => p - q);
+    // 没画孤对的原子（C⁻、H⁻ 等）箭头从哪儿出发：避开键、氢、同位素，也避开已放的电荷圈 / 映射号 / 单电子
+    const taken = [A.chargeAngle, A.mapAngle, ...A.radAngles].filter(g => g != null);
+    A.freeAngles = spreadSlots([...A.dirs, ...A.ringDirs, ...taken], ivs, 4, -45);
+    A.anyLpAngle = A.lpAngles[0] ?? spreadSlots([...A.dirs, ...A.ringDirs, ...taken], ivs, 1, -45)[0];
+    // 障碍：自己与邻近原子的标签框、所有键、已放的小图元
+    const near = atoms.filter(B => B.showLabel && Math.hypot(B.x - A.x, B.y - A.y) < 2.2 * L + 30);
+    const boxes = near.flatMap(B => B.boxes);
+    const segsNear = segs.filter(([p, q]) => dSeg(A, p, q) < L + 30);
+    const clearance = circles => {
+      let c = Infinity;
+      for (const { p, r } of circles) {
+        for (const b of boxes) c = Math.min(c, dBox(p, b) - r);
+        for (const [s, t] of segsNear) c = Math.min(c, dSeg(p, s, t) - r - 0.75);
+        for (const o of placed) c = Math.min(c, Math.hypot(p.x - o.p.x, p.y - o.p.y) - r - o.r);
+      }
+      return c;
+    };
+    // 在 g 方向上从 r0 往外推，直到间隙 ≥ need（最多推 maxPush）
+    const push = (g, r0, shape, need, maxPush) => {
+      let best = null;
+      for (let r = r0; r <= r0 + maxPush + 1e-9; r += 0.5) {
+        const c = clearance(shape(r));
+        if (c >= need) return r;
+        if (!best || c > best.c + 1e-9) best = { r, c };
+      }
+      return best.r;
+    };
+    const base = A.showLabel ? 11 : 8;
+    const lpShape = g => r => { const c = pol(A, g, r), px = -Math.sin(rad(g)) * LP_SEP, py = Math.cos(rad(g)) * LP_SEP; return [{ p: P(c.x + px, c.y + py), r: LP_R }, { p: P(c.x - px, c.y - py), r: LP_R }]; };
+    A.lpR = A.lpAngles.map(g => {
+      const r = push(g, Math.max(base, exitDist(A, g) + 4.4), lpShape(g), 1.2, 8);
+      placed.push(...lpShape(g)(r));
+      return r;
+    });
+    A.radR = A.radAngles.map(g => {
+      const shape = r => [{ p: pol(A, g, r), r: RAD_R }];
+      const r = push(g, Math.max(base, exitDist(A, g) + 4.4), shape, 1.2, 8);
+      placed.push(...shape(r));
+      return r;
+    });
+    if (A.charge) {
+      const n = Math.abs(A.charge);
+      const shape = r => { const c = pol(A, A.chargeAngle, r); return n > 1 ? [{ p: c, r: CHG_R }, { p: P(c.x + 8.5, c.y - 1), r: 3.6 }] : [{ p: c, r: CHG_R }]; };
+      A.chargeR = push(A.chargeAngle, A.showLabel ? exitDist(A, A.chargeAngle) + CHG_R + 2 : 10, shape, 1.8, 16);
+      placed.push(...shape(A.chargeR));
+    }
+    if (A.mapAngle != null) {
+      const rr = 2.2 + 2.4 * String(A.map).length;
+      const shape = r => [{ p: pol(A, A.mapAngle, r), r: rr }];
+      A.mapR = push(A.mapAngle, A.showLabel ? exitDist(A, A.mapAngle) + rr + 1.5 : rr + 2.5, shape, 1.8, 14);
+      placed.push(...shape(A.mapR));
+    }
+  }
+  return { mol, atoms, bonds, L };
+}
+
+function bondEnds(m, b) {
+  const A = m.atoms[b.a], B = m.atoms[b.b];
+  return [A.clip ? tow(A, B, clipLen(A, B)) : P(A.x, A.y), B.clip ? tow(B, A, clipLen(B, A)) : P(B.x, B.y)];
+}
+
+// 环心按此刻（已缩放、已平移）的原子坐标现算
+function ringCentre(m, b) {
+  if (!b.ring) return null;
+  let x = 0, y = 0;
+  for (const i of b.ring) { x += m.atoms[i].x; y += m.atoms[i].y; }
+  return P(x / b.ring.length, y / b.ring.length);
+}
+
+// 一根键实际画出的所有线段（双键第二条线的位置、三键的三条线），画图和给小图元避让共用
+function bondLines(m, b) {
+  const [p, q] = bondEnds(m, b);
+  const dx = q.x - p.x, dy = q.y - p.y, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
+  let nx = -uy, ny = ux;
+  const off = o => [P(p.x + nx * o, p.y + ny * o), P(q.x + nx * o, q.y + ny * o)];
+  if (b.order === 3) return [[p, q], off(3.4), off(-3.4)];
+  if (b.order !== 2) return [[p, q]];
+  // 双键
+  const A = m.atoms[b.a], B = m.atoms[b.b];
+  let side = ringCentre(m, b);
+  if (!side && !A.showLabel && !B.showLabel && A.nb.length > 1 && B.nb.length > 1) {
+    // 链中双键：第二条线画在取代基多的一侧
+    let s = 0;
+    for (const X of [A, B]) for (const nb of X.nb) { const o = m.atoms[nb.j]; if (o === A || o === B) continue; s += (o.x - X.x) * nx + (o.y - X.y) * ny; }
+    side = Math.abs(s) < 1e-9 ? null : P(mid(p, q).x + nx * Math.sign(s), mid(p, q).y + ny * Math.sign(s));
+  }
+  if (side) {
+    const M = mid(p, q);
+    if ((side.x - M.x) * nx + (side.y - M.y) * ny < 0) { nx = -nx; ny = -ny; }
+    const sh = 5, cut = 5;
+    const p2 = P(p.x + nx * sh + (A.showLabel ? 0 : ux * cut), p.y + ny * sh + (A.showLabel ? 0 : uy * cut));
+    const q2 = P(q.x + nx * sh - (B.showLabel ? 0 : ux * cut), q.y + ny * sh - (B.showLabel ? 0 : uy * cut));
+    return [[p, q], [p2, q2]];
+  }
+  return [off(2.6), off(-2.6)];
+}
+function bondSVG(pn, m, b) {
+  for (const [p, q] of bondLines(m, b)) pn.line(p, q);
+}
+
+function chargeSVG(pn, p, q) {
+  const n = Math.abs(q);
+  pn.circle(p, CHG_R, `fill:none;stroke:${COLORS.ink};stroke-width:1`);
+  pn.line(P(p.x - 2.7, p.y), P(p.x + 2.7, p.y), COLORS.ink, 1.1);
+  if (q > 0) pn.line(P(p.x, p.y - 2.7), P(p.x, p.y + 2.7), COLORS.ink, 1.1);
+  if (n > 1) pn.text(p.x + 8.5, p.y - 1, String(n), { size: 9 });
+}
+const dot = (pn, p, r = LP_R, col = COLORS.ink) => pn.circle(p, r, `fill:${col}`);
+
+function lonePairPoint(A, k = 0) {
+  if (A.lpAngles.length) { const j = Math.max(0, Math.min(k, A.lpAngles.length - 1)); return pol(A, A.lpAngles[j], A.lpR[j] + 3); }
+  return pol(A, A.anyLpAngle, (A.showLabel ? 11 : 8) + 2);
+}
+
+function atomSVG(pn, m, A, opts) {
+  if (A.showLabel) {
+    const hs = A.h ? 'H' + (A.h > 1 ? `<tspan style="font-size:10px" dy="3">${A.h}</tspan>` : '') : '';
+    const hw = LABEL_HW(A.el);
+    pn.text(A.x, A.y, esc(A.el));
+    if (A.isotope) pn.text(isoBox(A).x1, A.y - ISO_DY + (A.isoDy || 0), String(A.isotope), { size: ISO_SIZE, anchor: 'end' });
+    if (hs) {
+      const sub = A.h > 1 ? 3 : 0;
+      if (Math.abs(A.hSide) === 2) pn.text(A.x + hTopDx(A, glyphW('H', 14) + (A.h > 1 ? glyphW(String(A.h), 10) : 0)), A.y + A.hSide / 2 * H_DY, hs, { sub });
+      else if (A.hSide >= 0) pn.text(A.x + hw, A.y, hs, { anchor: 'start', sub });
+      else pn.text(hLeftX(A), A.y, hs, { anchor: 'end', sub });
+    }
+  }
+  A.lpAngles.forEach((g, k) => {
+    const c = pol(A, g, A.lpR[k]), px = -Math.sin(rad(g)) * LP_SEP, py = Math.cos(rad(g)) * LP_SEP;
+    dot(pn, P(c.x + px, c.y + py)); dot(pn, P(c.x - px, c.y - py));
+  });
+  A.radAngles.forEach((g, k) => dot(pn, pol(A, g, A.radR[k]), RAD_R));
+  if (A.charge) chargeSVG(pn, pol(A, A.chargeAngle, A.chargeR), A.charge);
+  if (opts.showMaps && A.map != null) { const c = pol(A, A.mapAngle, A.mapR); pn.text(c.x, c.y, String(A.map), { size: 8.5, col: COLORS.faint }); }
+}
+
+function drawMol(pn, m, opts) {
+  m.bonds.forEach(b => bondSVG(pn, m, b));
+  m.atoms.forEach(A => atomSVG(pn, m, A, opts));
+}
+
+// ───────── 场景：多个分子并排 + 弯箭头 ─────────
+// items: [{ id, mol(SMILES|对象), label?, at?: [x, y]（键长为单位）, rotate?, flipX?, flipY?, highlight?: {映射号: 颜色} }]
+// arrows: [{ from: 'id:映射号' | ['id:m','id:m'], to: 同上, bend?, kind?: 'pair'|'single' }]
+const PLUS_GAP = 11, PLUS_W = 11, LABEL_SIZE = 11.5;
+function scene(items, arrows = [], opts = {}) {
+  if (!Array.isArray(items) || !items.length) throw new ChemError('场景里至少要有一个物种');
+  const L = posNum(opts.bondLength, 30, 'bondLength'), scale = posNum(opts.scale, 1, 'scale');
+  const prepared = items.map(it => {
+    const m = prepare(it.mol ?? it.smiles, { ...opts, bondLength: L, rotate: it.rotate, flipX: it.flipX, flipY: it.flipY, lonePairs: it.lonePairs ?? opts.lonePairs, lonePairsFor: it.lonePairsFor });
+    return { it, m };
+  });
+  // 摆放：给了 at 的按 at；否则从左到右排，中间可加 “+”。间距按实际画出的范围（含 H、孤对、电荷、物种名）算
+  let cursor = 0;
+  const pluses = [];
+  prepared.forEach((sp, k) => {
+    const { it, m } = sp;
+    const dry = pen(); drawMol(dry, m, opts);
+    const xs = m.atoms.map(a => a.x), ys = m.atoms.map(a => a.y);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    let ex0 = dry.bb.x0, ex1 = dry.bb.x1;
+    if (it.label) { const wl = glyphW(it.label, LABEL_SIZE); ex0 = Math.min(ex0, cx - wl / 2); ex1 = Math.max(ex1, cx + wl / 2); }
+    let dx, dy;
+    if (it.at) {
+      const ax = Number(it.at[0]), ay = Number(it.at[1]);
+      if (!Number.isFinite(ax) || !Number.isFinite(ay)) throw new ChemError(`物种 ${it.id ?? k} 的 at 需要两个数字，收到 ${JSON.stringify(it.at)}`);
+      dx = ax * L - cx; dy = ay * L - cy;
+    } else { dx = cursor - ex0; dy = -cy; }
+    for (const a of m.atoms) { a.x += dx; a.y += dy; }
+    sp.box = { x0: dry.bb.x0 + dx, y0: dry.bb.y0 + dy, x1: dry.bb.x1 + dx, y1: dry.bb.y1 + dy };
+    sp.cx = cx + dx;
+    if (!it.at) {
+      cursor = ex1 + dx;
+      const next = prepared[k + 1];
+      if (next && !next.it.at) {
+        if (it.plus !== false && opts.plus !== false) { pluses.push(P(cursor + PLUS_GAP + PLUS_W / 2, 0)); cursor += 2 * PLUS_GAP + PLUS_W; } else cursor += 24;
+      }
+    }
+  });
+  const lookup = {};
+  prepared.forEach(({ it, m }, k) => { lookup[it.id ?? String(k)] = m; });
+  const resolve = ref => {
+    const sref = String(ref);
+    const mm = sref.match(/^(.+?)([:#])(\d+)$/);
+    if (!mm) throw new ChemError(`原子引用 “${sref}” 格式应为 物种id:映射号 或 物种id#原子序号`);
+    const m = lookup[mm[1]];
+    if (!m) throw new ChemError(`原子引用 “${sref}” 里的物种 ${mm[1]} 不在这一帧`);
+    const A = mm[2] === ':' ? m.atoms.find(a => a.map === +mm[3]) : m.atoms[+mm[3]];
+    if (!A) throw new ChemError(`原子引用 “${sref}” 找不到原子`);
+    return { m, A, species: mm[1] };
+  };
+  const pn = pen();
+  // 追踪圈
+  prepared.forEach(({ it, m }) => {
+    const hl = { ...(opts.highlight || {}), ...(it.highlight || {}) };
+    for (const A of m.atoms) {
+      const c = A.map != null ? hl[A.map] : null;
+      if (!c) continue;
+      const col = COLORS[HALOS.includes(c) ? c : 'purple'];
+      pn.circle(A, Math.max(9, L * 0.33), `fill:${col[0]};stroke:${col[1]};stroke-width:0.6`);
+    }
+  });
+  prepared.forEach(({ m }) => drawMol(pn, m, opts));
+  pluses.forEach(p => pn.text(p.x, p.y, '+', { size: 18 }));
+  // 物种名：排成一行的物种共用一条基线，放在它们画出范围的下方
+  const rowBottom = Math.max(-Infinity, ...prepared.filter(p => !p.it.at).map(p => p.box.y1));
+  const labelBoxes = [];
+  prepared.forEach(sp => {
+    if (!sp.it.label) return;
+    const y = (sp.it.at ? sp.box.y1 : rowBottom) + 6 + 0.62 * LABEL_SIZE, w = glyphW(sp.it.label, LABEL_SIZE);
+    pn.text(sp.cx, y, esc(sp.it.label), { size: LABEL_SIZE, col: COLORS.faint, cls: 'lab' });
+    labelBoxes.push({ x0: sp.cx - w / 2, x1: sp.cx + w / 2, y0: y - 0.6 * LABEL_SIZE, y1: y + 0.6 * LABEL_SIZE });
+  });
+  // 弯箭头
+  const allAtoms = prepared.flatMap(p => p.m.atoms);
+  const centroid = P(allAtoms.reduce((s, a) => s + a.x, 0) / allAtoms.length, allAtoms.reduce((s, a) => s + a.y, 0) / allAtoms.length);
+  const obst = {
+    pluses: [...pluses.map(p => ({ x0: p.x - 6, x1: p.x + 6, y0: p.y - 6, y1: p.y + 6 })), ...labelBoxes],
+    bonds: prepared.flatMap(({ m }) => m.bonds.map(b => { const [p, q] = bondEnds(m, b); return { p, q, a: m.atoms[b.a], b: m.atoms[b.b] }; })),
+    // 元素符号框，外加 H 标签、同位素上标的框
+    labels: allAtoms.filter(A => A.showLabel).flatMap(A => [{ A, box: { x0: A.x - LABEL_HW(A.el), x1: A.x + LABEL_HW(A.el), y0: A.y - 7, y1: A.y + 7 } }, ...hBoxes(A).map(box => ({ A, box, h: true }))]),
+    // 电荷圈（2+ 之类再加上数字的小圈）
+    charges: allAtoms.filter(A => A.charge).flatMap(A => { const p = pol(A, A.chargeAngle, A.chargeR); return Math.abs(A.charge) > 1 ? [{ A, p, r: CHG_R }, { A, p: P(p.x + 8.5, p.y - 1), r: 3.6 }] : [{ A, p, r: CHG_R }]; }),
+    dots: allAtoms.flatMap(A => [
+      ...A.lpAngles.flatMap((g, k) => { const c = pol(A, g, A.lpR[k]), px = -Math.sin(rad(g)) * LP_SEP, py = Math.cos(rad(g)) * LP_SEP; return [{ A, p: P(c.x + px, c.y + py) }, { A, p: P(c.x - px, c.y - py) }]; }),
+      ...A.radAngles.map((g, k) => ({ A, p: pol(A, g, A.radR[k]) })),
+    ]),
+  };
+  arrows.forEach((ar, k) => {
+    const g = arrowGeometry(ar, resolve, centroid, obst);
+    const single = ar.kind === 'single';
+    pn.quad(g.p0, g.c, g.e, `class="arrow" data-k="${k}"`, `style="fill:none;stroke:${COLORS.arrow};stroke-width:1.4" stroke-linecap="round"${single ? ' stroke-dasharray="4 3"' : ''}`);
+    head(pn, g.p2, g.g, COLORS.arrow);
+    if (single) { pn.circle(g.p0, 5.5, `fill:${COLORS.arrow}`); pn.text(g.p0.x, g.p0.y, 'e⁻', { size: 7, col: '#fff' }); }
+  });
+  // 视框 = 实际画出的范围 + 边距
+  const pad = 8, bb = pn.bb;
+  const minX = bb.x0 - pad, minY = bb.y0 - pad, w = bb.x1 - bb.x0 + 2 * pad, h = bb.y1 - bb.y0 + 2 * pad;
+  const title = opts.title ? `<title>${esc(opts.title)}</title>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${R(minX)} ${R(minY)} ${R(w)} ${R(h)}" width="${R(w * scale)}" height="${R(h * scale)}" role="img" style="font-family:var(--body,'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif);max-width:100%;height:auto">${title}${pn.s}</svg>`;
+  return { svg, width: w, height: h, species: lookup, resolve };
+}
+
+// ───────── 弯箭头的几何：起点、终点、鼓出量；箭头不压在电荷圈 / 孤对 / “+” 上，默认鼓出方向尽量不穿过键与标签 ─────────
+function curve(p0, p2, bend) {
+  const dx = p2.x - p0.x, dy = p2.y - p0.y, d = Math.hypot(dx, dy) || 1;
+  const c = P((p0.x + p2.x) / 2 + dy / d * bend, (p0.y + p2.y) / 2 - dx / d * bend);
+  const g = ang(c, p2);
+  const e = P(p2.x - Math.cos(rad(g)) * 5, p2.y - Math.sin(rad(g)) * 5);
+  return { p0, p2, c, g, e, bend };
+}
+
+// 箭头落点的代价：箭头三角压到电荷圈、孤对点、“+”、别的原子标签
+function headCost(cv, obst, ends, skipBond = null) {
+  let s = 0;
+  const pts = headPts(cv.p2, cv.g);
+  const hp = [...pts, mid(pts[0], pts[2])];
+  for (const bd of obst.bonds) {
+    if (skipBond && skipBond.includes(bd.a) && skipBond.includes(bd.b)) continue;
+    if (hp.some(p => dSeg(p, bd.p, bd.q) < 2.2)) s += 90;
+  }
+  for (const ch of obst.charges) for (const p of hp) { const d = Math.hypot(p.x - ch.p.x, p.y - ch.p.y); if (d < ch.r + 2) s += 400 + 40 * (ch.r + 2 - d); }
+  for (const dt of obst.dots) for (const p of hp) { const d = Math.hypot(p.x - dt.p.x, p.y - dt.p.y); if (d < LP_R + 1.2) s += 60; }
+  for (const b of obst.pluses) for (const p of hp) if (inBox(p, b, 1)) s += 400;
+  for (const l of obst.labels) if (!ends.includes(l.A)) for (const p of hp) if (inBox(p, l.box, 0.5)) s += 150;
+  // 起止原子自己的 H 标签、同位素数字也不能压
+  for (const A of ends) for (const b of (A.showLabel ? hBoxes(A) : [])) for (const p of hp) if (inBox(p, b, 0.8)) s += 150;
+  return s;
+}
+// 弧身的代价：穿过 “+”、别的原子标签、键线
+function bodyCost(cv, obst, ends, own = []) {
+  let s = 0;
+  // 采样间距不超过约 3px，否则长箭头会从小标签框的采样点之间“漏过去”
+  const L = Math.hypot(cv.p0.x - cv.c.x, cv.p0.y - cv.c.y) + Math.hypot(cv.c.x - cv.e.x, cv.c.y - cv.e.y);
+  // 整条曲线都要查（起点附近穿过自己的元素符号也算），只放过紧挨起点的 5px 和箭头头部
+  const nS = Math.min(300, Math.max(24, Math.ceil(L / 3)));
+  const pts = [], near0 = [];
+  for (let k = 0; k <= nS; k++) {
+    const p = bez(cv.p0, cv.c, cv.e, k / nS);
+    if (Math.hypot(p.x - cv.p2.x, p.y - cv.p2.y) <= 8) continue;
+    (Math.hypot(p.x - cv.p0.x, p.y - cv.p0.y) > 5 ? pts : near0).push(p);
+  }
+  const all = [...near0, ...pts];
+  for (const b of obst.pluses) if (pts.some(p => inBox(p, b, 3))) s += 600;
+  // 电荷圈（包括起止原子自己的）：箭身穿过或擦着圈走都不行；起点落在圈里也不行
+  for (const ch of obst.charges) {
+    let gap = Math.hypot(cv.p0.x - ch.p.x, cv.p0.y - ch.p.y) - ch.r;
+    for (const p of pts) gap = Math.min(gap, Math.hypot(p.x - ch.p.x, p.y - ch.p.y) - ch.r);
+    if (gap < 2.5) s += 500 + 40 * (2.5 - gap);
+  }
+  // 别的原子的元素符号 / H 标签：比横穿一根键（40）、绕远（弧更鼓）都糟
+  for (const l of obst.labels) if (!ends.includes(l.A) && pts.some(p => inBox(p, l.box, 1))) s += 300;
+  // 箭身也不能横穿起止原子自己的元素符号（例如从右侧孤对出发再穿过 O 往左走）
+  for (const l of obst.labels) if (ends.includes(l.A) && !l.h && pts.some(p => inBox(p, l.box, 0.5))) s += 150;
+  // 起止原子自己的 H 标签（BH₄⁻ 的 H₄、CH₃⁻ 的 H₃）和同位素上标：起点旁边那 5px 也算，箭身一点都不能压
+  for (const l of obst.labels) if (ends.includes(l.A) && l.h && all.some(p => inBox(p, l.box, 0.8))) s += 300;
+  // 起止原子自己的元素符号按字形框算，起点旁边那 5px 也算
+  for (const A of ends) if (A.showLabel && all.some(p => inBox(p, elemBox(A), -0.3))) s += 450;
+  for (const dt of obst.dots) if (!ends.includes(dt.A) && pts.some(p => Math.hypot(p.x - dt.p.x, p.y - dt.p.y) < LP_R + 2.5)) s += 30;
+  // 键线：只放过箭头出发 / 指向的那根键本身
+  for (const bd of obst.bonds) {
+    if (own.some(o => o.includes(bd.a) && o.includes(bd.b))) continue;
+    for (let k = 0; k + 1 < pts.length; k++) if (segX(pts[k], pts[k + 1], bd.p, bd.q)) { s += 40; break; }
+  }
+  return s;
+}
+
+function arrowGeometry(ar, resolve, centroid, obst) {
+  const src = endpoint(ar.from, resolve, 'from'), dst = endpoint(ar.to, resolve, 'to');
+  const ends = [...(src.bond ? src.bond.map(x => x.A) : [src.atom]), ...(dst.bond ? dst.bond.map(x => x.A) : [dst.atom])];
+  if (src.bond && dst.atom && src.bond.some(x => x.A === dst.atom)) {
+    // 键上的电子回到键的一端：箭头贴着键画，落在那个原子外侧；两侧、几种落点都试，避开电荷圈与孤对
+    const [a, b] = src.bond.map(x => x.A), other = a === dst.atom ? b : a, T = dst.atom;
+    const ux = T.x - other.x, uy = T.y - other.y, un = Math.hypot(ux, uy) || 1;
+    let nx = -uy / un, ny = ux / un;
+    const M = mid(a, b);
+    if ((M.x - centroid.x) * nx + (M.y - centroid.y) * ny < 0) { nx = -nx; ny = -ny; }
+    let best = null, order = 0;
+    for (const sg of [1, -1]) for (const along of [4, 9, 0]) for (const r of [11, 14]) {
+      const vx = nx * sg, vy = ny * sg;
+      const p0 = P(M.x + vx * 3, M.y + vy * 3), p2 = P(T.x + vx * r + ux / un * along, T.y + vy * r + uy / un * along);
+      let bend = ar.bend;
+      if (bend == null) { const ddx = p2.x - p0.x, ddy = p2.y - p0.y, dd = Math.hypot(ddx, ddy) || 1; bend = ((ddy / dd) * vx + (-ddx / dd) * vy) > 0 ? 9 : -9; }
+      const cv = curve(p0, p2, bend), cost = headCost(cv, obst, ends) + bodyCost(cv, obst, ends, [[a, b]]) + order++ * 0.5;
+      if (!best || cost < best.cost) best = { cost, cv };
+    }
+    return best.cv;
+  }
+  // 起点：从原子出发时优先取朝向目标的那对孤对电子，其余孤对作备选
+  const starts = [];
+  if (src.atom) {
+    const A = src.atom, want = ang(A, dst.p);
+    const ks = A.lpAngles.map((g, j) => j).sort((p, q) => angDiff(A.lpAngles[p], want) - angDiff(A.lpAngles[q], want));
+    if (ks.length) ks.forEach((j, r) => starts.push({ p: lonePairPoint(A, j), pen: r * 6 }));
+    else {
+      // 没画孤对（C⁻、H⁻ 等）：默认位置之外，再试几个空位（朝向目标的优先）
+      starts.push({ p: lonePairPoint(A), pen: 0 });
+      // 落在自己的 H 标签 / 上标里（或贴着它）的空位不当起点
+      [...A.freeAngles].sort((p, q) => angDiff(p, want) - angDiff(q, want)).forEach((g, r) => {
+        const p = pol(A, g, (A.showLabel ? 11 : 8) + 2);
+        if (!(A.showLabel ? hBoxes(A) : []).some(b => inBox(p, b, 2))) starts.push({ p, pen: 4 + r * 6 });
+      });
+    }
+  } else starts.push({ p: src.p, pen: 0 });
+  if (ar.bend != null && !Number.isFinite(Number(ar.bend))) throw new ChemError(`箭头的 bend 必须是数字，收到 ${JSON.stringify(ar.bend)}`);
+  const own = [src.bond, dst.bond].filter(Boolean).map(b => b.map(x => x.A));
+  let best = null, order = 0;
+  for (const st of starts) {
+    const p0 = st.p;
+    // 终点：指向原子时停在原子外侧；压到电荷圈 / 孤对 / 键就绕原子转一点
+    const tips = [];
+    if (dst.atom) {
+      const T = dst.atom, r = T.showLabel ? 11 : 6, g0 = ang(T, p0);
+      for (const dg of [0, 15, -15, 30, -30, 45, -45, 60, -60]) tips.push(pol(T, g0 + dg, r));
+    } else tips.push(dst.p);
+    const dx0 = tips[0].x - p0.x, dy0 = tips[0].y - p0.y, d0 = Math.hypot(dx0, dy0) || 1;
+    let bends;
+    if (ar.bend != null) bends = [Number(ar.bend)];
+    else {
+      // 默认向远离画面中心的一侧鼓出；穿过 “+”、物种名、标签或键时再试另一侧 / 更大或更小的弧（弧高不超过弦长的 0.6）
+      const M = mid(p0, tips[0]), sg = (M.x - centroid.x) * (dy0 / d0) + (M.y - centroid.y) * (-dx0 / d0) >= 0 ? 1 : -1;
+      const b0 = sg * Math.min(26, Math.max(10, d0 * 0.35));
+      bends = [1, 1.6, 0.5, 2.3, 3.2, 4.2, 5.5].flatMap(f => [f * b0, -f * b0]).filter(b => Math.abs(b) <= Math.max(1.2 * d0, 12));
+    }
+    for (const [ti, tip] of tips.entries()) for (const [bi, bend] of bends.entries()) {
+      const cv = curve(p0, tip, bend);
+      const cost = st.pen + headCost(cv, obst, ends, dst.bond ? dst.bond.map(x => x.A) : null) + bodyCost(cv, obst, ends, own) + ti * 3 + bi * 2 + (order++) * 1e-4;
+      if (!best || cost < best.cost) best = { cost, cv };
+    }
+  }
+  return best.cv;
+}
+
+function endpoint(ref, resolve, role) {
+  if (Array.isArray(ref)) {
+    if (ref.length !== 2) throw new ChemError('键引用需要两个原子');
+    const a = resolve(ref[0]), b = resolve(ref[1]);
+    // 从键出发 / 指向键：都用键的中点
+    return { p: mid(P(a.A.x, a.A.y), P(b.A.x, b.A.y)), bond: [a, b] };
+  }
+  const r = resolve(ref);
+  if (role === 'from') return { p: lonePairPoint(r.A), atom: r.A, ref: r };
+  return { p: P(r.A.x, r.A.y), atom: r.A, ref: r };
+}
+
+// 单个分子 → SVG
+function renderMolecule(input, opts = {}) {
+  // rotate / flipX / flipY 是逐物种的参数：单个分子时把它们交给这唯一的物种（以前被物种的 undefined 覆盖、静默失效）
+  return scene([{ id: 'm', mol: input, highlight: opts.highlight, rotate: opts.rotate, flipX: opts.flipX, flipY: opts.flipY }], [], opts).svg;
+}
+
+// 独立 SVG 文件：补上浅色 / 深色两套完整配色（含追踪圈的填充与描边）和一块铺满视框的底色，
+// 在浅色、深色看图器里都看得清；不认 CSS 变量的看图器用兜底的浅色。
+const THEME_LIGHT = '--paper:#ffffff;--ink:#1c1e22;--ink-soft:#5c6068;--arrow:#e24b4a;--p-fill:#eeedfe;--p-line:#534ab7;--t-fill:#e1f5ee;--t-line:#0f6e56;--a-fill:#fdf1d8;--a-line:#a5640b;--b-fill:#e3eefc;--b-line:#2a66ad';
+const THEME_DARK = '--paper:#181b20;--ink:#e9e7e2;--ink-soft:#9ca1a9;--arrow:#ff6b66;--p-fill:#3c3489;--p-line:#afa9ec;--t-fill:#085041;--t-line:#5dcaa5;--a-fill:#4a3510;--a-line:#f0b45a;--b-fill:#173459;--b-line:#6ea8ff';
+function standaloneSVG(svg) {
+  const style = `<style>svg{${THEME_LIGHT};color-scheme:light}@media (prefers-color-scheme:dark){svg{${THEME_DARK};color-scheme:dark}}</style>`;
+  const vb = (String(svg).match(/viewBox="([^"]+)"/) || [])[1];
+  const [x, y, w, h] = vb ? vb.trim().split(/[\s,]+/).map(Number) : [];
+  const bg = [x, y, w, h].every(Number.isFinite) ? `<rect class="bg" x="${x}" y="${y}" width="${w}" height="${h}" style="fill:var(--paper,#ffffff)"/>` : '';
+  // <title> 留在第一个子元素的位置（无障碍）；样式与底色紧随其后，画在所有图元下面
+  const out = /(<svg[^>]*>)(<title>[\s\S]*?<\/title>)?/.test(svg) ? svg.replace(/(<svg[^>]*>)(<title>[\s\S]*?<\/title>)?/, (m0, open, t = '') => `${open}${t}${style}${bg}`) : svg;
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + out;
+}
+
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var EX=[['邻甲氧基苯甲酸','COc1ccccc1C(=O)O'],['环己基苯','C1CCCCC1c1ccccc1'],['硝基苯','[O-][N+](=O)c1ccccc1'],['叔丁基正离子','C[C+](C)C'],['甲基自由基','[CH3]'],['重氮甲烷','C=[N+]=[N-]'],['吡啶','c1ccncc1'],['四面体中间体','C[C:1]([OH:3])([O:2][H:9])[O+:4]([H:6])CC'],['RuO₄','O=[Ru](=O)(=O)=O']];
+  EX.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e[0];b.onclick=function(){$('smi').value=e[1];$('hl').value=/:\d/.test(e[1])?'1:purple,4:teal':'';run()};$('ex').appendChild(b)});
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function hl(){var o={};$('hl').value.split(',').forEach(function(p){var a=p.trim().split(':');if(a[0])o[+a[0]]=a[1]||'purple'});return o}
+  function run(){
+    var s=$('smi').value.trim();
+    try{
+      var svg=renderMolecule(s,{highlight:hl(),lonePairs:$('lp').checked?undefined:false,showMaps:$('mp').checked});
+      var a=analyze(s);
+      $('fig').innerHTML=svg;
+      // 不饱和度与共振式写法无关；图上直接数的“环 + π 键”随画法变，只在两者不同时另列；notes 是引擎对所用约定的说明
+      var kv=[['分子式',a.display],['分子量',a.molecularWeight],['单同位素质量',a.monoisotopicMass],['不饱和度',a.unsaturation]];
+      if(typeof a.ringsPlusPi==='number'&&a.ringsPlusPi!==a.unsaturation)kv.push(['环 + π 键（按此画法）',a.ringsPlusPi]);
+      kv.push(['电子总数',a.electrons+'（'+(a.electrons%2?'奇':'偶')+'）'],['组分',a.species.map(function(x){return x.display}).join(' + ')]);
+      $('kv').innerHTML=kv.map(function(k){return '<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>'}).join('');
+      $('is').innerHTML=a.issues.length?a.issues.map(function(x){return '<li class="'+x.level+'">'+esc(x.msg)+'</li>'}).join(''):'<li class="pass">每个原子的价层与形式电荷都自洽</li>';
+      $('nt').innerHTML=(a.notes||[]).map(function(n){return '<li class="info">'+esc(n)+'</li>'}).join('');
+      $('tb').innerHTML='<tr><th>#</th><th>元素</th><th>映射号</th><th>电荷</th><th>H</th><th>孤对</th><th>单电子</th><th>价层电子</th></tr>'+a.atoms.map(function(t){return '<tr><td>'+t.index+'</td><td>'+t.el+'</td><td>'+(t.map==null?'':t.map)+'</td><td>'+t.charge+'</td><td>'+t.h+'</td><td>'+(t.lonePairs==null?'—':t.lonePairs)+'</td><td>'+(t.unpaired||'')+'</td><td>'+(t.shellElectrons==null?'—':t.shellElectrons)+'</td></tr>'}).join('');
+    }catch(e){$('fig').innerHTML='<p class="err">'+esc(e.message)+'</p>';$('kv').innerHTML='';$('is').innerHTML='';$('nt').innerHTML='';$('tb').innerHTML=''}
+    try{history.replaceState(null,'','#'+encodeURIComponent(s))}catch(e){}
+  }
+  function runRx(){
+    try{var r=checkReaction($('rx').value.trim());
+      $('rxo').innerHTML='<ul class="is"><li class="'+(r.balanced?'pass':'error')+'">'+(r.balanced?'守恒':'不守恒')+'：左 '+esc(r.left.formula)+'（电荷 '+r.left.charge+'，电子 '+r.left.electrons+'） → 右 '+esc(r.right.formula)+'（电荷 '+r.right.charge+'，电子 '+r.right.electrons+'）</li>'+r.issues.map(function(x){return '<li class="'+x.level+'">'+esc(x.msg)+'</li>'}).join('')+'</ul>';
+    }catch(e){$('rxo').innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+  }
+  ['smi','hl'].forEach(function(id){$(id).addEventListener('input',run)});['lp','mp'].forEach(function(id){$(id).addEventListener('change',run)});
+  $('rx').addEventListener('input',runRx);
+  if(location.hash.length>1){try{$('smi').value=decodeURIComponent(location.hash.slice(1))}catch(e){}}
+  run();runRx();
+})();
+</script>
+</body>
+</html>

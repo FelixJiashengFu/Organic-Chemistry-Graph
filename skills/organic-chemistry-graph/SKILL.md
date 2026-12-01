@@ -1,0 +1,54 @@
+---
+name: organic-chemistry-graph
+description: 把有机反应机理画成逐帧核验过的单文件交互 HTML（骨架式 SVG、红色弯箭头、⊕/⊖、孤对电子、追踪圈），并用脚本核对每个结构的价键与电子账、每一步的元素/电荷/电子守恒、以及弯箭头推出的键级变化是否与下一帧一致。也能单独分析 SMILES（分子式、分子量、不饱和度、自由基）、画结构式 SVG、检查反应式配平。用户说“画机理”“弯箭头”“反应机理图解”“推电子”“这一步电荷守恒吗”“画个结构式”“检查这个反应配平”“arrow pushing”“draw the mechanism”，或给出一道有机机理题、合成路线题时使用。
+metadata:
+  version: 1.0.0
+  homepage: https://felixjiashengfu.github.io/Organic-Chemistry-Graph/
+---
+
+# Organic Chemistry Graph｜有机化学图解
+
+“每一根弯箭头，都要对得上原子账。” 这个 skill 提供一个零依赖的机理引擎（`scripts/ochem.mjs`，Node ≥ 18 或 Deno），以及本库的绘图规则。
+
+## 何时用哪个命令
+
+| 需求 | 命令 |
+|---|---|
+| 核对一个结构 / SMILES | `node scripts/ochem.mjs analyze "<SMILES>"` |
+| 画一个结构式 | `node scripts/ochem.mjs render "<SMILES>" -o out.svg [--hl 1:purple] [--maps]` |
+| 检查反应式配平 | `node scripts/ochem.mjs check "反应物>>产物"`（如 `"CC(=O)O.OCC>>CC(=O)OCC.O"`；带试剂写 `"反应物>试剂>产物"`） |
+| 核验整条机理 | `node scripts/ochem.mjs verify spec.json` |
+| 生成机理页 | `node scripts/ochem.mjs page spec.json -o out.html` |
+
+路径相对于本 skill 目录。Deno：`deno run -A scripts/ochem.mjs …`。所有命令输出 JSON（`render` 不带 `-o` 时输出 SVG 文本）；`-o` 的上级目录不存在时会自动创建，输出里的 `bytes` 是实际写入文件的字节数。退出码：0 成功，1 用法或输入错误，2 核验未通过 / 反应不守恒（此时 stdout 仍是完整的 JSON 报告）。
+
+## 画机理的流程
+
+1. **读规则**：先读 [references/conventions.md](references/conventions.md)（弯箭头、追踪圈、分层、术语）和 [references/spec-format.md](references/spec-format.md)（规格 JSON）。可参考完整示例 [assets/fischer-esterification.json](assets/fischer-esterification.json)。
+2. **核对结构**：对起始物、每个中间体、产物跑 `analyze`；对总反应跑 `check`。不要凭记忆写分子式。
+3. **写规格**：
+   - 每帧列出体系里的 **全部** 物种（含催化剂、水、抗衡离子），守恒才能逐帧算平；
+   - 参与成键 / 断键的原子都加 **映射号**，转移的 H 写成显式 `[H:n]`；映射号整条机理不变；
+   - 弯箭头：`from` 是这对电子现在的位置——孤对（`"物种:映射号"`）或键（`["物种:a","物种:b"]`）；`to` 是去处——一个原子（孤对出发：与这个原子成键；键出发：只能是键自己的一端，电子对成为它的孤对）或键位置 `[P, X]`（成为 P–X 键，原来没有键就是新键）。
+   - **从键出发、去与别的原子 X 成键，必须写 `to: [端点, X]`**：先写源键里与 X 成新键的那一端，再写 X。例：丙烯 C1=C2 的 π 电子进攻 HBr 的 H3、H 加到 C1：`{"from": ["ene:1","ene:2"], "to": ["ene:1","hbr:3"]}`；写成 `"to": "hbr:3"` 看不出是哪一端成键，`verify` 直接报错（不按画面远近去猜）。异裂（离去基团带走电子）写 `to` = 键里拿走电子的那一端，如 `{"from": ["s:2","s:3"], "to": "s:3"}`。完整写法表见 conventions.md §3；
+   - 一个物种若确实是自由基：SMILES 没有声明自由基的写法，`[CH3]` 这样写，`analyze` / `verify` 会给 warning（未声明的单电子）。要消掉它，把该物种改成对象格式并在原子上写 `radical`（单电子数；三线态卡宾写 2），如 `{"id": "me", "mol": {"atoms": [{"el": "C", "h": 3, "radical": 1}], "bonds": []}}`；
+   - 每帧标 `layer`（user / exact / literature / schematic），文献依据写进 `references`，不编造。
+4. **核验**：`verify`，逐条修 error。它按箭头推算每一步、对两帧都画出的每个映射原子对照两件事：**映射原子之间每根键的键级变化**，和 **每个原子非键电子的变化（每对电子最后落在哪个原子上）**；没被箭头碰到的原子必须不变。常见 error：漏了 H 的映射号、从键出发却写成 `to: 原子`、异裂箭头指反（C–Br 的电子给了 C，下一帧却画 Br⁻）、没画箭头就改了某个碳上的氢数、下一帧电荷没改、忘了把离去的水写进下一帧。warning 要么修掉，要么在 caption 里解释。
+5. **生成**：`page`。输出位置：用户指定的路径；否则 `$OCG_OUTPUT_DIR`；否则当前目录。生成后告诉用户路径和“核验 x/x 通过”。
+6. **看版面**：结构挤在一起或箭头绕远路时，调物种顺序、`flipX`/`flipY`/`rotate`/`at`、箭头 `bend`，再生成一次。这些只改画面，不改变核验结论（核验只看 `from` / `to` 和结构本身）。能截图就截图检查。
+
+## 只问化学、不需要页面时
+
+直接用 `analyze` / `check` 的结果回答，并说明数字来自脚本计算（例如“分子式 C₈H₈O₃，MW 152.149，不饱和度 5”）。
+
+- **不饱和度（`unsaturation`）与共振式写法无关**：同一分子换一种共振式、把形式电荷画在别的原子上，数值不变（DMSO 写 `CS(C)=O` 或 `C[S+](C)[O-]` 都是 0）。普通中性分子就是 环数 + π 键数；有扩展价层的高价原子时再减去超出八隅体的电子对数，可以是负数（SF₆ −2）。`ringsPlusPi` 是图上直接数的 环 + π 键（随画法变），不要拿它当不饱和度报。
+- 输出里的 `notes` 说明本次用到的约定（离子、自由基、负值、同位素、过渡金属等情况怎么记）；引用这些数字时把相应的说明一起转述。
+- 同位素标记写 `[13C]`、`[2H]`：`formula` 里会写成 `[13C]H4` 这样，`elementalFormula` 是不分同位素的元素组成，`isotopes` 是标记原子计数，分子量按同位素精确质量算。
+
+## 已有专题
+
+[references/catalog.json](references/catalog.json) 列出库里已有的专题（Birch 还原–烷基化、RuO₄ 芳环降解、Fischer 酯化……）及在线地址；用户问到这些反应时先指给他们看。
+
+## 也有 MCP 服务器
+
+同一引擎还打包成 MCP 服务器（仓库 `mcp/`），工具名：`analyze_molecule`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`、`list_topics`、`get_topic`、`get_style_guide`、`search`、`fetch`。如果当前环境已经连上这个 MCP，优先调用 MCP 工具；否则用本 skill 的脚本。MCP 的 `build_mechanism_page` / `render_structure` 只往 `OCG_OUTPUT_DIR` 里写文件（`output_path` / `save_path` 写相对路径），同名文件已存在时报错：先问用户，确认后再传 `overwrite: true`。

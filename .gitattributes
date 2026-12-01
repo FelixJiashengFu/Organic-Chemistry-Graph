@@ -1,0 +1,26 @@
+# 文本文件在任何系统上都检出为 LF。
+# tools/sync.mjs --check 会逐字比较 core/ 的副本与生成的 catalog.json，build-playground.mjs 按行去掉 import；
+# Git for Windows 默认 core.autocrlf=true 会把它们检出成 CRLF。两个脚本已能容忍 CRLF，这里再从源头固定为 LF。
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.cjs   text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.svg   text eol=lf
+*.lock  text eol=lf
+*.toml  text eol=lf
+*.sh    text eol=lf
+
+# 二进制：不做换行转换、不做文本 diff
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.pdf   binary
+*.docx  binary
+*.pptx  binary
+*.xlsx  binary
+*.zip   binary

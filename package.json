@@ -1,0 +1,18 @@
+{
+  "name": "organic-chemistry-graph",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "有机化学图解：机理引擎（core/）、Agent Skill（skills/）与 MCP 服务器（mcp/）。",
+  "bin": { "organic-chemistry-graph-mcp": "mcp/server.mjs", "ochem": "skills/organic-chemistry-graph/scripts/ochem.mjs" },
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "test": "node tools/sync.mjs --check && node --test tests/core.test.mjs tests/mechanism.test.mjs tests/render.test.mjs tests/mcp.test.mjs tests/tools.test.mjs",
+    "build:fischer": "node skills/organic-chemistry-graph/scripts/ochem.mjs page topics/fischer-esterification/spec.json -o topics/fischer-esterification/index.html --home ../../index.html && node skills/organic-chemistry-graph/scripts/ochem.mjs verify topics/fischer-esterification/spec.json -o topics/fischer-esterification/verification.json",
+    "build:playground": "node tools/build-playground.mjs",
+    "pack:skill": "node tools/pack-skill.mjs",
+    "mcp": "node mcp/server.mjs",
+    "mcp:http": "node mcp/server.mjs --http"
+  },
+  "engines": { "node": ">=18" }
+}

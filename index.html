@@ -86,7 +86,31 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
       <span class="open">打开专题 →</span>
     </a>
   </div>
-  <p class="group" style="margin-top:34px">03 / 课程资料：CHMB42 有机化学 II</p>
+  <p class="group" style="margin-top:34px">03 / 羧酸衍生物：酸催化酯化</p>
+  <div class="cards">
+    <a class="card" href="./topics/fischer-esterification/index.html">
+      <span class="tag">分步机理 · 7 帧 · 引擎生成 · 核验 42/42</span>
+      <h2>PADPED 六步：乙酸 + 乙醇 → 乙酸乙酯</h2>
+      <p>质子化、加成、去质子、质子化、消除、去质子。12 根弯箭头逐帧推出键级增减，并由脚本与下一帧的结构对照；青圈追踪乙醇氧，看它怎样留在酯里，而离去的水带走羧基上的氧。本库第一个由机理引擎从 JSON 规格直接生成的专题。</p>
+      <span class="open">打开专题 →</span>
+    </a>
+  </div>
+  <p class="group" style="margin-top:34px">04 / 工具：机理引擎、Skill 与 MCP</p>
+  <div class="cards">
+    <a class="card" href="./playground/index.html">
+      <span class="tag">在线工具 · 离线可用</span>
+      <h2>结构式工作台：输入 SMILES，现场画图、算电子账</h2>
+      <p>骨架式、⊕ / ⊖、孤对与单电子、追踪圈；分子式、分子量、不饱和度、逐原子非键电子与价层；反应式的元素 / 电荷 / 电子守恒。与 MCP 服务器、Agent Skill 共用同一份代码。</p>
+      <span class="open">打开工作台 →</span>
+    </a>
+    <a class="card" href="https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/tree/main/mcp">
+      <span class="tag">MCP 服务器 · Agent Skill</span>
+      <h2>让任何 AI 都按这套规则画机理</h2>
+      <p>零依赖的 MCP 服务器（stdio / Streamable HTTP / SSE），可接入 Claude、ChatGPT、Cursor、VS Code、Gemini CLI、Codex，以及 Trae、通义灵码、CodeBuddy、Kimi、Cherry Studio、Dify 等国内平台；同一引擎也打包成 Agent Skill。</p>
+      <span class="open">查看接入方法 →</span>
+    </a>
+  </div>
+  <p class="group" style="margin-top:34px">05 / 课程资料：CHMB42 有机化学 II</p>
   <div class="cards">
     <a class="card" href="./courses/chmb42/index.html">
       <span class="tag">课程文件 · 18 份 PDF / Word</span>
@@ -95,10 +119,10 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
       <span class="open">打开资料 →</span>
     </a>
   </div>
-  <p class="count">当前收录 3 个专题 · 1 门课程资料</p>
+  <p class="count">当前收录 4 个专题 · 1 个工具 · 1 门课程资料</p>
   <div class="note">本库页面不依赖在线资源：无 CDN、无在线字体、无第三方库，结构式和动画都由页内脚本现画成 SVG。参考文献外链除外。</div>
 </main>
 
-<footer><div class="wrap">Organic Chemistry Graph · 持续添加独立专题</div></footer>
+<footer><div class="wrap">Organic Chemistry Graph · 持续添加独立专题 · 机理引擎同时提供 Agent Skill 与 MCP 服务器</div></footer>
 </body>
 </html>
