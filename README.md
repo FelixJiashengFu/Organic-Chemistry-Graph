@@ -131,3 +131,7 @@ deno run -A source/verify.mjs      # 结构与守恒核验 → verification.json
 deno run -A source/build.mjs       # 生成 index.html
 deno run -A source/qa-browser.mjs  # 浏览器验收 → qa-browser.json、preview*.png（需本机 Chromium / Chrome / Edge）
 ```
+
+## 许可证
+
+代码、文档、专题页面与 Agent Skill 按 [MIT 许可证](LICENSE) 发布。`courses/` 下的课程资料（教学大纲、讲义、往年试题等）版权归原作者与学校，不在 MIT 许可范围内。

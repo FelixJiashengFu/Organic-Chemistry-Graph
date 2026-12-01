@@ -2,6 +2,7 @@
   "name": "organic-chemistry-graph",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "有机化学图解：机理引擎（core/）、Agent Skill（skills/）与 MCP 服务器（mcp/）。",
   "bin": { "organic-chemistry-graph-mcp": "mcp/server.mjs", "ochem": "skills/organic-chemistry-graph/scripts/ochem.mjs" },

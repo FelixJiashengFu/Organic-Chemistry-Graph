@@ -1,6 +1,7 @@
 ---
 name: organic-chemistry-graph
 description: 把有机反应机理画成逐帧核验过的单文件交互 HTML（骨架式 SVG、红色弯箭头、⊕/⊖、孤对电子、追踪圈），并用脚本核对每个结构的价键与电子账、每一步的元素/电荷/电子守恒、以及弯箭头推出的键级变化是否与下一帧一致。也能单独分析 SMILES（分子式、分子量、不饱和度、自由基）、画结构式 SVG、检查反应式配平。用户说“画机理”“弯箭头”“反应机理图解”“推电子”“这一步电荷守恒吗”“画个结构式”“检查这个反应配平”“arrow pushing”“draw the mechanism”，或给出一道有机机理题、合成路线题时使用。
+license: MIT
 metadata:
   version: 1.0.0
   homepage: https://felixjiashengfu.github.io/Organic-Chemistry-Graph/
