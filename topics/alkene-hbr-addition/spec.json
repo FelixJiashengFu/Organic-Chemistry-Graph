@@ -1,0 +1,77 @@
+{
+  "id": "alkene-hbr-addition",
+  "title": "烯烃亲电加成：丙烯 + HBr → 2-溴丙烷（马氏规则）",
+  "title_en": "Electrophilic addition to an alkene: propene + HBr → 2-bromopropane (Markovnikov regioselectivity)",
+  "summary": "不对称烯烃丙烯与 HBr 发生离子型亲电加成：π 键质子化优先把 H⁺ 加到氢较多的端碳 **C1**（紫圈），把正电荷留在取代基更多的仲碳 **C2**（青圈）上形成较稳定的仲碳正离子，随后 Br⁻（琥珀圈）捕获 C2 得到 **2-溴丙烷**（Markovnikov 规则）。",
+  "highlight": {
+    "1": "purple",
+    "2": "teal",
+    "4": "amber"
+  },
+  "frames": [
+    {
+      "title": "π 键质子化，生成仲碳正离子（决速步）",
+      "layer": "literature",
+      "caption": "丙烯 C1=C2 的 π 电子亲核进攻 HBr 的质子 H3；**关键写法**：必须指明是 C1 端带着电子去和 H3 成键（`to: [\"ene:1\", \"hbr:3\"]`），从而正电荷留在相邻的 C2（仲碳正离子，受两个烷基超共轭稳定，比加到 C2 得伯碳正离子更稳定）。H3–Br4 键异裂，电子留给 Br4。",
+      "species": [
+        {
+          "id": "ene",
+          "smiles": "[CH2:1]=[CH:2]C",
+          "label": "丙烯 propene"
+        },
+        {
+          "id": "hbr",
+          "smiles": "[H:3][Br:4]",
+          "label": "溴化氢 HBr"
+        }
+      ],
+      "arrows": [
+        { "from": ["ene:1", "ene:2"], "to": ["ene:1", "hbr:3"] },
+        { "from": ["hbr:3", "hbr:4"], "to": "hbr:4" }
+      ]
+    },
+    {
+      "title": "Br⁻ 亲核捕获平面仲碳正离子",
+      "layer": "literature",
+      "caption": "快步：Br⁻ 用一对孤对电子直接进攻 sp² 杂化、具有空 p 轨道的仲碳正离子 C2，从平面上方或下方等概率成键（若 C2 后续成为手性中心则得外消旋体）。",
+      "species": [
+        {
+          "id": "cat",
+          "smiles": "[H:3][CH2:1][CH+:2]C",
+          "label": "异丙基正离子（仲碳正离子）"
+        },
+        {
+          "id": "br",
+          "smiles": "[Br-:4]",
+          "label": "溴离子 Br⁻"
+        }
+      ],
+      "arrows": [
+        { "from": "br:4", "to": "cat:2" }
+      ]
+    },
+    {
+      "title": "产物：2-溴丙烷（Markovnikov 产物）",
+      "layer": "exact",
+      "caption": "净反应 CH₂=CHCH₃ + HBr → CH₃CHBrCH₃。若体系中有过氧化物（ROOR）与光照/加热，则会切换为 **自由基链式加成**，Br· 先加到端碳 C1，得到反马氏产物 1-溴丙烷。",
+      "species": [
+        {
+          "id": "prod",
+          "smiles": "[H:3][CH2:1][CH:2]([Br:4])C",
+          "label": "2-溴丙烷 2-bromopropane"
+        }
+      ]
+    }
+  ],
+  "notes": "**为什么是“富者愈富”**：Markovnikov 规则的动力学本质是 **过渡态稳定性（Hammond 假说）**——质子化吸热步骤的过渡态结构接近碳正离子中间体，两个甲基的超共轭与诱导给电子效应使仲碳正离子过渡态能量显著低于伯碳正离子。\n**原子账**：3 帧总组成始终为 C₃H₇Br（54 个电子），电荷恒为 0。",
+  "glossary": [
+    { "zh": "亲电加成", "en": "electrophilic addition", "note": "富电子 π 键进攻亲电试剂，C=C 转化为两根 σ 键" },
+    { "zh": "Markovnikov 规则", "en": "Markovnikov's rule", "note": "区域选择性：质子加在含氢较多的双键碳上，以形成最稳定的碳正离子" },
+    { "zh": "超共轭效应", "en": "hyperconjugation", "note": "邻位 C–H σ 键向碳正离子空 p 轨道离域电子密度" },
+    { "zh": "区域选择性", "en": "regioselectivity", "note": "动词 be regioselective for；多种成键位置中优先生成一种" }
+  ],
+  "references": [
+    { "text": "V. Markovnikov, Ueber die Abhängigkeit der verschiedenen Vertretbarkeit des Radicalwasserstoffs in den isomeren Buttersäuren. Justus Liebigs Ann. Chem. 1870, 153, 228–259." },
+    { "text": "J. Clayden, N. Greeves, S. Warren, Organic Chemistry, 2nd ed., Oxford University Press, 2012, Ch. 19 (Electrophilic addition to alkenes)." }
+  ]
+}

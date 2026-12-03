@@ -1,10 +1,10 @@
 // 机理规格 + 核验结果 → 单文件 HTML（无任何在线资源，浅色 / 深色自适应，可离线打开）。
 import { verifyMechanism, svgHasBadNumbers, LAYERS } from './mechanism.js';
 
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // 说明文字：转义后只放行 **粗体**、`代码` 和换行
-const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
-const safeUrl = u => (/^https?:\/\//i.test(String(u || '')) ? esc(u) : '');
+const rich = s => escHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+const safeUrl = u => (/^https?:\/\//i.test(String(u || '')) ? escHtml(u) : '');
 
 const CSS = `
 :root{--paper:#f6f5f1;--surface:#fff;--surface-2:#efede7;--ink:#1c1e22;--ink-soft:#5c6068;--rule:#dbd7cc;--accent:#c23b28;--wash:#f6e3de;--link:#2a66ad;--arrow:#e24b4a;--ok:#1f7a4d;--warn:#a5640b;--bad:#c23b28;
@@ -104,29 +104,29 @@ export function buildPage(spec, opts = {}) {
   const byFrame = i => report.checks.filter(c => c.frame === i);
   const frames = report.frames.map((fr, i) => {
     const f = (spec.frames && spec.frames[i]) || {}, layer = f.layer || 'schematic';
-    const chips = (fr.species || []).map(sp => `<li title="${esc(sp.label)}">${esc(sp.id)} · ${esc(sp.display)}</li>`).join('') +
-      (fr.hidden || []).map(h => `<li class="hid" title="未画出，参与守恒">${esc(h.label || '未画出')} · ${esc(h.display)}</li>`).join('');
-    const cl = byFrame(i).map(c => `<li class="${c.ok ? 'pass' : c.level}"><b>${esc(c.name)}</b>：${esc(c.detail)}</li>`).join('');
-    return `<section class="frame" id="frame-${i + 1}" aria-label="${esc(fr.title)}">
-<div class="ft"><h3>${i + 1}. ${esc(fr.title)}</h3><span class="tag">${esc(LAYERS[layer] || layer)}</span></div>
-<div class="fig">${fr.svg && !fr.error && !svgHasBadNumbers(fr.svg) ? fr.svg : `<p>绘制失败：${esc(fr.error || '图形坐标无效')}</p>`}</div>
+    const chips = (fr.species || []).map(sp => `<li title="${escHtml(sp.label)}">${escHtml(sp.id)} · ${escHtml(sp.display)}</li>`).join('') +
+      (fr.hidden || []).map(h => `<li class="hid" title="未画出，参与守恒">${escHtml(h.label || '未画出')} · ${escHtml(h.display)}</li>`).join('');
+    const cl = byFrame(i).map(c => `<li class="${c.ok ? 'pass' : c.level}"><b>${escHtml(c.name)}</b>：${escHtml(c.detail)}</li>`).join('');
+    return `<section class="frame" id="frame-${i + 1}" aria-label="${escHtml(fr.title)}">
+<div class="ft"><h3>${i + 1}. ${escHtml(fr.title)}</h3><span class="tag">${escHtml(LAYERS[layer] || layer)}</span></div>
+<div class="fig">${fr.svg && !fr.error && !svgHasBadNumbers(fr.svg) ? fr.svg : `<p>绘制失败：${escHtml(fr.error || '图形坐标无效')}</p>`}</div>
 ${f.caption ? `<p class="cap">${rich(f.caption)}</p>` : ''}
 <ul class="chips">${chips}</ul>
 ${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.ok).length} / ${byFrame(i).length}）</summary><ul class="cl">${cl}</ul></details>` : ''}
 </section>`;
   }).join('\n');
-  const pills = report.frames.map((fr, i) => `<button type="button" title="${esc(fr.title)}">${i + 1}</button>`).join('');
-  const gl = (spec.glossary || []).length ? `<h2>术语表 Glossary</h2><div class="tw"><table><thead><tr><th>中文</th><th>English</th><th>说明</th></tr></thead><tbody>${spec.glossary.map(g => `<tr><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${rich(g.note || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const pills = report.frames.map((fr, i) => `<button type="button" title="${escHtml(fr.title)}">${i + 1}</button>`).join('');
+  const gl = (spec.glossary || []).length ? `<h2>术语表 Glossary</h2><div class="tw"><table><thead><tr><th>中文</th><th>English</th><th>说明</th></tr></thead><tbody>${spec.glossary.map(g => `<tr><td>${escHtml(g.zh)}</td><td>${escHtml(g.en)}</td><td>${rich(g.note || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
   const refs = (spec.references || []).length ? `<h2>参考文献</h2><ol class="refs">${spec.references.map(r => {
     const t = typeof r === 'string' ? { text: r } : r, u = safeUrl(t.url);
-    return `<li>${esc(t.text)}${u ? ` <a href="${u}" rel="noopener">${u}</a>` : ''}</li>`;
+    return `<li>${escHtml(t.text)}${u ? ` <a href="${u}" rel="noopener">${u}</a>` : ''}</li>`;
   }).join('')}</ol>` : '';
   const allChecks = report.checks;
-  const pageBad = problems.length ? `<p><b style="color:var(--bad)">页面检查未通过：</b>${problems.map(esc).join('；')}</p>` : '';
+  const pageBad = problems.length ? `<p><b style="color:var(--bad)">页面检查未通过：</b>${problems.map(escHtml).join('；')}</p>` : '';
   const table = `<h2>核验汇总</h2><p>${s.passed} / ${s.total} 项通过${s.errors ? `，<b style="color:var(--bad)">${s.errors} 项错误</b>` : ''}${s.warnings ? `，${s.warnings} 项提醒` : ''}。每个结构都由脚本从同一份数据重新读取：逐原子算非键电子与价层、补齐隐含氢算分子式、核对相邻两帧的元素 / 电荷 / 电子守恒，并按弯箭头推算下一帧键级的增减和每对电子落在哪个原子上（只读分子图，不受版面翻转 / 旋转影响）。</p>${pageBad}
-<div class="tw"><table><thead><tr><th>帧</th><th>项目</th><th>结果</th></tr></thead><tbody>${allChecks.map(c => `<tr><td>${c.frame == null ? '—' : c.frame + 1}</td><td>${esc(c.name)}</td><td style="color:var(${c.ok ? '--ok' : c.level === 'warning' ? '--warn' : '--bad'})">${c.ok ? '✓' : c.level === 'warning' ? '!' : '✗'} ${esc(c.detail)}</td></tr>`).join('')}</tbody></table></div>`;
+<div class="tw"><table><thead><tr><th>帧</th><th>项目</th><th>结果</th></tr></thead><tbody>${allChecks.map(c => `<tr><td>${c.frame == null ? '—' : c.frame + 1}</td><td>${escHtml(c.name)}</td><td style="color:var(${c.ok ? '--ok' : c.level === 'warning' ? '--warn' : '--bad'})">${c.ok ? '✓' : c.level === 'warning' ? '!' : '✗'} ${escHtml(c.detail)}</td></tr>`).join('')}</tbody></table></div>`;
   const data = JSON.stringify({ spec, ok: passed, summary: s, checks: report.checks, pageProblems: problems }).replace(/</g, '\\u003c');
-  const home = opts.homeUrl ? `<a href="${esc(opts.homeUrl)}">ORGANIC CHEMISTRY GRAPH</a>` : 'ORGANIC CHEMISTRY GRAPH';
+  const home = opts.homeUrl ? `<a href="${escHtml(opts.homeUrl)}">ORGANIC CHEMISTRY GRAPH</a>` : 'ORGANIC CHEMISTRY GRAPH';
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -134,15 +134,15 @@ ${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="generator" content="organic-chemistry-graph">
-<meta name="description" content="${esc(spec.summary || spec.title)}">
-<title>${esc(spec.title)}｜有机化学图解</title>
+<meta name="description" content="${escHtml(spec.summary || spec.title)}">
+<title>${escHtml(spec.title)}｜有机化学图解</title>
 <style>${CSS}</style>
 </head>
 <body>
 <header><div class="wrap">
 <p class="brand">${home}</p>
-<h1>${esc(spec.title)}</h1>
-${spec.title_en ? `<p class="en">${esc(spec.title_en)}</p>` : ''}
+<h1>${escHtml(spec.title)}</h1>
+${spec.title_en ? `<p class="en">${escHtml(spec.title_en)}</p>` : ''}
 ${spec.summary ? `<p class="sum">${rich(spec.summary)}</p>` : ''}
 <span class="badge ${passed ? 'ok' : 'bad'}">${passed ? '✓ 核验通过' : '✗ 核验未通过'} · ${s.passed}/${s.total}</span>
 <ul class="legend"><li><span class="sa"></span>弯箭头：一对电子的流向</li><li><span class="sw"></span>彩色圈：被追踪的原子（原子映射号）</li><li>⊕ ⊖ 形式电荷 · 成对小点 = 孤对电子 · 单点 = 单电子</li></ul>
@@ -158,8 +158,8 @@ ${table}
 ${refs}
 </main>
 <footer><div class="wrap">由 Organic Chemistry Graph 机理引擎生成 · 单文件，无在线资源 · 分层：${Object.values(LAYERS).join(' / ')}</div></footer>
-<script type="application/json" id="ocg-data">${data}</script>
-<script>${APP}</script>
+<script type="application/json" id="ocg-data">${data}<${'/'}script>
+<script>${APP}<${'/'}script>
 </body>
 </html>`;
 }

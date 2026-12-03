@@ -446,6 +446,24 @@ test('ochem --help：check 的写法照着写就能通过', () => {
   assert.equal(run(base, ochem, ['check', example]).status, 0);
 });
 
+test('ochem groups / compare：输出完整化学信息学描述符与结构对比 JSON', () => {
+  const dir = makeRepo();
+  const ochem = path.join(dir, 'skills', SKILL, 'scripts/ochem.mjs');
+  for (const cmd of ['groups', 'describe']) {
+    const r = run(base, ochem, [cmd, 'CC(=O)Oc1ccccc1C(=O)O']);
+    assert.equal(r.status, 0, r.stderr);
+    const j = JSON.parse(r.stdout);
+    assert.equal(j.tpsa, 63.6);
+    assert.ok(j.functionalGroups.some(g => g.id === 'carboxylic_acid'));
+    assert.ok(j.functionalGroups.some(g => g.id === 'ester'));
+  }
+  const cmp = run(base, ochem, ['compare', 'CCO', 'COC']);
+  assert.equal(cmp.status, 0, cmp.stderr);
+  const cj = JSON.parse(cmp.stdout);
+  assert.equal(cj.relationship, '构造异构体（同分异构）');
+  assert.equal(cj.sameFormula, true);
+});
+
 // ───────── 文档、配置 ─────────
 
 test('文档里的 claude / gemini / codebuddy mcp add 命令：名字不会被变长选项吞掉', () => {

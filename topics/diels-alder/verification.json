@@ -1,0 +1,128 @@
+{
+  "ok": true,
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "name": "物种 diene 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C4H6，价层与电荷无误",
+      "frame": 0
+    },
+    {
+      "name": "物种 dienophile 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C3H4O，价层与电荷无误",
+      "frame": 0
+    },
+    {
+      "name": "物种 diene 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C4H6，价层与电荷无误",
+      "frame": 1
+    },
+    {
+      "name": "物种 dienophile 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C3H4O，价层与电荷无误",
+      "frame": 1
+    },
+    {
+      "name": "箭头 1 出发的键",
+      "ok": true,
+      "level": "pass",
+      "detail": "diene:1–diene:2 键存在",
+      "frame": 1
+    },
+    {
+      "name": "箭头 2 出发的键",
+      "ok": true,
+      "level": "pass",
+      "detail": "dienophile:5–dienophile:6 键存在",
+      "frame": 1
+    },
+    {
+      "name": "箭头 3 出发的键",
+      "ok": true,
+      "level": "pass",
+      "detail": "diene:3–diene:4 键存在",
+      "frame": 1
+    },
+    {
+      "name": "物种 adduct 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C7H10O，价层与电荷无误",
+      "frame": 2
+    },
+    {
+      "name": "第 1 → 2 帧守恒",
+      "ok": true,
+      "level": "pass",
+      "detail": "C7H10O，电荷 0，电子 60",
+      "frame": 1
+    },
+    {
+      "name": "第 2 → 3 帧守恒",
+      "ok": true,
+      "level": "pass",
+      "detail": "C7H10O，电荷 0，电子 60",
+      "frame": 2
+    },
+    {
+      "name": "第 2 → 3 帧弯箭头电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "键级变化与箭头一致：C1–C2 -1，C1–C5 +1，C5–C6 -1，C4–C6 +1，C3–C4 -1，C2–C3 +1；映射原子的非键电子都没变",
+      "frame": 1
+    }
+  ],
+  "frames": [
+    {
+      "title": "二烯体处于优势 s-trans 构象",
+      "species": [
+        {
+          "id": "diene",
+          "display": "C4H6"
+        },
+        {
+          "id": "dienophile",
+          "display": "C3H4O"
+        }
+      ],
+      "error": null
+    },
+    {
+      "title": "s-cis 构象协同 [4πs + 2πs] 环加成（3 根闭环弯箭头）",
+      "species": [
+        {
+          "id": "diene",
+          "display": "C4H6"
+        },
+        {
+          "id": "dienophile",
+          "display": "C3H4O"
+        }
+      ],
+      "error": null
+    },
+    {
+      "title": "产物：环己-3-烯甲醛",
+      "species": [
+        {
+          "id": "adduct",
+          "display": "C7H10O"
+        }
+      ],
+      "error": null
+    }
+  ]
+}

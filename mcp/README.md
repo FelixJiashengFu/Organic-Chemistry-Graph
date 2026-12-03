@@ -3,6 +3,8 @@
 有机化学机理图解与核验的 MCP 服务器。零依赖，Node ≥ 18（Deno、Bun 也能跑）。
 
 - **分析分子**：SMILES → 分子式、分子量、不饱和度（与共振式写法无关，约定见结果里的 `notes`）、电子总数、逐原子电子账，抓出价键错误；
+- **官能团与化学信息学（本地零依赖）**：识别 30+ 种有机官能团、Ertl TPSA、HBD/HBA、可旋转键、Fsp³、Lipinski 五规则、逐原子杂化、潜在立体中心、教学参考 IR 吸收峰与参考 pKa 区间，以及 Morgan 圆形指纹 Tanimoto 相似度与结构对比；
+- **开源公共化学服务（免 API Key）**：集成 EMBL-EBI OPSIN（系统 IUPAC 名 → SMILES 算法解析）与 NCBI PubChem PUG REST / PUG View（化合物名称/CID/InChIKey 查询、XLogP、别名、GHS 安全象形图与 H/P 语句、2D 相似物检索），自动经本地引擎复算核验；可用 `OCG_OFFLINE=1` 一键关闭联网；
 - **画结构式**：骨架式 SVG（⊕/⊖、孤对、单电子、追踪圈）；
 - **反应守恒**：元素 / 电荷 / 电子 / 原子映射号；
 - **核验机理**：逐帧电子账 + 守恒 + 按弯箭头推算下一帧的键级变化与每对电子的去向（非键电子增减），与画出的结构对照；
@@ -31,8 +33,12 @@ Windows PowerShell 里把 `--` 写成带引号的 `'--'`：npm 装的 `claude.ps
 | `OCG_TOKEN` | HTTP 模式的令牌：请求头 `Authorization: Bearer <令牌>`，或地址里的 `?token=<令牌>`（claude.ai、ChatGPT 这类不能自定义请求头的平台用后者；SSE 会把它带进返回的 `/messages` 地址）。除健康检查 `/`、`/health` 外都要过令牌（设了令牌时，不带令牌访问健康检查只回 `{"ok":true}`，不回版本与工具列表）。公网暴露时必须设置 |
 | `OCG_HTTP_WRITE` | `1` 时 HTTP 模式也写文件（默认只把 HTML / SVG 放在返回结果里） |
 | `OCG_ALLOWED_HOSTS` | 没设 `OCG_TOKEN` 时 HTTP 模式接受的 `Host`，逗号分隔（`mcp.example.com`、`*.trycloudflare.com`、`host:8443`；`*` 不检查）。没设令牌、监听本机地址时默认只接受 `127.0.0.1` / `localhost` / `[::1]` 加本端口，其余 403（防 DNS 重绑定）。**设了 `OCG_TOKEN` 就不检查 `Host`**，隧道 / 反向代理的外部域名直接可用（见 [`docs/platforms.md`](../docs/platforms.md) 第 4 节） |
-| `OCG_TOOL_TIMEOUT_MS` | 重计算工具（`analyze_molecule`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`）单次调用的时限，毫秒，默认 `15000`。这些工具在 worker 线程里跑，超时就终止该线程并返回 `isError`，服务器其余部分不受影响 |
+| `OCG_TOOL_TIMEOUT_MS` | 重计算工具（`analyze_molecule`、`analyze_functional_groups`、`compare_molecules`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`）单次调用的时限，毫秒，默认 `15000`。这些工具在 worker 线程里跑，超时就终止该线程并返回 `isError`，服务器其余部分不受影响 |
 | `OCG_ALLOWED_ORIGINS` | 允许跨域调用的浏览器来源，逗号分隔（`*` 任意来源）。默认只放行本机来源（localhost、127.x.x.x、[::1]，任意端口）；不带 `Origin` 的请求（命令行客户端、平台的服务器端连接器）不受影响 |
+| `OCG_OFFLINE` | `1` 时禁用所有外部联网查询工具（`name_to_smiles`、`lookup_compound`、`get_compound_safety`、`search_similar_compounds`），适合纯离线或内网环境 |
+| `OCG_NET_TIMEOUT_MS` | 外部开源化学服务（OPSIN / PubChem）单次请求超时毫秒数，默认 `10000` |
+| `OCG_PUBCHEM_BASE` | 自定义 PubChem REST 基础地址（默认 `https://pubchem.ncbi.nlm.nih.gov/rest`），可用于内网镜像或本地测试 |
+| `OCG_OPSIN_BASE` | 自定义 EMBL-EBI OPSIN 基础地址（默认 `https://www.ebi.ac.uk/opsin/ws`），可用于内网镜像或本地测试 |
 
 写文件：`build_mechanism_page` / `render_structure` 遇到同名文件默认报错、原文件不动，确认覆盖要传 `overwrite: true`。
 
@@ -43,5 +49,14 @@ Windows PowerShell 里把 `--` 写成带引号的 `'--'`：npm 装的 `claude.ps
 部署：Streamable HTTP（`/mcp`）无状态，可以放在多实例负载均衡或无服务器平台后面；旧版 SSE（`/sse` + `/messages`）的会话记在进程内存里，且要保持长连接，只能单实例（或粘性会话）部署。
 
 各家平台（Claude、ChatGPT、Codex、Cursor、VS Code、Gemini CLI、Windsurf、Cline、Zed、Trae、通义灵码、Qoder、CodeBuddy、文心快码、Kimi、Cherry Studio、Dify、扣子、百炼、魔搭……）的配置见 [`../docs/platforms.md`](../docs/platforms.md)。
+
+## 开源化学 MCP 生态配合建议
+
+本服务器已直接内置零依赖的 **EMBL-EBI OPSIN** + **NCBI PubChem PUG REST / PUG View** + **本地 Ertl TPSA / 官能团 / IR / Morgan Tanimoto**，无需 Python 或 API Key 即可满足绝大多数有机学习与实验预习需求。若需要更重的 RDKit / 机器学习 / 构象能力，可按需搭配以下开源 MCP 服务器（详见 [`../docs/platforms.md`](../docs/platforms.md) 第 6 节）：
+
+- **`OSU-NLP-Group/ChemMCP`**：提供逆合成/前向合成预测与部分性质模型；
+- **`tandemai-inc/rdkit-mcp-server`**：完整的 Python RDKit 绑定（3D 构象生成、SMARTS 复杂子结构批处理、分子力场优化）；
+- **`molML/ChemLint`**：面向 QSAR / 分子数据集清洗、Bemis–Murcko 骨架聚类与活性悬崖分析；
+- **`Augmented-Nature/PubChem-MCP-Server`**：更深入的 PubChem 生物活性（BioAssay）与专利文献检索。
 
 `lib/` 是仓库根目录 `core/` 的副本、`docs/` 与 `catalog.json` 由 `node tools/sync.mjs` 生成，不要直接改。

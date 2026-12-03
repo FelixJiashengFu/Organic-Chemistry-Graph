@@ -747,3 +747,158 @@ test('工具说明与 draw_mechanism prompt：新的弯箭头写法、与共振�
     assert.doesNotMatch(text, /弯箭头从孤对电子或键出发/);
   } finally { c.close(); }
 });
+
+test('化学信息学工具与新 Prompts：analyze_functional_groups / compare_molecules 及工作流提示词', { timeout: 30000 }, async () => {
+  const c = stdioClient({ OCG_OUTPUT_DIR: mkdir('chemtools') });
+  try {
+    const tools = (await c.call('tools/list', {})).result.tools;
+    assert.ok(tools.length >= 16, `应有 ≥ 16 个工具，实际 ${tools.length}`);
+    for (const t of tools) assertPlainSchema(t.inputSchema, t.name);
+
+    const fg = await c.tool('analyze_functional_groups', { smiles: 'COc1ccccc1C(=O)O' });
+    assert.equal(fg.isError, undefined);
+    assert.equal(fg.structuredContent.tpsa, 46.53);
+    assert.ok(fg.structuredContent.functionalGroups.some(g => g.id === 'carboxylic_acid'));
+    assert.ok(fg.structuredContent.irBands.some(b => /2500–3300/.test(b.range)));
+
+    const badFg = await c.tool('analyze_functional_groups', { smiles: 'C'.repeat(151) });
+    assert.equal(badFg.isError, true);
+
+    const cmp = await c.tool('compare_molecules', { smiles_a: 'CCO', smiles_b: 'COC' });
+    assert.equal(cmp.isError, undefined);
+    assert.equal(cmp.structuredContent.relationship, '构造异构体（同分异构）');
+    assert.equal(cmp.structuredContent.delta.tpsaDiff, -11);
+
+    const p1 = await c.call('prompts/get', { name: 'spectroscopy_and_structure', arguments: { target: 'aspirin' } });
+    assert.match(p1.result.messages[0].content.text, /analyze_functional_groups/);
+    const p2 = await c.call('prompts/get', { name: 'lab_safety_prep', arguments: { reaction: 'benzil + NaBH4' } });
+    assert.match(p2.result.messages[0].content.text, /get_compound_safety/);
+  } finally { c.close(); }
+});
+
+test('开源化学服务（OPSIN / PubChem 模拟）：解析、检索、GHS 安全、2D 相似、缓存、离线与超时', { timeout: 30000 }, async () => {
+  const hits = new Map();
+  const count = key => hits.set(key, (hits.get(key) || 0) + 1);
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://127.0.0.1');
+    const jsonRes = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+    if (u.pathname === '/opsin/2-methoxybenzoic%20acid.json') {
+      count('opsin-anisic');
+      return jsonRes(200, { status: 'SUCCESS', smiles: 'COC1=C(C(=O)O)C=CC=C1', inchi: 'InChI=1S/C8H8O3/test', stdinchikey: 'ILUJQPXNXACGAN-UHFFFAOYSA-N' });
+    }
+    if (u.pathname === '/opsin/slow.json') {
+      setTimeout(() => jsonRes(200, { status: 'SUCCESS', smiles: 'C' }), 400);
+      return;
+    }
+    if (u.pathname.startsWith('/opsin/')) return jsonRes(404, { status: 'FAILURE', message: 'not found' });
+    if (u.pathname.startsWith('/rest/pug/compound/name/aspirin/property/')) {
+      count('pc-aspirin');
+      return jsonRes(200, { PropertyTable: { Properties: [{ CID: 2244, IUPACName: '2-acetyloxybenzoic acid', MolecularFormula: 'C9H8O4', MolecularWeight: '180.16', SMILES: 'CC(=O)Oc1ccccc1C(=O)O', ConnectivitySMILES: 'CC(=O)Oc1ccccc1C(=O)O', InChIKey: 'BSYNRYMUTXBXSQ-UHFFFAOYSA-N', XLogP: 1.2, TPSA: 63.6, HBondDonorCount: 1, HBondAcceptorCount: 4, RotatableBondCount: 3 }] } });
+    }
+    if (u.pathname.startsWith('/rest/pug/compound/smiles/property/') && req.method === 'POST') {
+      let b = '';
+      req.on('data', d => { b += d; });
+      req.on('end', () => {
+        count('pc-smiles-post');
+        const smi = new URLSearchParams(b).get('smiles');
+        if (smi === 'COc1ccccc1C(=O)O') return jsonRes(200, { PropertyTable: { Properties: [{ CID: 11370, IUPACName: '2-methoxybenzoic acid', MolecularFormula: 'C8H8O3', MolecularWeight: '152.15', SMILES: 'COC1=CC=CC=C1C(=O)O', ConnectivitySMILES: 'COC1=CC=CC=C1C(=O)O', InChIKey: 'ILUJQPXNXACGAN-UHFFFAOYSA-N', XLogP: 1.6, TPSA: 46.5, HBondDonorCount: 1, HBondAcceptorCount: 3, RotatableBondCount: 2 }] } });
+        return jsonRes(404, { Fault: { Message: 'Not found' } });
+      });
+      return;
+    }
+    if (u.pathname === '/rest/pug/compound/cid/2244/synonyms/JSON') {
+      return jsonRes(200, { InformationList: { Information: [{ CID: 2244, Synonym: ['aspirin', 'ACETYLSALICYLIC ACID', '50-78-2'] }] } });
+    }
+    if (u.pathname === '/rest/pug_view/data/compound/2244/JSON/' && u.searchParams.get('heading') === 'GHS Classification') {
+      return jsonRes(200, {
+        Record: {
+          RecordNumber: 2244,
+          RecordTitle: 'Aspirin',
+          Section: [{
+            Section: [
+              { Information: [{ Name: 'Pictogram(s)', Value: { StringWithMarkup: [{ String: '', Markup: [{ Extra: 'Irritant' }, { Extra: 'Irritant' }] }] } }, { Name: 'Signal', Value: { StringWithMarkup: [{ String: 'Warning' }] } }] },
+              { Information: [{ Name: 'GHS Hazard Statements', Value: { StringWithMarkup: [{ String: 'H302: Harmful if swallowed' }, { String: 'H302: Harmful if swallowed' }] } }, { Name: 'Precautionary Statement Codes', Value: { StringWithMarkup: [{ String: 'P264, P270, and P301+P312' }] } }] },
+            ],
+          }],
+        },
+      });
+    }
+    if (u.pathname === '/rest/pug_view/data/compound/11370/JSON/') return jsonRes(404, { Fault: { Message: 'No GHS' } });
+    if (u.pathname === '/rest/pug/compound/fastsimilarity_2d/smiles/cids/JSON' && req.method === 'POST') {
+      return jsonRes(200, { IdentifierList: { CID: [2244, 338] } });
+    }
+    if (u.pathname.startsWith('/rest/pug/compound/cid/2244,338/property/')) {
+      return jsonRes(200, {
+        PropertyTable: {
+          Properties: [
+            { CID: 2244, IUPACName: '2-acetyloxybenzoic acid', MolecularFormula: 'C9H8O4', MolecularWeight: '180.16', SMILES: 'CC(=O)Oc1ccccc1C(=O)O', XLogP: 1.2, TPSA: 63.6 },
+            { CID: 338, IUPACName: '2-hydroxybenzoic acid', MolecularFormula: 'C7H6O3', MolecularWeight: '138.12', SMILES: 'Oc1ccccc1C(=O)O', XLogP: 2.3, TPSA: 57.5 },
+          ],
+        },
+      });
+    }
+    jsonRes(404, { Fault: { Message: 'Not found' } });
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const port = srv.address().port;
+  const env = { OCG_OUTPUT_DIR: mkdir('net'), OCG_OPSIN_BASE: `http://127.0.0.1:${port}/opsin`, OCG_PUBCHEM_BASE: `http://127.0.0.1:${port}/rest`, OCG_NET_TIMEOUT_MS: '3000' };
+  const c = stdioClient(env);
+  try {
+    // 1. name_to_smiles: OPSIN 命中 + 缓存
+    const n1 = await c.tool('name_to_smiles', { name: '2-methoxybenzoic acid' });
+    assert.equal(n1.structuredContent.source, 'opsin');
+    assert.equal(n1.structuredContent.localAnalysis.formula, 'C8H8O3');
+    const n1c = await c.tool('name_to_smiles', { name: '2-methoxybenzoic acid' });
+    assert.equal(n1c.structuredContent.cached, true);
+    assert.equal(hits.get('opsin-anisic'), 1);
+
+    // 2. name_to_smiles: OPSIN 未命中 → 回退 PubChem
+    const n2 = await c.tool('name_to_smiles', { name: 'aspirin' });
+    assert.equal(n2.structuredContent.source, 'pubchem');
+    assert.equal(n2.structuredContent.cid, 2244);
+    assert.equal(n2.structuredContent.localAnalysis.unsaturation, 6);
+
+    // 3. lookup_compound: name + POST smiles + synonyms + 本地官能团
+    const lk1 = await c.tool('lookup_compound', { query: 'aspirin', query_type: 'name' });
+    assert.equal(lk1.structuredContent.cid, 2244);
+    assert.ok(lk1.structuredContent.synonyms.includes('aspirin'));
+    assert.ok(lk1.structuredContent.localFunctionalGroups.some(g => g.id === 'ester'));
+    const lk2 = await c.tool('lookup_compound', { query: 'COc1ccccc1C(=O)O', query_type: 'smiles' });
+    assert.equal(lk2.structuredContent.cid, 11370);
+    assert.equal(hits.get('pc-smiles-post'), 1);
+
+    // 4. get_compound_safety: GHS 去重提取，以及无 GHS 记录时返回 foundGhs: false
+    const sf1 = await c.tool('get_compound_safety', { query: 'aspirin', query_type: 'name' });
+    assert.equal(sf1.structuredContent.foundGhs, true);
+    assert.equal(sf1.structuredContent.signal, 'Warning');
+    assert.equal(sf1.structuredContent.pictograms.length, 1);
+    assert.equal(sf1.structuredContent.hazardStatements.length, 1);
+    assert.deepEqual(sf1.structuredContent.precautionaryCodes, ['P264', 'P270', 'P301+P312']);
+    const sf2 = await c.tool('get_compound_safety', { query: '11370', query_type: 'cid' });
+    assert.equal(sf2.structuredContent.foundGhs, false);
+
+    // 5. search_similar_compounds: POST + 本地 Tanimoto
+    const sim = await c.tool('search_similar_compounds', { smiles: 'CC(=O)Oc1ccccc1C(=O)O', threshold: 85, max_records: 5 });
+    assert.equal(sim.structuredContent.count, 2);
+    assert.equal(sim.structuredContent.results[0].localTanimoto, 1);
+    assert.ok(sim.structuredContent.results[1].localTanimoto > 0);
+  } finally { c.close(); }
+
+  // 6. OCG_OFFLINE=1 禁用联网工具；OCG_NET_TIMEOUT_MS 生效
+  const off = stdioClient({ ...env, OCG_OFFLINE: '1' });
+  const slow = stdioClient({ ...env, OCG_NET_TIMEOUT_MS: '50' });
+  try {
+    for (const [tool, args] of [['name_to_smiles', { name: 'aspirin' }], ['lookup_compound', { query: 'aspirin' }], ['get_compound_safety', { query: 'aspirin' }], ['search_similar_compounds', { smiles: 'CCO' }]]) {
+      const r = await off.tool(tool, args);
+      assert.equal(r.isError, true, tool);
+      assert.match(r.content[0].text, /离线模式/);
+    }
+    const rSlow = await slow.tool('name_to_smiles', { name: 'slow', source: 'opsin' });
+    assert.equal(rSlow.isError, true);
+    assert.match(rSlow.content[0].text, /超时/);
+  } finally {
+    off.close();
+    slow.close();
+    await new Promise(r => srv.close(r));
+  }
+});

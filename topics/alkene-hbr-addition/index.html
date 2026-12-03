@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="organic-chemistry-graph">
+<meta name="description" content="不对称烯烃丙烯与 HBr 发生离子型亲电加成：π 键质子化优先把 H⁺ 加到氢较多的端碳 **C1**（紫圈），把正电荷留在取代基更多的仲碳 **C2**（青圈）上形成较稳定的仲碳正离子，随后 Br⁻（琥珀圈）捕获 C2 得到 **2-溴丙烷**（Markovnikov 规则）。">
+<title>烯烃亲电加成：丙烯 + HBr → 2-溴丙烷（马氏规则）｜有机化学图解</title>
+<style>
+:root{--paper:#f6f5f1;--surface:#fff;--surface-2:#efede7;--ink:#1c1e22;--ink-soft:#5c6068;--rule:#dbd7cc;--accent:#c23b28;--wash:#f6e3de;--link:#2a66ad;--arrow:#e24b4a;--ok:#1f7a4d;--warn:#a5640b;--bad:#c23b28;
+--p-fill:#eeedfe;--p-line:#534ab7;--t-fill:#e1f5ee;--t-line:#0f6e56;--a-fill:#fdf1d8;--a-line:#a5640b;--b-fill:#e3eefc;--b-line:#2a66ad;
+--display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,"Times New Roman","STSong","SimSun",serif;
+--body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,"Liberation Mono",Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#111316;--surface:#181b20;--surface-2:#1f2329;--ink:#e9e7e2;--ink-soft:#9ca1a9;--rule:#2c3138;--accent:#ff7b62;--wash:#2f1a16;--link:#6ea8ff;--arrow:#ff6b66;--ok:#5dcaa5;--warn:#f0b45a;--bad:#ff7b62;
+--p-fill:#3c3489;--p-line:#afa9ec;--t-fill:#085041;--t-line:#5dcaa5;--a-fill:#4a3510;--a-line:#f0b45a;--b-fill:#173459;--b-line:#6ea8ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding-inline:16px}
+header{padding-block:44px 28px;border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin:0 0 22px}
+.brand a{color:inherit;text-decoration:none}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5.5vw,42px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.en{color:var(--ink-soft);font-size:14px;margin:0 0 14px}
+header p.sum{color:var(--ink-soft);max-width:66ch;margin:0}
+.badge{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:3px 12px;margin-top:18px}
+.badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}
+main{padding-block:26px 10px}
+h2{font-family:var(--display);font-weight:600;font-size:22px;margin:40px 0 12px}
+.viewer{background:var(--surface);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--rule);background:var(--surface-2)}
+.bar button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:4px 12px;cursor:pointer;min-height:32px}
+.bar button[aria-current=step]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.bar button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.bar .sp{flex:1}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pills button{min-width:32px;padding:4px 8px}
+.frame{padding:18px 20px 22px;border-top:1px solid var(--rule)}
+.frame:first-of-type{border-top:0}
+.js .frame{display:none;border-top:0}.js .frame.on{display:block}
+.ft{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 6px}
+.ft h3{font-family:var(--display);font-size:19px;font-weight:600;margin:0}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--accent);background:var(--wash);padding:2px 8px;border-radius:4px}
+.fig{overflow-x:auto;padding:8px 0;text-align:center}
+.fig svg{max-width:100%;height:auto}
+.cap{margin:6px 0 0;max-width:72ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{font-size:12px;font-family:var(--mono);background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:1px 8px}
+.chips li.hid{border-style:dashed}
+details.chk{margin-top:12px;font-size:13px}
+details.chk summary{cursor:pointer;color:var(--ink-soft)}
+ul.cl{list-style:none;padding:0;margin:8px 0 0}
+ul.cl li{padding:3px 0 3px 24px;position:relative;border-bottom:1px dashed var(--rule)}
+ul.cl li::before{position:absolute;left:4px;font-weight:700}
+ul.cl li.pass::before{content:"✓";color:var(--ok)}ul.cl li.error::before{content:"✗";color:var(--bad)}ul.cl li.warning::before{content:"!";color:var(--warn)}
+ul.cl b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface)}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+.tw{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink-soft)}
+.legend li{display:inline-flex;gap:6px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--p-fill);border:1px solid var(--p-line)}
+.sa{display:inline-block;width:20px;border-top:2px solid var(--arrow)}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:0 4px;border-radius:3px}
+ol.refs{padding-left:22px;font-size:13.5px}
+a{color:var(--link)}
+footer{border-top:1px solid var(--rule);margin-top:44px;padding-block:20px 44px;font-size:12px;color:var(--ink-soft)}
+@media print{.bar{display:none}.js .frame{display:block;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="brand"><a href="../../index.html">ORGANIC CHEMISTRY GRAPH</a></p>
+<h1>烯烃亲电加成：丙烯 + HBr → 2-溴丙烷（马氏规则）</h1>
+<p class="en">Electrophilic addition to an alkene: propene + HBr → 2-bromopropane (Markovnikov regioselectivity)</p>
+<p class="sum">不对称烯烃丙烯与 HBr 发生离子型亲电加成：π 键质子化优先把 H⁺ 加到氢较多的端碳 <b>C1</b>（紫圈），把正电荷留在取代基更多的仲碳 <b>C2</b>（青圈）上形成较稳定的仲碳正离子，随后 Br⁻（琥珀圈）捕获 C2 得到 <b>2-溴丙烷</b>（Markovnikov 规则）。</p>
+<span class="badge ok">✓ 核验通过 · 12/12</span>
+<ul class="legend"><li><span class="sa"></span>弯箭头：一对电子的流向</li><li><span class="sw"></span>彩色圈：被追踪的原子（原子映射号）</li><li>⊕ ⊖ 形式电荷 · 成对小点 = 孤对电子 · 单点 = 单电子</li></ul>
+</div></header>
+<main class="wrap">
+<div class="viewer">
+<div class="bar"><button type="button" id="prev" aria-label="上一帧">←</button><div class="pills"><button type="button" title="π 键质子化，生成仲碳正离子（决速步）">1</button><button type="button" title="Br⁻ 亲核捕获平面仲碳正离子">2</button><button type="button" title="产物：2-溴丙烷（Markovnikov 产物）">3</button></div><span class="sp"></span><span id="cnt" style="font-family:var(--mono);font-size:12px;color:var(--ink-soft)"></span><button type="button" id="next" aria-label="下一帧">→</button></div>
+<section class="frame" id="frame-1" aria-label="π 键质子化，生成仲碳正离子（决速步）">
+<div class="ft"><h3>1. π 键质子化，生成仲碳正离子（决速步）</h3><span class="tag">文献</span></div>
+<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-16.1 -30 197.5 70.8" width="197.5" height="70.8" role="img" style="font-family:var(--body,'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif);max-width:100%;height:auto"><title>π 键质子化，生成仲碳正离子（决速步）</title><circle cx="4.5" cy="-9.5" r="12.5" style="fill:var(--p-fill,#eeedfe);stroke:var(--p-line,#534ab7);stroke-width:0.6"/><circle cx="37.4" cy="9.5" r="12.5" style="fill:var(--t-fill,#e1f5ee);stroke:var(--t-line,#0f6e56);stroke-width:0.6"/><circle cx="157.7" cy="0" r="12.5" style="fill:var(--a-fill,#fdf1d8);stroke:var(--a-line,#a5640b);stroke-width:0.6"/><line x1="3.2" y1="-7.2" x2="36.1" y2="11.8" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="5.8" y1="-11.8" x2="38.7" y2="7.2" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="37.4" y1="9.5" x2="70.3" y2="-9.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="128.3" y1="0" x2="144.5" y2="0" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><text x="119.7" y="0" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:14px">H</text><text x="157.7" y="0" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:14px">Br</text><circle cx="172.1" cy="2.6" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="172.1" cy="-2.6" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="155.1" cy="11" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="160.3" cy="11" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="160.3" cy="-11" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="155.1" cy="-11" r="1.4" style="fill:var(--ink,#1c1e22)"/><text x="91.3" y="0" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:18px">+</text><text class="lab" x="37.4" y="25.6" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink-soft,#8a8f98);font-size:11.5px">丙烯 propene</text><text class="lab" x="138.7" y="25.6" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink-soft,#8a8f98);font-size:11.5px">溴化氢 HBr</text><path class="arrow" data-k="0" d="M20.9 0 Q39.8 -16.8 57.7 -7.1" style="fill:none;stroke:var(--arrow,#e24b4a);stroke-width:1.4" stroke-linecap="round"/><polygon points="62.1,-4.7 53.9,-5.3 57.5,-7.2 57.1,-11.3" style="fill:var(--arrow,#e24b4a)"/><path class="arrow" data-k="1" d="M138.7 -3 Q143.7 -16.3 152.8 -14.8" style="fill:none;stroke:var(--arrow,#e24b4a);stroke-width:1.4" stroke-linecap="round"/><polygon points="157.7,-14 149.7,-11.9 152.5,-14.8 150.8,-18.6" style="fill:var(--arrow,#e24b4a)"/></svg></div>
+<p class="cap">丙烯 C1=C2 的 π 电子亲核进攻 HBr 的质子 H3；<b>关键写法</b>：必须指明是 C1 端带着电子去和 H3 成键（<code>to: [&quot;ene:1&quot;, &quot;hbr:3&quot;]</code>），从而正电荷留在相邻的 C2（仲碳正离子，受两个烷基超共轭稳定，比加到 C2 得伯碳正离子更稳定）。H3–Br4 键异裂，电子留给 Br4。</p>
+<ul class="chips"><li title="丙烯 propene">ene · C3H6</li><li title="溴化氢 HBr">hbr · BrH</li></ul>
+<details class="chk"><summary>本帧核验（5 / 5）</summary><ul class="cl"><li class="pass"><b>物种 ene 电子账</b>：C3H6，价层与电荷无误</li><li class="pass"><b>物种 hbr 电子账</b>：BrH，价层与电荷无误</li><li class="pass"><b>箭头 1 出发的键</b>：ene:1–ene:2 键存在</li><li class="pass"><b>箭头 2 出发的键</b>：hbr:3–hbr:4 键存在</li><li class="pass"><b>第 1 → 2 帧弯箭头电子账</b>：键级变化与箭头一致：C1–C2 -1，C1–H3 +1，H3–Br4 -1；电子对去向一致：Br4 +2</li></ul></details>
+</section>
+<section class="frame" id="frame-2" aria-label="Br⁻ 亲核捕获平面仲碳正离子">
+<div class="ft"><h3>2. Br⁻ 亲核捕获平面仲碳正离子</h3><span class="tag">文献</span></div>
+<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -34 257 74.9" width="257" height="74.9" role="img" style="font-family:var(--body,'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif);max-width:100%;height:auto"><title>Br⁻ 亲核捕获平面仲碳正离子</title><circle cx="58.3" cy="9.5" r="12.5" style="fill:var(--p-fill,#eeedfe);stroke:var(--p-line,#534ab7);stroke-width:0.6"/><circle cx="91.2" cy="-9.5" r="12.5" style="fill:var(--t-fill,#e1f5ee);stroke:var(--t-line,#0f6e56);stroke-width:0.6"/><circle cx="211.8" cy="0" r="12.5" style="fill:var(--a-fill,#fdf1d8);stroke:var(--a-line,#a5640b);stroke-width:0.6"/><line x1="32.8" y1="-5.2" x2="58.3" y2="9.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="58.3" y1="9.5" x2="91.2" y2="-9.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="91.2" y1="-9.5" x2="124.1" y2="9.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><text x="25.4" y="-9.5" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:14px">H</text><circle cx="91.2" cy="-19.5" r="5.2" style="fill:none;stroke:var(--ink,#1c1e22);stroke-width:1"/><line x1="88.5" y1="-19.5" x2="93.9" y2="-19.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.1" stroke-linecap="round"/><line x1="91.2" y1="-22.2" x2="91.2" y2="-16.8" style="stroke:var(--ink,#1c1e22);stroke-width:1.1" stroke-linecap="round"/><text x="211.8" y="0" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:14px">Br</text><circle cx="224.5" cy="9.4" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="226.8" cy="4.8" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="207.5" cy="10.5" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="212.6" cy="11.3" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="197" cy="-0.3" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="197.8" cy="4.8" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="209.1" cy="-11" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="204.5" cy="-8.6" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="224.2" cy="-12.5" r="5.2" style="fill:none;stroke:var(--ink,#1c1e22);stroke-width:1"/><line x1="221.5" y1="-12.5" x2="226.9" y2="-12.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.1" stroke-linecap="round"/><text x="166" y="0" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:18px">+</text><text class="lab" x="74.8" y="25.8" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink-soft,#8a8f98);font-size:11.5px">异丙基正离子（仲碳正离子）</text><text class="lab" x="211.8" y="25.8" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink-soft,#8a8f98);font-size:11.5px">溴离子 Br⁻</text><path class="arrow" data-k="0" d="M194.5 2.7 Q150.7 -44.3 101.3 -11.6" style="fill:none;stroke:var(--arrow,#e24b4a);stroke-width:1.4" stroke-linecap="round"/><polygon points="97.2,-8.8 101.5,-15.8 101.5,-11.7 105.3,-10.1" style="fill:var(--arrow,#e24b4a)"/></svg></div>
+<p class="cap">快步：Br⁻ 用一对孤对电子直接进攻 sp² 杂化、具有空 p 轨道的仲碳正离子 C2，从平面上方或下方等概率成键（若 C2 后续成为手性中心则得外消旋体）。</p>
+<ul class="chips"><li title="异丙基正离子（仲碳正离子）">cat · C3H7+</li><li title="溴离子 Br⁻">br · Br−</li></ul>
+<details class="chk"><summary>本帧核验（5 / 5）</summary><ul class="cl"><li class="pass"><b>物种 cat 电子账</b>：C3H7+，价层与电荷无误</li><li class="pass"><b>物种 br 电子账</b>：Br−，价层与电荷无误</li><li class="pass"><b>箭头 1 出发的电子</b>：br:4（Br）有 8 个非键电子</li><li class="pass"><b>第 1 → 2 帧守恒</b>：C3H7Br，电荷 0，电子 60</li><li class="pass"><b>第 2 → 3 帧弯箭头电子账</b>：键级变化与箭头一致：C2–Br4 +1；电子对去向一致：Br4 -2</li></ul></details>
+</section>
+<section class="frame" id="frame-3" aria-label="产物：2-溴丙烷（Markovnikov 产物）">
+<div class="ft"><h3>3. 产物：2-溴丙烷（Markovnikov 产物）</h3><span class="tag">精确（脚本核验）</span></div>
+<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -49 164.4 106.6" width="164.4" height="106.6" role="img" style="font-family:var(--body,'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif);max-width:100%;height:auto"><title>产物：2-溴丙烷（Markovnikov 产物）</title><circle cx="57.7" cy="-28.5" r="12.5" style="fill:var(--p-fill,#eeedfe);stroke:var(--p-line,#534ab7);stroke-width:0.6"/><circle cx="90.6" cy="-9.5" r="12.5" style="fill:var(--t-fill,#e1f5ee);stroke:var(--t-line,#0f6e56);stroke-width:0.6"/><circle cx="123.5" cy="-28.5" r="12.5" style="fill:var(--a-fill,#fdf1d8);stroke:var(--a-line,#a5640b);stroke-width:0.6"/><line x1="32.3" y1="-13.8" x2="57.7" y2="-28.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="57.7" y1="-28.5" x2="90.6" y2="-9.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="90.6" y1="-9.5" x2="112.1" y2="-21.9" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><line x1="90.6" y1="-9.5" x2="90.6" y2="28.5" style="stroke:var(--ink,#1c1e22);stroke-width:1.5" stroke-linecap="round"/><text x="24.8" y="-9.5" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:14px">H</text><text x="123.5" y="-28.5" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink,#1c1e22);font-size:14px">Br</text><circle cx="126.8" cy="-17.7" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="131.3" cy="-20.3" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="120.3" cy="-39.3" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="115.8" cy="-36.7" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="138.3" cy="-34" r="1.4" style="fill:var(--ink,#1c1e22)"/><circle cx="135.7" cy="-38.6" r="1.4" style="fill:var(--ink,#1c1e22)"/><text class="lab" x="74.2" y="42.4" text-anchor="middle" dominant-baseline="central" style="fill:var(--ink-soft,#8a8f98);font-size:11.5px">2-溴丙烷 2-bromopropane</text></svg></div>
+<p class="cap">净反应 CH₂=CHCH₃ + HBr → CH₃CHBrCH₃。若体系中有过氧化物（ROOR）与光照/加热，则会切换为 <b>自由基链式加成</b>，Br· 先加到端碳 C1，得到反马氏产物 1-溴丙烷。</p>
+<ul class="chips"><li title="2-溴丙烷 2-bromopropane">prod · C3H7Br</li></ul>
+<details class="chk"><summary>本帧核验（2 / 2）</summary><ul class="cl"><li class="pass"><b>物种 prod 电子账</b>：C3H7Br，价层与电荷无误</li><li class="pass"><b>第 2 → 3 帧守恒</b>：C3H7Br，电荷 0，电子 60</li></ul></details>
+</section>
+</div>
+<h2>要点</h2><p><b>为什么是“富者愈富”</b>：Markovnikov 规则的动力学本质是 <b>过渡态稳定性（Hammond 假说）</b>——质子化吸热步骤的过渡态结构接近碳正离子中间体，两个甲基的超共轭与诱导给电子效应使仲碳正离子过渡态能量显著低于伯碳正离子。<br><b>原子账</b>：3 帧总组成始终为 C₃H₇Br（54 个电子），电荷恒为 0。</p>
+<h2>术语表 Glossary</h2><div class="tw"><table><thead><tr><th>中文</th><th>English</th><th>说明</th></tr></thead><tbody><tr><td>亲电加成</td><td>electrophilic addition</td><td>富电子 π 键进攻亲电试剂，C=C 转化为两根 σ 键</td></tr><tr><td>Markovnikov 规则</td><td>Markovnikov's rule</td><td>区域选择性：质子加在含氢较多的双键碳上，以形成最稳定的碳正离子</td></tr><tr><td>超共轭效应</td><td>hyperconjugation</td><td>邻位 C–H σ 键向碳正离子空 p 轨道离域电子密度</td></tr><tr><td>区域选择性</td><td>regioselectivity</td><td>动词 be regioselective for；多种成键位置中优先生成一种</td></tr></tbody></table></div>
+<h2>核验汇总</h2><p>12 / 12 项通过。每个结构都由脚本从同一份数据重新读取：逐原子算非键电子与价层、补齐隐含氢算分子式、核对相邻两帧的元素 / 电荷 / 电子守恒，并按弯箭头推算下一帧键级的增减和每对电子落在哪个原子上（只读分子图，不受版面翻转 / 旋转影响）。</p>
+<div class="tw"><table><thead><tr><th>帧</th><th>项目</th><th>结果</th></tr></thead><tbody><tr><td>1</td><td>物种 ene 电子账</td><td style="color:var(--ok)">✓ C3H6，价层与电荷无误</td></tr><tr><td>1</td><td>物种 hbr 电子账</td><td style="color:var(--ok)">✓ BrH，价层与电荷无误</td></tr><tr><td>1</td><td>箭头 1 出发的键</td><td style="color:var(--ok)">✓ ene:1–ene:2 键存在</td></tr><tr><td>1</td><td>箭头 2 出发的键</td><td style="color:var(--ok)">✓ hbr:3–hbr:4 键存在</td></tr><tr><td>2</td><td>物种 cat 电子账</td><td style="color:var(--ok)">✓ C3H7+，价层与电荷无误</td></tr><tr><td>2</td><td>物种 br 电子账</td><td style="color:var(--ok)">✓ Br−，价层与电荷无误</td></tr><tr><td>2</td><td>箭头 1 出发的电子</td><td style="color:var(--ok)">✓ br:4（Br）有 8 个非键电子</td></tr><tr><td>3</td><td>物种 prod 电子账</td><td style="color:var(--ok)">✓ C3H7Br，价层与电荷无误</td></tr><tr><td>2</td><td>第 1 → 2 帧守恒</td><td style="color:var(--ok)">✓ C3H7Br，电荷 0，电子 60</td></tr><tr><td>1</td><td>第 1 → 2 帧弯箭头电子账</td><td style="color:var(--ok)">✓ 键级变化与箭头一致：C1–C2 -1，C1–H3 +1，H3–Br4 -1；电子对去向一致：Br4 +2</td></tr><tr><td>3</td><td>第 2 → 3 帧守恒</td><td style="color:var(--ok)">✓ C3H7Br，电荷 0，电子 60</td></tr><tr><td>2</td><td>第 2 → 3 帧弯箭头电子账</td><td style="color:var(--ok)">✓ 键级变化与箭头一致：C2–Br4 +1；电子对去向一致：Br4 -2</td></tr></tbody></table></div>
+<h2>参考文献</h2><ol class="refs"><li>V. Markovnikov, Ueber die Abhängigkeit der verschiedenen Vertretbarkeit des Radicalwasserstoffs in den isomeren Buttersäuren. Justus Liebigs Ann. Chem. 1870, 153, 228–259.</li><li>J. Clayden, N. Greeves, S. Warren, Organic Chemistry, 2nd ed., Oxford University Press, 2012, Ch. 19 (Electrophilic addition to alkenes).</li></ol>
+</main>
+<footer><div class="wrap">由 Organic Chemistry Graph 机理引擎生成 · 单文件，无在线资源 · 分层：用户原图 / 精确（脚本核验） / 文献 / 教学示意</div></footer>
+<script type="application/json" id="ocg-data">{"spec":{"id":"alkene-hbr-addition","title":"烯烃亲电加成：丙烯 + HBr → 2-溴丙烷（马氏规则）","title_en":"Electrophilic addition to an alkene: propene + HBr → 2-bromopropane (Markovnikov regioselectivity)","summary":"不对称烯烃丙烯与 HBr 发生离子型亲电加成：π 键质子化优先把 H⁺ 加到氢较多的端碳 **C1**（紫圈），把正电荷留在取代基更多的仲碳 **C2**（青圈）上形成较稳定的仲碳正离子，随后 Br⁻（琥珀圈）捕获 C2 得到 **2-溴丙烷**（Markovnikov 规则）。","highlight":{"1":"purple","2":"teal","4":"amber"},"frames":[{"title":"π 键质子化，生成仲碳正离子（决速步）","layer":"literature","caption":"丙烯 C1=C2 的 π 电子亲核进攻 HBr 的质子 H3；**关键写法**：必须指明是 C1 端带着电子去和 H3 成键（`to: [\"ene:1\", \"hbr:3\"]`），从而正电荷留在相邻的 C2（仲碳正离子，受两个烷基超共轭稳定，比加到 C2 得伯碳正离子更稳定）。H3–Br4 键异裂，电子留给 Br4。","species":[{"id":"ene","smiles":"[CH2:1]=[CH:2]C","label":"丙烯 propene"},{"id":"hbr","smiles":"[H:3][Br:4]","label":"溴化氢 HBr"}],"arrows":[{"from":["ene:1","ene:2"],"to":["ene:1","hbr:3"]},{"from":["hbr:3","hbr:4"],"to":"hbr:4"}]},{"title":"Br⁻ 亲核捕获平面仲碳正离子","layer":"literature","caption":"快步：Br⁻ 用一对孤对电子直接进攻 sp² 杂化、具有空 p 轨道的仲碳正离子 C2，从平面上方或下方等概率成键（若 C2 后续成为手性中心则得外消旋体）。","species":[{"id":"cat","smiles":"[H:3][CH2:1][CH+:2]C","label":"异丙基正离子（仲碳正离子）"},{"id":"br","smiles":"[Br-:4]","label":"溴离子 Br⁻"}],"arrows":[{"from":"br:4","to":"cat:2"}]},{"title":"产物：2-溴丙烷（Markovnikov 产物）","layer":"exact","caption":"净反应 CH₂=CHCH₃ + HBr → CH₃CHBrCH₃。若体系中有过氧化物（ROOR）与光照/加热，则会切换为 **自由基链式加成**，Br· 先加到端碳 C1，得到反马氏产物 1-溴丙烷。","species":[{"id":"prod","smiles":"[H:3][CH2:1][CH:2]([Br:4])C","label":"2-溴丙烷 2-bromopropane"}]}],"notes":"**为什么是“富者愈富”**：Markovnikov 规则的动力学本质是 **过渡态稳定性（Hammond 假说）**——质子化吸热步骤的过渡态结构接近碳正离子中间体，两个甲基的超共轭与诱导给电子效应使仲碳正离子过渡态能量显著低于伯碳正离子。\n**原子账**：3 帧总组成始终为 C₃H₇Br（54 个电子），电荷恒为 0。","glossary":[{"zh":"亲电加成","en":"electrophilic addition","note":"富电子 π 键进攻亲电试剂，C=C 转化为两根 σ 键"},{"zh":"Markovnikov 规则","en":"Markovnikov's rule","note":"区域选择性：质子加在含氢较多的双键碳上，以形成最稳定的碳正离子"},{"zh":"超共轭效应","en":"hyperconjugation","note":"邻位 C–H σ 键向碳正离子空 p 轨道离域电子密度"},{"zh":"区域选择性","en":"regioselectivity","note":"动词 be regioselective for；多种成键位置中优先生成一种"}],"references":[{"text":"V. Markovnikov, Ueber die Abhängigkeit der verschiedenen Vertretbarkeit des Radicalwasserstoffs in den isomeren Buttersäuren. Justus Liebigs Ann. Chem. 1870, 153, 228–259."},{"text":"J. Clayden, N. Greeves, S. Warren, Organic Chemistry, 2nd ed., Oxford University Press, 2012, Ch. 19 (Electrophilic addition to alkenes)."}]},"ok":true,"summary":{"total":12,"passed":12,"errors":0,"warnings":0},"checks":[{"name":"物种 ene 电子账","ok":true,"level":"pass","detail":"C3H6，价层与电荷无误","frame":0},{"name":"物种 hbr 电子账","ok":true,"level":"pass","detail":"BrH，价层与电荷无误","frame":0},{"name":"箭头 1 出发的键","ok":true,"level":"pass","detail":"ene:1–ene:2 键存在","frame":0},{"name":"箭头 2 出发的键","ok":true,"level":"pass","detail":"hbr:3–hbr:4 键存在","frame":0},{"name":"物种 cat 电子账","ok":true,"level":"pass","detail":"C3H7+，价层与电荷无误","frame":1},{"name":"物种 br 电子账","ok":true,"level":"pass","detail":"Br−，价层与电荷无误","frame":1},{"name":"箭头 1 出发的电子","ok":true,"level":"pass","detail":"br:4（Br）有 8 个非键电子","frame":1},{"name":"物种 prod 电子账","ok":true,"level":"pass","detail":"C3H7Br，价层与电荷无误","frame":2},{"name":"第 1 → 2 帧守恒","ok":true,"level":"pass","detail":"C3H7Br，电荷 0，电子 60","frame":1},{"name":"第 1 → 2 帧弯箭头电子账","ok":true,"level":"pass","detail":"键级变化与箭头一致：C1–C2 -1，C1–H3 +1，H3–Br4 -1；电子对去向一致：Br4 +2","frame":0},{"name":"第 2 → 3 帧守恒","ok":true,"level":"pass","detail":"C3H7Br，电荷 0，电子 60","frame":2},{"name":"第 2 → 3 帧弯箭头电子账","ok":true,"level":"pass","detail":"键级变化与箭头一致：C2–Br4 +1；电子对去向一致：Br4 -2","frame":1}],"pageProblems":[]}</script>
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var fs=[].slice.call(document.querySelectorAll('.frame')),pills=[].slice.call(document.querySelectorAll('.pills button')),n=fs.length,i=0;
+  var cnt=document.getElementById('cnt');
+  function go(k){i=Math.max(0,Math.min(n-1,k));fs.forEach(function(f,j){f.classList.toggle('on',j===i)});pills.forEach(function(p,j){if(j===i)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')});if(cnt)cnt.textContent=(i+1)+' / '+n;try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  pills.forEach(function(p,j){p.onclick=function(){go(j)}});
+  document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var m=location.hash.match(/^#s(\d+)$/);go(m?+m[1]-1:0);
+})();
+</script>
+</body>
+</html>

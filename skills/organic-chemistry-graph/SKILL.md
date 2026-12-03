@@ -3,7 +3,7 @@ name: organic-chemistry-graph
 description: 把有机反应机理画成逐帧核验过的单文件交互 HTML（骨架式 SVG、红色弯箭头、⊕/⊖、孤对电子、追踪圈），并用脚本核对每个结构的价键与电子账、每一步的元素/电荷/电子守恒、以及弯箭头推出的键级变化是否与下一帧一致。也能单独分析 SMILES（分子式、分子量、不饱和度、自由基）、画结构式 SVG、检查反应式配平。用户说“画机理”“弯箭头”“反应机理图解”“推电子”“这一步电荷守恒吗”“画个结构式”“检查这个反应配平”“arrow pushing”“draw the mechanism”，或给出一道有机机理题、合成路线题时使用。
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   homepage: https://felixjiashengfu.github.io/Organic-Chemistry-Graph/
 ---
 
@@ -16,6 +16,8 @@ metadata:
 | 需求 | 命令 |
 |---|---|
 | 核对一个结构 / SMILES | `node scripts/ochem.mjs analyze "<SMILES>"` |
+| 官能团、TPSA、IR 与 pKa 参考 | `node scripts/ochem.mjs groups "<SMILES>"` |
+| 比较两个分子相似度与差异 | `node scripts/ochem.mjs compare "<SMILES_A>" "<SMILES_B>"` |
 | 画一个结构式 | `node scripts/ochem.mjs render "<SMILES>" -o out.svg [--hl 1:purple] [--maps]` |
 | 检查反应式配平 | `node scripts/ochem.mjs check "反应物>>产物"`（如 `"CC(=O)O.OCC>>CC(=O)OCC.O"`；带试剂写 `"反应物>试剂>产物"`） |
 | 核验整条机理 | `node scripts/ochem.mjs verify spec.json` |
@@ -52,4 +54,9 @@ metadata:
 
 ## 也有 MCP 服务器
 
-同一引擎还打包成 MCP 服务器（仓库 `mcp/`），工具名：`analyze_molecule`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`、`list_topics`、`get_topic`、`get_style_guide`、`search`、`fetch`。如果当前环境已经连上这个 MCP，优先调用 MCP 工具；否则用本 skill 的脚本。MCP 的 `build_mechanism_page` / `render_structure` 只往 `OCG_OUTPUT_DIR` 里写文件（`output_path` / `save_path` 写相对路径），同名文件已存在时报错：先问用户，确认后再传 `overwrite: true`。
+同一引擎还打包成 MCP 服务器（仓库 `mcp/`），共 16 个工具：
+- 本地核心：`analyze_molecule`、`analyze_functional_groups`、`compare_molecules`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`
+- 专题检索：`list_topics`、`get_topic`、`get_style_guide`、`search`、`fetch`
+- 开源公共服务（OPSIN / PubChem，免 Key）：`name_to_smiles`、`lookup_compound`、`get_compound_safety`、`search_similar_compounds`
+
+如果当前环境已经连上这个 MCP，优先调用 MCP 工具；否则用本 skill 的脚本。MCP 的 `build_mechanism_page` / `render_structure` 只往 `OCG_OUTPUT_DIR` 里写文件（`output_path` / `save_path` 写相对路径），同名文件已存在时报错：先问用户，确认后再传 `overwrite: true`。
