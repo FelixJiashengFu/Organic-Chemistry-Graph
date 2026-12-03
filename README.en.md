@@ -1,0 +1,274 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" width="96" alt="Organic Chemistry Graph">
+
+# Organic Chemistry Graph
+
+**Every curved arrow must balance the atom and electron ledger.**
+
+Single-file offline mechanism viewers · Per-atom valence & arrow verification · 16-tool zero-dep MCP server · Agent Skill
+
+[简体中文](README.md) · **English**
+
+[![Engine](https://img.shields.io/badge/engine-v1.1.0-9e2f1f)](package.json)
+[![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
+[![License](https://img.shields.io/badge/license-MIT-9e2f1f)](LICENSE)
+![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
+[![MCP](https://img.shields.io/badge/MCP-16%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-3a7d5c)
+![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
+
+[Live Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [Topic Gallery](#topic-gallery) · [Quick Start](#quick-start) · [Core Capabilities](#core-capabilities) · [How It Works](#how-it-works) · [MCP Ecosystem](#mcp-and-open-source-ecosystem) · [Course Archive](#course-materials) · [Project Rules](#project-rules)
+
+<img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph showcase: offline single-file mechanism page with automated ledger verification on the left, and the Playground + 16-tool zero-dep MCP server on the right">
+
+<sub>Left: single-file offline mechanism viewer with curved arrows, purple/teal tracked atoms, and script-verified ledger checks. Right: browser Playground and 16-tool MCP server sharing the exact same engine.</sub>
+
+</div>
+
+---
+
+## Overview
+
+**Organic Chemistry Graph** turns organic reaction mechanisms and synthesis pathways into **self-contained, offline-ready HTML pages**. Every skeletal formula, formal charge, radical electron, 2D animation, and 3D ball-and-stick model is rendered programmatically as SVG. The verification engine reads back every drawn structure from the exact same data model, checks per-atom valences and non-bonding electrons, computes formulas with implicit hydrogens, and validates element/charge conservation alongside curved-arrow electron pushing between consecutive frames.
+
+| How you want to use it | Entry point | Requirements |
+| --- | --- | --- |
+| **Explore interactive mechanisms** | [Online Topic Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) ([local `index.html`](index.html)) | Any modern browser; single HTML files work completely offline |
+| **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
+| **Connect to an AI coding agent** | [MCP Server (16 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
+| **Run from CLI or scripts** | `ochem` CLI powered by [`core/`](core/) | Node ≥ 18; zero external npm runtime dependencies |
+
+Three non-negotiable engineering principles:
+
+- **Offline first**: All topic pages, the Playground, and the core engine contain zero CDNs, zero web fonts, and zero external runtime libraries. Build scripts reject any external asset links in generated HTML.
+- **No hand-waved valence**: Every depicted structure and arrow transition is mathematically re-checked from source data—catching reversed arrows, octets exceeded, hidden H-shifts, or mismatched electron parities automatically.
+- **Explicit provenance layers**: Every page clearly separates the original problem statement, script-verified structural facts, literature conditions, and idealized pedagogical illustrations.
+
+---
+
+## Topic Gallery
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">
+        <img src="topics/birch-anisic-acid-steps/preview.png" alt="Birch reduction-alkylation step-by-step mechanism preview">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">Birch Reduction–Alkylation (11 frames)</a></b> · 92/92 checks</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">
+        <img src="topics/birch-anisic-acid-animation/preview.png" alt="Birch 2D interactive mechanism animation preview">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">Birch 2D Animation (13 scenes)</a></b> · 74/74 checks</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">
+        <img src="topics/ruo4-phenyl-to-cooh/preview.png" alt="RuO4 oxidative phenyl cleavage 2D and 3D mechanism preview">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">RuO₄ Oxidative Cleavage (2D + 3D)</a></b> · 76/76 + 43/43</sub>
+    </td>
+  </tr>
+</table>
+
+Currently includes **8 fully verified interactive topics**:
+
+| Topic | Reaction & Highlights | Format & Checks | Live / Source |
+| --- | --- | --- | --- |
+| **Birch Reduction–Alkylation** | *o*-Anisic acid → 2-butylcyclohex-2-enone; cascade reduction–alkylation, enol ether hydrolysis, β-ketoacid decarboxylation, 19 curved arrows | Custom SVG · 11 frames · **92/92** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/) · [`topics/birch-anisic-acid-steps/`](topics/birch-anisic-acid-steps/) |
+| **Birch 2D Mechanism Animation** | Continuous interpolated animation of the same synthesis; reagent entry, stroke-drawn arrows, bond cleavage/formation & scrubber playback | 2D Animation · 13 scenes · **74/74** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/) · [`topics/birch-anisic-acid-animation/`](topics/birch-anisic-acid-animation/) |
+| **RuO₄ Arene Oxidative Cleavage** | Cyclohexylbenzene → cyclohexanecarboxylic acid (Sharpless `RuCl₃ / NaIO₄`); three [3+2] cycloadditions/cleavages, Ru oxidation states & 28 e⁻ ledger | 2D **76/76** + 3D **43/43** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/) · [`topics/ruo4-phenyl-to-cooh/`](topics/ruo4-phenyl-to-cooh/) |
+| **Fischer Esterification (PADPED)** | Acetic acid + ethanol → ethyl acetate; textbook 6-step acid-catalyzed sequence (12 arrows) tracking ethanol O retention; first spec-driven topic | Engine Spec · 7 frames · **42/42** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/fischer-esterification/) · [`topics/fischer-esterification/`](topics/fischer-esterification/) |
+| **Aldol Condensation & E1cb** | Acetaldehyde → crotonaldehyde; base-catalyzed α-deprotonation, nucleophilic C–C addition, and E1cb dehydration to the conjugated enal (14 arrows) | Engine Spec · 6 frames · **39/39** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/aldol-condensation/) · [`topics/aldol-condensation/`](topics/aldol-condensation/) |
+| **Electrophilic Aromatic Substitution** | Benzene + Br₂ / FeBr₃ → bromobenzene; Lewis acid polarization, Wheland σ-complex formation, and [FeBr₄]⁻ rearomatization | Engine Spec · 4 frames · **21/21** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
+| **Diels–Alder [4+2] Cycloaddition** | 1,3-Butadiene + acrolein → cyclohex-3-ene-1-carbaldehyde; s-trans → s-cis rotation & concerted pericyclic closure (`to: [end, X]` bond targeting) | Engine Spec · 3 frames · **11/11** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
+| **Alkene HBr Addition (Markovnikov)** | Propene + HBr → 2-bromopropane; regioselective π-protonation via secondary carbocation intermediate and bromide capture | Engine Spec · 3 frames · **12/12** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
+
+---
+
+## Quick Start
+
+### 1. In the Browser (Zero Install)
+
+| Surface | URL | What it does |
+| --- | --- | --- |
+| **Topic Catalog** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | Searchable catalog of all 8 verified single-file offline mechanisms |
+| **Interactive Playground** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | Instant SMILES → SVG rendering, TPSA/IR/pKa analysis, molecule comparison, live mechanism verifier & HTML export |
+| **MCP Overview Page** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | Interactive reference for all 16 MCP tools, client copy snippets, and external open-source MCP pairing |
+| **CHMB42 Course Archive** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | UTSC CHMB42 syllabi, IR spectroscopy notes, past summer exams with keys, and lab resources |
+
+### 2. Connect to AI Agents (MCP + Agent Skill)
+
+```bash
+git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Graph.git
+cd Organic-Chemistry-Graph
+node tools/install.mjs --dry-run   # Preview Skill install locations & platform MCP configs
+node tools/install.mjs             # Install Agent Skill and print ready-to-paste client configs
+```
+
+Quick CLI setup for terminal agents (see [`docs/platforms.md`](docs/platforms.md) for JSON/TOML/HTTP configs across 20+ clients):
+
+```bash
+# Claude Code (server name must come before --env)
+claude mcp add --scope user organic-chemistry-graph --env OCG_OUTPUT_DIR=/your/output/dir -- node /ABS/PATH/mcp/server.mjs
+
+# OpenAI Codex CLI
+codex mcp add organic-chemistry-graph --env OCG_OUTPUT_DIR=/your/output/dir -- node /ABS/PATH/mcp/server.mjs
+
+# Gemini CLI (--env goes at the end)
+gemini mcp add --scope user organic-chemistry-graph node /ABS/PATH/mcp/server.mjs --env OCG_OUTPUT_DIR=/your/output/dir
+```
+
+Start Streamable HTTP (`/mcp`) + legacy SSE (`/sse`) mode for web connectors (Claude.ai, ChatGPT, Dify, Coze):
+
+```bash
+node mcp/server.mjs --http --port 8848
+```
+
+### 3. CLI (`ochem`) & Test Suite
+
+```bash
+node skills/organic-chemistry-graph/scripts/ochem.mjs analyze "COc1ccccc1C(=O)O"
+node skills/organic-chemistry-graph/scripts/ochem.mjs groups  "CC(=O)Oc1ccccc1C(=O)O"
+node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
+node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
+node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
+
+npm run build:topics   # Verify and regenerate all 5 spec-driven HTML pages
+npm test               # Run all 120 automated checks across core, descriptors, mechanism, MCP, and CLI
+```
+
+---
+
+## Core Capabilities
+
+| | Capability | Details |
+| --- | --- | --- |
+| ⚛️ | **Zero-Dep Chemical Graph Engine** | Pure ES modules in [`core/`](core/) (Node ≥ 18 / Deno / browser): parses SMILES (charges, atom maps, isotopes `[13C]`/`[2H]`, aromatic Kekulization) and computes formulas, MW, monoisotopic mass, resonance-invariant unsaturation, electron counts, and per-atom valence diagnostics. |
+| 🎯 | **Arrow-by-Arrow Electronic Ledger** | Derives expected bond-order deltas and lone-pair transfers directly from each curved arrow's `from` / `to` fields and checks them against the drawn next frame—flagging reversed arrows, hypervalent violations, and unannotated proton transfers. |
+| 🧪 | **Cheminformatics & Spectra** | [`core/descriptors.js`](core/descriptors.js) computes Hückel aromaticity, 30+ functional groups, Ertl TPSA, HBD/HBA, rotatable bonds, Fsp³, Lipinski checks, per-atom hybridization, topological stereocenter candidates, teaching IR bands & pKa ranges, plus Morgan circular fingerprint Tanimoto similarity. |
+| 🌐 | **Keyless Open-Source Chem APIs** | Built-in EMBL-EBI OPSIN (systematic IUPAC → SMILES) and NCBI PubChem PUG REST / View (XLogP, synonyms, GHS hazard pictograms & H/P statements, 2D similarity search), verified locally before returning; set `OCG_OFFLINE=1` for strict air-gapped environments. |
+| 🎨 | **Single-File Offline SVG & HTML** | Generates light/dark adaptive skeletal SVGs (⊕/⊖ badges, paired lone-pair dots, radical dots, purple/teal/amber tracking rings) and self-contained interactive HTML mechanism pages. |
+| 🖥️ | **Browser Playground** | Draw structures, verify balanced reactions, compare molecules by Tanimoto similarity, inspect IR/pKa estimations, and validate/export mechanism pages directly in your browser. |
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    I["<b>Inputs</b><br/>SMILES / Reaction SMILES<br/>Mechanism JSON / Chemical Name"] --> C["<b>core/ Zero-Dep Engine</b><br/>smiles · chem · descriptors<br/>layout · mechanism · svg · page"]
+    C --> V{"<b>Automated Ledger Check</b><br/>Valence · Balance · Curved Arrows"}
+    V -- "Verified per atom" --> O1["<b>Offline Single-File HTML</b><br/>Hand-drawn SVG · Atom Tracking"]
+    V -- "Interactive UI" --> O2["<b>Playground & ochem CLI</b><br/>Structure SVG · TPSA / IR / Compare"]
+    V -- "Agent Bridge" --> O3["<b>16-Tool MCP & Skill</b><br/>Local Checks + OPSIN / PubChem"]
+```
+
+<details>
+<summary><b>Unsaturation Convention & Curved-Arrow Specification Details</b></summary>
+
+- **Resonance-invariant unsaturation (`unsaturation`)**: Drawing different resonance contributors or relocating formal charges does not change unsaturation (e.g., both `CS(C)=O` and `C[S+](C)[O-]` for DMSO return `0`). For standard neutral closed-shell molecules this equals `rings + piBonds`; for hypervalent centers (S, P, etc.) expanded beyond an octet, extra electron pairs are subtracted (DMSO = `0`, SF₆ = `−2`). Raw topological rings + π bonds are separately exposed as `ringsPlusPi`.
+- **Curved-arrow conventions**:
+  1. Every red curved arrow represents one electron pair moving from a valid electron source (`from`: lone pair, negative charge, or bond) to an electron sink (`to`).
+  2. Attacking an external atom `X` from a bond `[A, B]` **must disambiguate the bond-forming endpoint**: write `to: [B, X]` (bond-forming end first, e.g., `from: ["ene:1", "ene:2"], to: ["ene:1", "hbr:3"]`). Passing a bare target atom raises a verification error.
+  3. Verification depends strictly on `from`/`to` and atom maps—never layout heuristics—and compares deduced bond-order and lone-pair deltas against the next frame.
+  4. Single-electron steps use red `e⁻` markers (e.g., Birch reduction) rather than fishhook arrows; tracked atoms use purple / teal / amber circles. See [`conventions.md`](skills/organic-chemistry-graph/references/conventions.md) §3.
+
+</details>
+
+---
+
+## MCP and Open-Source Ecosystem
+
+`mcp/server.mjs` exposes **16 MCP tools** and **3 workflow prompts** over stdio, Streamable HTTP (`/mcp`), and legacy SSE (`/sse`), isolated with worker-thread execution timeouts and strict `OCG_OUTPUT_DIR` path confinement. See [`mcp/README.md`](mcp/README.md) for all environment variables (`OCG_TOKEN`, `OCG_OFFLINE`, `OCG_TOOL_TIMEOUT_MS`, `OCG_PUBCHEM_BASE`, `OCG_OPSIN_BASE`).
+
+<details>
+<summary><b>Inspect All 16 MCP Tools & 3 Prompts</b></summary>
+
+| Category | Name | Purpose | Network |
+| --- | --- | --- | --- |
+| **Structure & Descriptors** | `analyze_molecule` | SMILES → formula, MW, unsaturation, electron ledger, per-atom valence diagnostics | Offline |
+| | `analyze_functional_groups` | 30+ functional groups, Ertl TPSA, Lipinski Ro5, hybridization, stereocenters, IR & pKa | Offline |
+| | `compare_molecules` | Morgan circular fingerprint Tanimoto similarity, formula diff, isomer classification | Offline |
+| | `render_structure` | House-style adaptive SVG (⊕/⊖, lone pairs, radicals, tracking circles) | Offline |
+| **Reactions & Mechanisms** | `check_reaction` | Element, charge, total electron, and atom-map balance for `>>` / `>` reaction SMILES | Offline |
+| | `verify_mechanism` | Per-frame valence, conservation, and arrow-deduced bond/lone-pair delta verification | Offline |
+| | `build_mechanism_page` | Verifies spec JSON and exports an offline-ready single-file HTML mechanism page | Offline |
+| **Catalog & Docs** | `list_topics` / `get_topic` | Browse and inspect the 8 verified topics and their specs | Offline |
+| | `get_style_guide` | Returns the SVG style rules and JSON specification guide | Offline |
+| | `search` / `fetch` | ChatGPT Deep Research-compatible search & document retrieval | Offline |
+| **Open-Source Services** | `name_to_smiles` | EMBL-EBI OPSIN (primary) + PubChem fallback for IUPAC → locally verified SMILES | Optional |
+| | `lookup_compound` | NCBI PubChem CID, canonical SMILES, InChIKey, XLogP, synonyms + local verification | Optional |
+| | `get_compound_safety` | PubChem PUG View GHS pictograms, signal words, and H/P hazard statements | Optional |
+| | `search_similar_compounds` | PubChem 2D structural similarity search with physicochemical summaries | Optional |
+| **Prompts** | `draw_mechanism` / `spectroscopy_and_structure` / `lab_safety_prep` | Guided prompts for mechanism breakdown, functional-group/IR analysis, and lab safety prep | — |
+
+</details>
+
+Need 3D conformers, bulk SMARTS matching, retrosynthesis, or QSAR dataset curation alongside Organic Chemistry Graph? Pair seamlessly with open-source community chemistry MCP servers documented in [`docs/platforms.md`](docs/platforms.md) §6:
+
+- [`OSU-NLP-Group/ChemMCP`](https://github.com/OSU-NLP-Group/ChemMCP) · Retrosynthesis, forward reaction prediction, and property models
+- [`tandemai-inc/rdkit-mcp-server`](https://github.com/tandemai-inc/rdkit-mcp-server) · Full Python RDKit bindings (3D conformers, force fields, SMARTS)
+- [`molML/ChemLint`](https://github.com/molML/ChemLint) · Molecular dataset curation, Bemis–Murcko scaffolds, and activity cliffs
+- [`Augmented-Nature/PubChem-MCP-Server`](https://github.com/Augmented-Nature/PubChem-MCP-Server) · Deep PubChem BioAssay and patent mining
+
+---
+
+## Course Materials
+
+| Directory | Contents | Online |
+| --- | --- | --- |
+| [`courses/chmb42`](courses/chmb42/) | UTSC CHMB42 Organic Chemistry II archive: syllabi (Summer 2026 & Winter 2015), CHMB41 review checklist, Lecture 4 IR spectroscopy slides, 2010 / 2018 / 2019 / 2022 summer finals (3 with answer keys), Week 11 FSG heterocycles, Lab 4 (benzil reduction) seminar, lab report template & original lab report, and research infographic (18 PDF / Word files) | [`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
+
+---
+
+## Project Rules
+
+1. **Zero external resources in HTML pages**: No CDNs, external fonts, or third-party scripts; `build.mjs` aborts on external references (reference bibliography links excluded).
+2. **Every rendered structure must verify cleanly**: `verify.mjs` / `core/` recompute valences, formal charges, radical parities, step conservation, and structural assertions from the rendered scene data.
+3. **Strict curved-arrow notation**: Red curved arrows always trace two-electron flow (`to: [bondEnd, targetAtom]` required when forming a bond from a bond); single electrons render as red `e⁻` badges; tracked atoms use purple / teal / amber rings.
+4. **Explicit provenance layers**: Separate original problem images, verified math, literature context, and teaching simplifications.
+5. **Bilingual terminology**: Technical nouns and mechanistic verbs include Chinese–English equivalents plus a glossary table per page.
+6. **`main`-branch discipline & LF endings**: Single `main` branch and `.gitattributes`-enforced LF line endings across all source, doc, and SVG files.
+
+<details>
+<summary><b>Repository Layout</b></summary>
+
+```text
+Organic-Chemistry-Graph/
+├── index.html                                   Main adaptive catalog page
+├── README.md / README.en.md                     Bilingual documentation (CN / EN)
+├── .nojekyll / .gitattributes                   GitHub Pages toggle & repo-wide LF enforcement
+├── package.json                                 test / sync / build:topics / build:playground scripts
+├── core/                                        Zero-dep engine (elements, smiles, chem, layout, descriptors, mechanism, svg, page)
+├── docs/
+│   ├── assets/logo.svg · hero-preview.svg       Brand icon & hero dual-panel showcase
+│   └── platforms.md                             MCP & Skill setup across 20+ AI platforms
+├── playground/index.html                        Browser structure & mechanism workbench
+├── mcp/                                         MCP server (server.mjs, index.html, synced lib/, docs/, catalog.json)
+├── skills/organic-chemistry-graph/              Agent Skill (SKILL.md, scripts/ochem.mjs, references/, assets/)
+├── tools/                                       sync.mjs, build-playground.mjs, pack-skill.mjs, install.mjs
+├── tests/                                       node --test suite (120 tests: core, descriptors, mechanism, render, MCP, CLI)
+├── courses/chmb42/                              UTSC CHMB42 course materials archive
+└── topics/                                      8 verified interactive mechanism topics
+    ├── birch-anisic-acid-steps/                 11 frames, hand-crafted SVG (92/92)
+    ├── birch-anisic-acid-animation/             13-scene 2D interpolated animation (74/74)
+    ├── ruo4-phenyl-to-cooh/                     11 frames 2D + 9-scene 3D ball-and-stick (76/76 + 43/43)
+    ├── fischer-esterification/                  PADPED esterification (42/42, spec.json → HTML)
+    ├── aldol-condensation/                      Aldol addition & E1cb (39/39, spec.json → HTML)
+    ├── eas-bromination/                         Benzene bromination / Wheland intermediate (21/21, spec.json → HTML)
+    ├── diels-alder/                             Concerted [4+2] cycloaddition (11/11, spec.json → HTML)
+    └── alkene-hbr-addition/                     Markovnikov alkene hydrobromination (12/12, spec.json → HTML)
+```
+
+</details>
+
+---
+
+## License
+
+Core engine code, documentation, generated topic pages, the browser Playground, the MCP server, and the Agent Skill are released under the [MIT License](LICENSE). Course files under [`courses/`](courses/) belong to their original authors and institutions and are excluded from the MIT license.

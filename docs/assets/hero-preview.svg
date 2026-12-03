@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" role="img" aria-label="Organic Chemistry Graph：左侧是单文件离线机理页与电子账核验，右侧是结构式工作台与 16 工具零依赖 MCP 服务器">
+  <title>Organic Chemistry Graph Hero Showcase</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#1e2129"/>
+      <stop offset="58%" stop-color="#14171d"/>
+      <stop offset="100%" stop-color="#0e1014"/>
+    </linearGradient>
+    <radialGradient id="glow-red" cx="0.24" cy="0.16" r="0.62">
+      <stop offset="0%" stop-color="#c23b28" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#c23b28" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-teal" cx="0.86" cy="0.82" r="0.58">
+      <stop offset="0%" stop-color="#0f6e56" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0f6e56" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="canvas-clip"><rect width="1160" height="660" rx="24"/></clipPath>
+    <clipPath id="left-clip"><rect x="34" y="38" width="676" height="584" rx="16"/></clipPath>
+    <filter id="panel-shadow" x="-0.12" y="-0.12" width="1.24" height="1.32">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#040609" flood-opacity="0.55"/>
+    </filter>
+    <marker id="curved-tip" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0.5,1.2 L9,5 L0.5,8.8 L2.6,5 Z" fill="#e24b4a"/>
+    </marker>
+    <marker id="eq-tip-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,2 L9,5 L1,5 Z" fill="#5c6068"/>
+    </marker>
+    <marker id="eq-tip-l" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M9,8 L1,5 L9,5 Z" fill="#5c6068"/>
+    </marker>
+  </defs>
+
+  <g clip-path="url(#canvas-clip)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif">
+    <!-- Backdrop -->
+    <rect width="1160" height="660" fill="url(#bg)"/>
+    <rect width="1160" height="660" fill="url(#glow-red)"/>
+    <rect width="1160" height="660" fill="url(#glow-teal)"/>
+    <path d="M0 640 C260 510, 440 600, 740 420 C910 318, 1020 350, 1160 220 L1160 660 Z" fill="#ffffff" fill-opacity="0.02"/>
+
+    <!-- LEFT PANEL: Offline Mechanism Page (Warm Paper Theme) -->
+    <g filter="url(#panel-shadow)">
+      <rect x="34" y="38" width="676" height="584" rx="16" fill="#f6f5f1"/>
+    </g>
+    <g clip-path="url(#left-clip)">
+      <!-- Window chrome -->
+      <rect x="34" y="38" width="676" height="44" fill="#efede7"/>
+      <line x1="34" y1="82" x2="710" y2="82" stroke="#dbd7cc" stroke-width="1"/>
+      <circle cx="58" cy="60" r="5.5" fill="#d86858"/>
+      <circle cx="76" cy="60" r="5.5" fill="#dfb15b"/>
+      <circle cx="94" cy="60" r="5.5" fill="#69af7b"/>
+      <text x="116" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#5c6068">fischer-esterification/index.html</text>
+      <rect x="526" y="48" width="164" height="24" rx="12" fill="#e1f5ee" stroke="#9ed7c3" stroke-width="1"/>
+      <text x="608" y="64" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f6e56">离线单文件 · 核验 42/42 ✓</text>
+
+      <!-- Page title & legend -->
+      <text x="58" y="114" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#c23b28">PADPED 机理 · 第 2 / 7 帧</text>
+      <text x="58" y="146" font-size="22" font-weight="700" fill="#1c1e22">乙醇氧亲核进攻质子化羰基碳</text>
+
+      <!-- Legend chips -->
+      <rect x="58" y="164" width="154" height="26" rx="13" fill="#ffffff" stroke="#dbd7cc"/>
+      <line x1="72" y1="177" x2="94" y2="177" stroke="#e24b4a" stroke-width="2" marker-end="url(#curved-tip)"/>
+      <text x="103" y="181" font-size="11.5" fill="#5c6068">弯箭头：电子流向</text>
+
+      <rect x="220" y="164" width="130" height="26" rx="13" fill="#ffffff" stroke="#dbd7cc"/>
+      <circle cx="236" cy="177" r="6" fill="#eeedfe" stroke="#534ab7" stroke-width="1.5"/>
+      <text x="249" y="181" font-size="11.5" fill="#5c6068">追踪亲电羰基碳</text>
+
+      <rect x="358" y="164" width="126" height="26" rx="13" fill="#ffffff" stroke="#dbd7cc"/>
+      <circle cx="374" cy="177" r="6" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1.5"/>
+      <text x="387" y="181" font-size="11.5" fill="#5c6068">追踪乙醇亲核氧</text>
+
+      <!-- Stage Card -->
+      <rect x="56" y="206" width="632" height="268" rx="12" fill="#ffffff" stroke="#dbd7cc" stroke-width="1.2"/>
+
+      <!-- REACTANT 1: Protonated acetic acid CH3-C(=O+H)-OH centered around C(168, 326) -->
+      <circle cx="168" cy="326" r="17" fill="#eeedfe" stroke="#534ab7" stroke-width="2"/>
+      <!-- H3C - C bond (cleanly separated from H3C text) -->
+      <line x1="120" y1="354" x2="154" y2="334" stroke="#1c1e22" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="114" y="365" text-anchor="end" font-size="15.5" font-weight="600" fill="#1c1e22">H₃C</text>
+      <!-- C - OH bond (cleanly separated before OH letters) -->
+      <line x1="182" y1="334" x2="212" y2="352" stroke="#1c1e22" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="218" y="364" text-anchor="start" font-size="15.5" font-weight="600" fill="#1c1e22">OH</text>
+      <!-- C=O+H double bond -->
+      <line x1="163.5" y1="310" x2="163.5" y2="274" stroke="#1c1e22" stroke-width="2.1" stroke-linecap="round"/>
+      <line x1="172.5" y1="310" x2="172.5" y2="274" stroke="#1c1e22" stroke-width="2.1" stroke-linecap="round"/>
+      <text x="168" y="264" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1c1e22">OH</text>
+      <!-- Formal + badge outside top-right of OH -->
+      <circle cx="195" cy="245" r="8" fill="#fce8e6" stroke="#c23b28" stroke-width="1.2"/>
+      <text x="195" y="249" text-anchor="middle" font-size="12" font-weight="700" fill="#c23b28">+</text>
+      <!-- Remaining lone pair cleanly centered ABOVE O -->
+      <circle cx="159" cy="244" r="1.9" fill="#5c6068"/>
+      <circle cx="167" cy="244" r="1.9" fill="#5c6068"/>
+
+      <!-- Plus separator between reactants -->
+      <text x="242" y="324" text-anchor="middle" font-size="18" font-weight="500" fill="#5c6068">+</text>
+
+      <!-- REACTANT 2: Ethanol HO-CH2-CH3 (skeletal 2 carbons: O -> CH2 -> CH3), centered at O(286, 314) -->
+      <circle cx="286" cy="314" r="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="2"/>
+      <text x="286" y="320" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f6e56">O</text>
+      <!-- Attacking lone pair cleanly above teal O -->
+      <circle cx="281" cy="292" r="2" fill="#0f6e56"/>
+      <circle cx="291" cy="292" r="2" fill="#0f6e56"/>
+      <!-- O - H bond down (clear of H letter) -->
+      <line x1="286" y1="331" x2="286" y2="352" stroke="#1c1e22" stroke-width="2.1" stroke-linecap="round"/>
+      <text x="286" y="368" text-anchor="middle" font-size="14.5" font-weight="600" fill="#1c1e22">H</text>
+      <!-- O - CH2 - CH3 skeletal ethyl (exact 2 carbons) -->
+      <polyline points="301,306 330,290 360,308" fill="none" stroke="#1c1e22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Red Curved Arrows in open space -->
+      <!-- Arrow 1: Overhead arc from Ethanol O lone pair -> Carbonyl C (cleanly clears both + and -OH) -->
+      <path d="M276 286 C250 248, 210 258, 184 307" fill="none" stroke="#e24b4a" stroke-width="2.3" stroke-linecap="round" marker-end="url(#curved-tip)"/>
+      <!-- Arrow 2: C=O pi bond -> O+H (cleanly clears dots above O) -->
+      <path d="M159 292 C143 288, 141 271, 150 262" fill="none" stroke="#e24b4a" stroke-width="2.3" stroke-linecap="round" marker-end="url(#curved-tip)"/>
+
+      <!-- Equilibrium Reaction Arrow -->
+      <text x="398" y="316" text-anchor="middle" font-size="11" font-weight="600" fill="#5c6068">亲核加成</text>
+      <line x1="373" y1="330" x2="423" y2="330" stroke="#5c6068" stroke-width="1.8" marker-end="url(#eq-tip-r)"/>
+      <line x1="423" y1="337" x2="373" y2="337" stroke="#5c6068" stroke-width="1.8" marker-end="url(#eq-tip-l)"/>
+
+      <!-- PRODUCT: Tetrahedral oxonium intermediate around C(532, 326) with explicit tetrahedral geometry -->
+      <circle cx="532" cy="326" r="17" fill="#eeedfe" stroke="#534ab7" stroke-width="2"/>
+      <!-- 1. In-plane OH slightly up-left -->
+      <line x1="526" y1="310" x2="514" y2="274" stroke="#1c1e22" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="512" y="266" text-anchor="middle" font-size="15.5" font-weight="600" fill="#1c1e22">OH</text>
+      <!-- 2. Dashed back bond H3C (away from viewer, left-up) -->
+      <line x1="516" y1="324" x2="480" y2="314" stroke="#1c1e22" stroke-width="2" stroke-dasharray="3.5,3.5" stroke-linecap="round"/>
+      <text x="474" y="317" text-anchor="end" font-size="15" font-weight="600" fill="#1c1e22">H₃C</text>
+      <!-- 3. Solid wedged front bond HO (toward viewer, down-left) -->
+      <polygon points="522,340 502,374 494,367" fill="#1c1e22"/>
+      <text x="490" y="390" text-anchor="end" font-size="15.5" font-weight="600" fill="#1c1e22">HO</text>
+      <!-- 4. In-plane C - O+(H)Et right-down -->
+      <line x1="548" y1="333" x2="580" y2="348" stroke="#1c1e22" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="595" cy="355" r="17" fill="#e1f5ee" stroke="#0f6e56" stroke-width="2"/>
+      <text x="595" y="361" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f6e56">O</text>
+      <!-- Red + badge cleanly OUTSIDE the teal r=17 ring -->
+      <circle cx="618" cy="331" r="8" fill="#fce8e6" stroke="#c23b28" stroke-width="1.2"/>
+      <text x="618" y="335" text-anchor="middle" font-size="12" font-weight="700" fill="#c23b28">+</text>
+      <!-- O - H down -->
+      <line x1="595" y1="372" x2="595" y2="394" stroke="#1c1e22" stroke-width="2.1" stroke-linecap="round"/>
+      <text x="595" y="410" text-anchor="middle" font-size="14.5" font-weight="600" fill="#1c1e22">H</text>
+      <!-- O - CH2 - CH3 skeletal ethyl (exact 2 carbons) -->
+      <polyline points="612,356 642,340 672,358" fill="none" stroke="#1c1e22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Reaction stoichiometry captions -->
+      <text x="218" y="458" text-anchor="middle" font-size="11.5" fill="#5c6068">C₂H₅O₂⁺ + C₂H₆O · 共 58 e⁻</text>
+      <text x="568" y="458" text-anchor="middle" font-size="11.5" fill="#5c6068">四面体氧鎓中间体 · C₄H₁₁O₃⁺</text>
+
+      <!-- Bottom Verification Card -->
+      <rect x="56" y="490" width="632" height="110" rx="10" fill="#efede7" stroke="#dbd7cc" stroke-width="1"/>
+      <text x="74" y="514" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#5c6068">VERIFY SCRIPT · 从绘图数据直接复算</text>
+
+      <rect x="74" y="526" width="292" height="28" rx="6" fill="#ffffff" stroke="#dbd7cc"/>
+      <text x="86" y="544" font-size="11.5" font-weight="600" fill="#0f6e56">✓ 元素守恒</text>
+      <text x="354" y="544" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#5c6068">C₄H₁₁O₃ → C₄H₁₁O₃</text>
+
+      <rect x="378" y="526" width="292" height="28" rx="6" fill="#ffffff" stroke="#dbd7cc"/>
+      <text x="390" y="544" font-size="11.5" font-weight="600" fill="#0f6e56">✓ 电荷守恒</text>
+      <text x="658" y="544" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#5c6068">+1 → +1</text>
+
+      <rect x="74" y="562" width="292" height="28" rx="6" fill="#ffffff" stroke="#dbd7cc"/>
+      <text x="86" y="580" font-size="11.5" font-weight="600" fill="#0f6e56">✓ 价键与电子账</text>
+      <text x="354" y="580" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#5c6068">58 e⁻ · 0 违规</text>
+
+      <rect x="378" y="562" width="292" height="28" rx="6" fill="#ffffff" stroke="#dbd7cc"/>
+      <text x="390" y="580" font-size="11.5" font-weight="600" fill="#0f6e56">✓ 弯箭头键级校验</text>
+      <text x="658" y="580" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#5c6068">2/2 逐原子匹配</text>
+    </g>
+
+    <!-- RIGHT PANEL: Playground v1.1.0 & 16-Tool MCP -->
+    <g filter="url(#panel-shadow)">
+      <rect x="730" y="54" width="396" height="552" rx="16" fill="#1d2129" stroke="#353c4a" stroke-width="1.2"/>
+    </g>
+
+    <text x="754" y="88" font-size="16.5" font-weight="700" fill="#f6f5f1">Playground &amp; MCP</text>
+    <rect x="976" y="70" width="126" height="24" rx="12" fill="#1b4332" stroke="#3a7d5c" stroke-width="1"/>
+    <text x="1039" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="#82e0b4">16 Tools · 0 Deps</text>
+
+    <!-- Card 1: Descriptors -->
+    <rect x="754" y="110" width="348" height="196" rx="12" fill="#252a34" stroke="#353c4a" stroke-width="1"/>
+    <text x="772" y="133" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="#9ca3af">CORE/DESCRIPTORS.JS · 零依赖分析</text>
+
+    <rect x="772" y="145" width="312" height="32" rx="8" fill="#151820" stroke="#3a4252"/>
+    <text x="784" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e9e7e2">CC(=O)Oc1ccccc1C(=O)O</text>
+    <text x="1072" y="165" text-anchor="end" font-size="11" fill="#9ca3af">Aspirin</text>
+
+    <!-- 4 metric tiles -->
+    <rect x="772" y="188" width="72" height="52" rx="8" fill="#1b1f27" stroke="#303744"/>
+    <text x="808" y="206" text-anchor="middle" font-size="10.5" fill="#9ca3af">分子量</text>
+    <text x="808" y="227" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f6f5f1">180.16</text>
+
+    <rect x="852" y="188" width="72" height="52" rx="8" fill="#1b1f27" stroke="#303744"/>
+    <text x="888" y="206" text-anchor="middle" font-size="10.5" fill="#9ca3af">Ertl TPSA</text>
+    <text x="888" y="227" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f6f5f1">63.6</text>
+
+    <rect x="932" y="188" width="72" height="52" rx="8" fill="#1b1f27" stroke="#303744"/>
+    <text x="968" y="206" text-anchor="middle" font-size="10.5" fill="#9ca3af">不饱和度</text>
+    <text x="968" y="227" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f6f5f1">6</text>
+
+    <rect x="1012" y="188" width="72" height="52" rx="8" fill="#1b1f27" stroke="#303744"/>
+    <text x="1048" y="206" text-anchor="middle" font-size="10.5" fill="#9ca3af">Lipinski</text>
+    <text x="1048" y="227" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#5dcaa5">PASS</text>
+
+    <!-- Functional groups & spectra chips -->
+    <rect x="772" y="254" width="110" height="24" rx="12" fill="#2f2326" stroke="#804238"/>
+    <text x="827" y="270" text-anchor="middle" font-size="10.5" fill="#ffb19e">羧酸 pKa 3.5–5.0</text>
+
+    <rect x="888" y="254" width="118" height="24" rx="12" fill="#25233c" stroke="#5e55a8"/>
+    <text x="947" y="270" text-anchor="middle" font-size="10.5" fill="#c7c2ff">酯 C=O 1740 cm⁻¹</text>
+
+    <rect x="1012" y="254" width="72" height="24" rx="12" fill="#19332b" stroke="#3a7d5c"/>
+    <text x="1048" y="270" text-anchor="middle" font-size="10.5" fill="#82e0b4">6π 芳环</text>
+
+    <!-- Card 2: Open-Source MCP Tools -->
+    <rect x="754" y="320" width="348" height="218" rx="12" fill="#252a34" stroke="#353c4a" stroke-width="1"/>
+    <text x="772" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="#9ca3af">MCP SERVER · 本地核验 ＋ 免 KEY 开源服务</text>
+
+    <rect x="772" y="358" width="312" height="36" rx="8" fill="#1b1f27"/>
+    <circle cx="788" cy="376" r="4.5" fill="#e24b4a"/>
+    <text x="802" y="380" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#f6f5f1">verify_mechanism</text>
+    <text x="1072" y="380" text-anchor="end" font-size="11" fill="#9ca3af">帧间电子账校验</text>
+
+    <rect x="772" y="401" width="312" height="36" rx="8" fill="#1b1f27"/>
+    <circle cx="788" cy="419" r="4.5" fill="#5dcaa5"/>
+    <text x="802" y="423" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#f6f5f1">name_to_smiles</text>
+    <text x="1072" y="423" text-anchor="end" font-size="11" fill="#9ca3af">EMBL-EBI OPSIN</text>
+
+    <rect x="772" y="444" width="312" height="36" rx="8" fill="#1b1f27"/>
+    <circle cx="788" cy="462" r="4.5" fill="#afa9ec"/>
+    <text x="802" y="466" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#f6f5f1">lookup_compound</text>
+    <text x="1072" y="466" text-anchor="end" font-size="11" fill="#9ca3af">PubChem 物性 / GHS</text>
+
+    <rect x="772" y="487" width="312" height="36" rx="8" fill="#1b1f27"/>
+    <circle cx="788" cy="505" r="4.5" fill="#dfb15b"/>
+    <text x="802" y="509" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#f6f5f1">compare_molecules</text>
+    <text x="1072" y="509" text-anchor="end" font-size="11" fill="#9ca3af">Morgan Tanimoto</text>
+
+    <!-- Bottom CLI footer strip -->
+    <rect x="754" y="552" width="348" height="36" rx="8" fill="#12151b" stroke="#2f3644"/>
+    <text x="770" y="574" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#cbd3df">$ node mcp/server.mjs</text>
+    <rect x="984" y="560" width="106" height="20" rx="6" fill="#252a34"/>
+    <text x="1037" y="574" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#9ca3af">stdio · HTTP · SSE</text>
+  </g>
+</svg>

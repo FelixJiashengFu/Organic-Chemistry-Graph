@@ -1,39 +1,141 @@
-# Organic Chemistry Graph｜有机化学图解
+<div align="center">
 
-有机化学反应机理与合成路线的交互图解。结构式、形式电荷、单电子和弯箭头都由页内脚本手绘成 SVG；页面画出的每一个结构都由脚本重新读取，逐原子检查价键、补齐隐含氢算分子式、核对每一步的元素与电荷守恒。
+<img src="docs/assets/logo.svg" width="96" alt="Organic Chemistry Graph">
 
-在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/>
+# Organic Chemistry Graph · 有机化学图解
 
-## 专题
+**每一根弯箭头，都要对得上原子账**
 
-| 专题 | 内容 | 关键词 |
-|---|---|---|
-| [`birch-anisic-acid-steps`](./topics/birch-anisic-acid-steps/) | 邻甲氧基苯甲酸 → 2-丁基环己-2-烯酮：11 帧分步机理、原子记账、常见错误 | Birch 还原–烷基化、烯醇醚水解、β-酮酸脱羧、互变异构 |
-| [`birch-anisic-acid-animation`](./topics/birch-anisic-acid-animation/) | 同一路线的 13 幕 2D 机理动画，每个原子全程可追踪 | 关键帧插值、弯箭头逐笔画出、逐幕守恒核验 |
-| [`ruo4-phenyl-to-cooh`](./topics/ruo4-phenyl-to-cooh/) | 环己基苯 → 环己甲酸（RuCl₃ / NaIO₄）：11 帧分步机理 + 9 幕 3D 球棍动画，Ru 价态与 28 个电子记账 | RuO₄ 催化氧化、[3+2] 环加成、钌酸酯碎裂、芳环降解、氧化脱羧、Sharpless 条件 |
-| [`fischer-esterification`](./topics/fischer-esterification/) | 乙酸 + 乙醇 → 乙酸乙酯：7 帧 PADPED 机理，12 根弯箭头的键级变化逐帧与结构对照；首个由机理引擎从 JSON 规格生成的专题 | 酸催化酯化、四面体中间体、质子转移、原子映射追踪 |
-| [`aldol-condensation`](./topics/aldol-condensation/) | 乙醛 → 巴豆醛：6 帧碱催化羟醛加成–E1cb 脱水机理，14 根弯箭头，核验 39/39 | 烯醇负离子、C–C 成键、E1cb 消除、共轭烯醛 |
-| [`eas-bromination`](./topics/eas-bromination/) | 苯 + Br₂ / FeBr₃ → 溴苯：4 帧亲电芳香取代机理，5 根弯箭头，核验 21/21 | Lewis 酸活化、Wheland σ-络合物、芳构化恢复、凯库勒式 |
-| [`diels-alder`](./topics/diels-alder/) | 1,3-丁二烯 + 丙烯醛 → 环己-3-烯甲醛：3 帧协同 [4+2] 环加成，核验 11/11 | s-trans / s-cis 构象、协同闭环、Woodward–Hoffmann、FMO |
-| [`alkene-hbr-addition`](./topics/alkene-hbr-addition/) | 丙烯 + HBr → 2-溴丙烷：3 帧亲电加成机理，3 根弯箭头，核验 12/12 | Markovnikov 区域选择性、仲碳正离子、超共轭 |
+单文件离线交互机理页 · 逐原子电子账核验 · 16 工具零依赖 MCP 服务器 · Agent Skill
 
-## 机理引擎 · Agent Skill · MCP 服务器
+**简体中文** · [English](README.en.md)
 
-本库的绘图与核验规则抽成了一个零依赖引擎 [`core/`](./core/)（Node ≥ 18 / Deno / 浏览器通用），并以三种形式提供：
+[![Engine](https://img.shields.io/badge/engine-v1.1.0-9e2f1f)](package.json)
+[![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
+[![License](https://img.shields.io/badge/license-MIT-9e2f1f)](LICENSE)
+![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
+[![MCP](https://img.shields.io/badge/MCP-16%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+![Zero Dependencies](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-3a7d5c)
+![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
 
-| 形式 | 位置 | 用途 |
-|---|---|---|
-| 结构式工作台 | [`playground/`](./playground/)（[在线](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)） | 浏览器里输入 SMILES：画骨架式、导出 SVG、算分子式/分子量/不饱和度/Ertl TPSA/官能团/IR 与 pKa 参考、查反应守恒、双分子相似度对比、在线核验与导出机理页 |
-| Agent Skill | [`skills/organic-chemistry-graph/`](./skills/organic-chemistry-graph/) | 给 Claude Code、Codex 等支持 `SKILL.md` 的智能体：命令行 `ochem`（含 `groups` / `compare`）+ 绘图规则 + 规格格式 |
-| MCP 服务器 | [`mcp/`](./mcp/)（[专页](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/)） | 给几乎所有支持 MCP 的 AI 客户端（stdio / Streamable HTTP / SSE）：共 16 个工具，新增官能团/IR/pKa/TPSA、Morgan 对比与免 Key 开源 OPSIN / PubChem 检索；接入方法见 [`docs/platforms.md`](./docs/platforms.md) |
+[在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [专题图库](#专题图库) · [快速开始](#快速开始) · [核心能力](#核心能力) · [工作原理](#工作原理) · [MCP 与开源生态](#mcp-与开源生态) · [课程资料](#课程资料) · [本库规则](#本库规则)
 
-引擎能做的事：
+<img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph 界面示意：左侧为单文件离线机理页与逐帧电子账核验，右侧为结构式工作台与 16 工具零依赖 MCP 服务器">
 
-- **分析分子与开源化学信息学描述符**：SMILES（含电荷、映射号、同位素标记 `[13C]` / `[2H]`、芳香小写自动凯库勒化）→ 分子式、分子量、单同位素质量、不饱和度、电子总数；逐原子算非键电子（价电子 − 形式电荷 − 键级和），抓出超八隅体、负的非键电子、未声明的自由基；**`core/descriptors.js` 新增** Hückel 芳香环检测、30+ 有机官能团无歧义识别、Ertl TPSA、Lipinski 规则、逐原子杂化、潜在立体中心、教学参考 IR 吸收峰与参考 pKa 区间、Morgan 圆形指纹 Tanimoto 相似度与结构对比。**不饱和度与共振式写法无关**：同一个分子换一种共振式、把形式电荷画在别的原子上，结果不变（DMSO 写成 `CS(C)=O` 或 `C[S+](C)[O-]` 都是 0）；对普通的中性分子它就是 环数 + π 键数；有扩展价层的高价原子（S、P 等）时，再减去超出八隅体的电子对数（所以 DMSO 是 0、SF₆ 是 −2）。离子、自由基、同位素等用到特殊约定时，结果的 `notes` 会写明；图上直接数的 环 + π 键另在 `ringsPlusPi`（随画法变）；
-- **开源公共化学服务（MCP 内置）**：免 Key 接入 EMBL-EBI OPSIN（系统 IUPAC 名 → SMILES）与 NCBI PubChem PUG REST / PUG View（物化属性、XLogP、GHS 安全象形图与 H/P 语句、2D 相似结构检索），并经本地引擎复算核验；
-- **画结构式**：本库画风的骨架式 SVG（⊕ / ⊖、成对小点孤对、单点自由基、紫 / 青追踪圈），颜色跟随浅色 / 深色主题；
-- **核验机理**：一份 JSON 规格（每帧的物种 + 弯箭头）→ 逐帧电子账、箭头出发点是否真有电子、相邻帧元素 / 电荷 / 电子守恒，并 **按弯箭头推算下一帧每个映射原子的键级增减和非键电子增减（每对电子最后落在哪个原子上），与实际画出的结构逐一对照**——异裂箭头指反、成对箭头画出两个自由基、没画箭头的 H 迁移都会被抓出；结论只由箭头的 `from` / `to` 决定，与版面无关；
-- **生成页面**：核验通过后输出单文件、离线可开的交互机理页（遵守下面的本库规则）。
+<sub>左侧为单文件离线机理页（红弯箭头、紫/青追踪圈与从绘图数据直接复算的守恒核验），右侧为共用同一套引擎的结构式工作台与 16 工具 MCP 服务器。</sub>
+
+</div>
+
+---
+
+## 这是什么
+
+**Organic Chemistry Graph** 把有机化学反应机理与合成路线做成**离线可开的单文件交互页**。页内的骨架结构式、形式电荷、单电子、2D 动画与 3D 球棍模型全部由脚本现画成 SVG；页面画出的每一个结构都会被核验脚本重新读回，逐原子检查价键与非键电子、补齐隐含氢算分子式，并逐帧核对元素、电荷与弯箭头的电子去向。
+
+| 你想怎么用 | 入口 | 需要什么 |
+| --- | --- | --- |
+| **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
+| **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
+| **接进 AI 智能体协作** | [MCP 服务器（16 工具）](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18（或 Deno / Bun）；可选免 Key 联网查 OPSIN & PubChem |
+| **接进命令行或本地脚本** | `ochem` 命令行（[`core/`](core/) 零依赖引擎） | Node ≥ 18；零第三方 npm 运行时依赖 |
+
+三条不会让步的原则：
+
+- **绝对离线**：所有专题页、工作台与核心引擎零 CDN、零在线字体、零第三方运行时依赖；HTML 构建脚本发现外链资源会直接拒绝输出。
+- **结构与电子账必复算**：脚本从实际绘图数据重算价键、电子总数、相邻帧原子/电荷守恒，并按每根弯箭头的 `from` / `to` 逐原子对照键级变化，绝不画“好看但价键不对”的示意图。
+- **分层标注清楚**：明确区分用户原图、脚本精确核验、文献依据与教学理想化示意，不把教学示意写成实测数据。
+
+---
+
+## 专题图库
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">
+        <img src="topics/birch-anisic-acid-steps/preview.png" alt="Birch 还原–烷基化分步机理页截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">Birch 还原–烷基化（11 帧）</a></b> · 核验 92/92</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">
+        <img src="topics/birch-anisic-acid-animation/preview.png" alt="Birch 2D 机理动画页截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">Birch 2D 机理动画（13 幕）</a></b> · 核验 74/74</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">
+        <img src="topics/ruo4-phenyl-to-cooh/preview.png" alt="RuO4 芳环降解 2D 与 3D 机理页截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">RuO₄ 芳环降解（2D + 3D）</a></b> · 76/76 + 43/43</sub>
+    </td>
+  </tr>
+</table>
+
+当前仓库共收录 **8 个完整核验专题**（全部在真实浏览器与核验脚本下通过检查）：
+
+| 专题 | 反应路线与内容亮点 | 形式与核验 | 在线 / 源码 |
+| --- | --- | --- | --- |
+| **Birch 还原–烷基化分步机理** | 邻甲氧基苯甲酸 → 2-丁基环己-2-烯酮；串联还原烷基化、烯醇醚水解、β-酮酸脱羧与异构化，19 根弯箭头，紫/青追踪 C1 与 C2 | 手绘引擎 · 11 帧 · **92/92** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/) · [`topics/birch-anisic-acid-steps/`](topics/birch-anisic-acid-steps/) |
+| **Birch 2D 全程机理动画** | 同一合成路线的连续动态演示；试剂进场、弯箭头逐笔画出、成断键插值与副产物离场，可暂停与拖拽进度条 | 2D 动画 · 13 幕 · **74/74** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/) · [`topics/birch-anisic-acid-animation/`](topics/birch-anisic-acid-animation/) |
+| **RuO₄ 催化芳环氧化降解** | 环己基苯 → 环己甲酸（Sharpless 条件 `RuCl₃ / NaIO₄`）；三次 [3+2] 环加成–碎裂、α-酮酸氧化脱羧、Ru 价态与 28 电子账 | 2D **76/76** + 3D 球棍 **43/43** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/) · [`topics/ruo4-phenyl-to-cooh/`](topics/ruo4-phenyl-to-cooh/) |
+| **Fischer 酸催化酯化（PADPED）** | 乙酸 + 乙醇 → 乙酸乙酯；标准六步质子化/加成/消除（12 根弯箭头），青圈追踪乙醇氧留存，首个 Spec 驱动生成专题 | 引擎生成 · 7 帧 · **42/42** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/fischer-esterification/) · [`topics/fischer-esterification/`](topics/fischer-esterification/) |
+| **羟醛缩合与 E1cb 脱水** | 乙醛 → 巴豆醛；碱催化 α-去质子、烯醇负离子亲核加成与 E1cb 消除得共轭 α,β-不饱和醛（14 根弯箭头） | 引擎生成 · 6 帧 · **39/39** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/aldol-condensation/) · [`topics/aldol-condensation/`](topics/aldol-condensation/) |
+| **亲电芳香取代：苯的溴代** | 苯 + Br₂ / FeBr₃ → 溴苯；Lewis 酸活化 Br₂、Wheland σ-络合物形成、[FeBr₄]⁻ 夺质子恢复 6π 芳香性 | 引擎生成 · 4 帧 · **21/21** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
+| **Diels–Alder [4+2] 环加成** | 1,3-丁二烯 + 丙烯醛 → 环己-3-烯甲醛；s-trans 到 s-cis 构象翻转与协同闭环，示范成键端点 `to: [端, X]` 写法 | 引擎生成 · 3 帧 · **11/11** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
+| **烯烃亲电加成与马氏规则** | 丙烯 + HBr → 2-溴丙烷；对比演示 π 键质子化指向仲碳正离子中间体形成与 Br⁻ 捕获，3 根弯箭头全对照 | 引擎生成 · 3 帧 · **12/12** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
+
+---
+
+## 快速开始
+
+### 方式一：浏览器直接使用（零安装）
+
+| 入口 | 在线地址 | 用途 |
+| --- | --- | --- |
+| **专题总目录** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | 按反应类型与关键词检索全部 8 个可离线下载的单文件机理页 |
+| **结构式与机理工作台** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | 输入 SMILES 实时出图与算物性/IR/pKa，双分子对比、机理规格在线核验与 HTML 导出 |
+| **MCP 与开源服务专页** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | 浏览 16 个工具说明、一键复制各客户端配置与外部开源化学 MCP 选型 |
+| **CHMB42 课程归档** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | 查看 UTSC 有机化学 II 大纲、红外讲义、历年期末真题与实验资料 |
+
+### 方式二：接入 AI 智能体（MCP + Agent Skill）
+
+先克隆仓库并运行安装辅助脚本（建议先加 `--dry-run` 预览安装位置与配置）：
+
+```bash
+git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Graph.git
+cd Organic-Chemistry-Graph
+node tools/install.mjs --dry-run   # 预览安装路径与各平台 MCP 配置
+node tools/install.mjs             # 安装 Agent Skill 并输出本机绝对路径配置
+```
+
+常用终端智能体接入命令（20+ 客户端的 JSON/TOML/HTTP 详细接入指南见 [`docs/platforms.md`](docs/platforms.md)）：
+
+```bash
+# Claude Code（注意服务名需写在 --env 之前）
+claude mcp add --scope user organic-chemistry-graph --env OCG_OUTPUT_DIR=/你的目录 -- node /ABS/PATH/mcp/server.mjs
+
+# OpenAI Codex CLI
+codex mcp add organic-chemistry-graph --env OCG_OUTPUT_DIR=/你的目录 -- node /ABS/PATH/mcp/server.mjs
+
+# Gemini CLI（注意 --env 放在命令末尾）
+gemini mcp add --scope user organic-chemistry-graph node /ABS/PATH/mcp/server.mjs --env OCG_OUTPUT_DIR=/你的目录
+```
+
+装好后可以直接对智能体说：
+
+> 把乙酸与乙醇的 Fischer 酯化机理拆成标准帧，检查每一根弯箭头的电子账并导出单文件 HTML；顺便查一下乙酸乙酯的 GHS 安全注意事项和主要红外特征峰。
+
+如需给网页端连接器（如 Claude.ai / ChatGPT / Dify / 扣子）使用 Streamable HTTP（`/mcp`）或旧版 SSE（`/sse`）：
+
+```bash
+node mcp/server.mjs --http --port 8848
+```
+
+### 方式三：命令行 `ochem` 与本地校验
 
 ```bash
 node skills/organic-chemistry-graph/scripts/ochem.mjs analyze "COc1ccccc1C(=O)O"
@@ -41,109 +143,162 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs groups  "CC(=O)Oc1ccccc1C(
 node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
-node mcp/server.mjs            # MCP（stdio）
-node mcp/server.mjs --http     # MCP（http://127.0.0.1:8848/mcp，SSE：/sse）
-node tools/install.mjs         # 安装 skill，并打印各平台的 MCP 配置（先加 --dry-run 看会做什么）
-npm run build:topics           # 核验并生成全部 spec 驱动专题
-npm test                       # 引擎、描述符、机理、渲染、MCP、工具脚本的测试
+
+npm run build:topics   # 核验并重新构建全部 5 个 spec 驱动专题页
+npm test               # 运行 120 项引擎、描述符、机理核验、MCP 与脚本测试
 ```
 
-改了 `core/` 之后运行 `node tools/sync.mjs`，把引擎复制进 `mcp/lib/` 与 `skills/…/scripts/lib/`（两者都要能单独分发），并重新生成专题目录 `catalog.json`；`npm test` 会检查是否同步。`.gitattributes` 把源文件固定为 LF；在 Windows 上即使检出成了 CRLF，`sync.mjs` 与 `build-playground.mjs` 也按统一换行后的内容比较与生成。
+---
+
+## 核心能力
+
+| | 能力 | 说明 |
+| --- | --- | --- |
+| ⚛️ | **零依赖化学图引擎** | `core/` 纯 ES 模块（Node ≥ 18 / Deno / 浏览器通用）：解析 SMILES（含电荷、原子映射、同位素 `[13C]`/`[2H]` 与芳香自动凯库勒化），输出分子式、分子量、单同位素质量、共振式无关不饱和度、总电子数及逐原子非键电子检查。 |
+| 🎯 | **逐原子弯箭头核验** | 按每根弯箭头的 `from` / `to` 推算下一帧每个映射原子的键级变化与孤对电子转移，并与下一帧画出的实际结构对照——自动抓出箭头指反、超八隅体、隐藏 H 迁移或自由基电子数奇偶不符。 |
+| 🧪 | **30+ 官能团与波谱描述符** | `core/descriptors.js` 内置 Hückel 芳香性判定、30+ 官能团精确识别、Ertl TPSA、HBD/HBA、可旋转键、Fsp³、Lipinski 五规则、逐原子杂化、WL 潜在立体中心、教学参考 IR 峰位与 pKa 区间，以及 Morgan 指纹 Tanimoto 相似度对比。 |
+| 🌐 | **免 Key 开源化学检索** | MCP 内置 EMBL-EBI OPSIN（IUPAC 系统名 → SMILES）与 NCBI PubChem PUG REST / View（物性、XLogP、GHS 象形图与 H/P 语句、2D 相似结构检索），返回前自动经本地引擎复算核验；支持 `OCG_OFFLINE=1` 一键断网纯本地运行。 |
+| 🎨 | **单文件离线 HTML / SVG** | 内置深浅色自适应骨架式 SVG 渲染器（⊕/⊖ 徽章、成对孤对电子、单点自由基、紫/青/琥珀原子追踪圈）与单文件交互页生成器，输出 HTML 可直接发给学生或同事双击离线打开。 |
+| 🖥️ | **浏览器工作台 Playground** | 在线页面无需构建或命令行，直接在浏览器内绘制结构、检查反应守恒、比较双分子相似度、分析 IR/pKa、编辑 JSON 规格并一键下载可交互机理页。 |
+
+---
+
+## 工作原理
+
+```mermaid
+flowchart LR
+    I["<b>输入</b><br/>SMILES / 反应式<br/>机理 Spec JSON / 化合物名"] --> C["<b>core/ 零依赖核心引擎</b><br/>smiles · chem · descriptors<br/>layout · mechanism · svg · page"]
+    C --> V{"<b>自动复算核验</b><br/>价键 · 守恒 · 弯箭头电子账"}
+    V -- "逐原子匹配通过" --> O1["<b>单文件离线机理页</b><br/>HTML + 自绘 SVG · 紫/青追踪圈"]
+    V -- "工作台实时交互" --> O2["<b>Playground & ochem CLI</b><br/>结构绘图 · TPSA/IR/pKa · 导出 SVG"]
+    V -- "智能体调度" --> O3["<b>16 工具 MCP & Agent Skill</b><br/>+ 免 Key OPSIN / PubChem 复算"]
+```
+
+<details>
+<summary><b>不饱和度约定与弯箭头书写细则（引擎校验核心逻辑）</b></summary>
+
+- **不饱和度（`unsaturation`）与共振式写法无关**：同一分子换一种共振式或将形式电荷画在邻近原子上，返回值不变（例如 DMSO 写成 `CS(C)=O` 与 `C[S+](C)[O-]` 均为 `0`）。普通中性分子等价于 `环数 + π 键数`；存在扩展价层的高价中心原子（如 S、P）时，自动扣除超出八隅体的电子对数（故 DMSO 为 `0`、SF₆ 为 `−2`）。若涉及离子、自由基或同位素等特殊约定，结果的 `notes` 会逐条说明；图上直接数的 `环 + π 键` 另记录在 `ringsPlusPi`。
+- **弯箭头四条核心约束**：
+  1. 红色弯箭头始终代表**一对电子**的流向：起点 `from` 必须真正带有电子对（孤对、形式负电荷或成键电子对），指向接受电子的原子或新键。
+  2. 从键 `[A, B]` 出发与另一个原子 `X` 成新键时，**必须写明源键中哪一端成键**：`to: [B, X]`（先写原键上发起成键的端点，例如丙烯 π 键 C1 进攻 HBr 的 H 写为 `from: ["ene:1", "ene:2"], to: ["ene:1", "hbr:3"]`）；只写单原子 `to: "hbr:3"` 会因成键归属不明确被核验脚本报错拒绝。
+  3. 核验结论完全由 `from` / `to` 与相邻帧原子映射推导，与坐标布局无关，并与下一帧的键级及非键电子增减逐一比对。
+  4. 单个电子移动用红色 `e⁻` 小球表示（如 Birch 还原），不画单电子鱼钩箭头；原子追踪统一使用紫 / 青 / 琥珀追踪圈。完整细则见 [`conventions.md`](skills/organic-chemistry-graph/references/conventions.md) 第 3 节。
+
+</details>
+
+---
+
+## MCP 与开源生态
+
+`mcp/server.mjs` 提供 **16 个 MCP 工具**与 **3 个工作流提示模板**（其中 12 个纯本地零依赖、4 个可选直连免 Key 公共开源化学服务），支持 stdio、Streamable HTTP（`/mcp`）与 SSE（`/sse`），内置工作线程超时隔离与 `OCG_OUTPUT_DIR` 路径沙箱保护。完整环境变量（如 `OCG_TOKEN`、`OCG_OFFLINE`、`OCG_TOOL_TIMEOUT_MS`、`OCG_PUBCHEM_BASE`、`OCG_OPSIN_BASE`）与安全细节见 [`mcp/README.md`](mcp/README.md)。
+
+<details>
+<summary><b>查看全部 16 个 MCP 工具与 3 个提示模板</b></summary>
+
+| 分类 | 工具 / 提示名 | 功能说明 | 联网 |
+| --- | --- | --- | --- |
+| **分子与光谱** | `analyze_molecule` | SMILES → 分子式、分子量、不饱和度、总电子数、逐原子非键电子与价键诊断 | 离线 |
+| | `analyze_functional_groups` | 30+ 官能团、Ertl TPSA、HBD/HBA、Lipinski、杂化、立体中心、参考 IR 与 pKa | 离线 |
+| | `compare_molecules` | 基于 Morgan 圆形指纹的 Tanimoto 相似度、分子式差分与结构关系判定 | 离线 |
+| | `render_structure` | 按本库画风生成骨架式 SVG（浅色/深色、孤对/自由基/电荷与追踪圈） | 离线 |
+| **反应与机理** | `check_reaction` | 检查反应 SMILES（`>>` / `>`）元素、电荷、总电子数与原子映射守恒 | 离线 |
+| | `verify_mechanism` | 逐帧电子账、守恒与弯箭头键级/孤对变化对照核验 | 离线 |
+| | `build_mechanism_page` | 核验规格并导出单文件、离线可开的交互式 HTML 机理页 | 离线 |
+| **专题与检索** | `list_topics` / `get_topic` | 列出或读取仓库内 8 个已核验专题的元数据、README 与规格 | 离线 |
+| | `get_style_guide` | 返回本库绘图风格规范与机理 JSON 规格说明 | 离线 |
+| | `search` / `fetch` | ChatGPT 深度研究兼容连接器，检索专题、文档与工具规则 | 离线 |
+| **开源化学服务** | `name_to_smiles` | EMBL-EBI OPSIN（主）与 PubChem（备）将系统 IUPAC 名解析为经本地核验的 SMILES | 可选 |
+| | `lookup_compound` | 查询 NCBI PubChem CID、规范 SMILES、InChIKey、XLogP 与别名，并本地复算描述符 | 可选 |
+| | `get_compound_safety` | 从 PubChem PUG View 读取 GHS 危险象形图、警示词、H/P 安全防范语句 | 可选 |
+| | `search_similar_compounds` | 基于 PubChem 2D 结构检索相似化合物并汇总基础物性 | 可选 |
+| **提示模板** | `draw_mechanism` / `spectroscopy_and_structure` / `lab_safety_prep` | 分别引导 AI 执行标准机理拆解、官能团波谱解析与实验安全/化学计量预习 | — |
+
+</details>
+
+若你的场景需要 3D 构象搜索、SMARTS 批处理、逆合成或大规模 QSAR 数据清洗，可在客户端里按需搭配以下开源化学 MCP 项目（配置模板见 [`docs/platforms.md`](docs/platforms.md) 第 6 节）：
+
+- [`OSU-NLP-Group/ChemMCP`](https://github.com/OSU-NLP-Group/ChemMCP) — 逆合成 / 前向反应预测与机器学习性质模型
+- [`tandemai-inc/rdkit-mcp-server`](https://github.com/tandemai-inc/rdkit-mcp-server) — Python RDKit 全功能绑定（3D 构象生成、力场优化、SMARTS 批处理）
+- [`molML/ChemLint`](https://github.com/molML/ChemLint) — 分子数据集清洗、Bemis–Murcko 骨架分析与活性悬崖检测
+- [`Augmented-Nature/PubChem-MCP-Server`](https://github.com/Augmented-Nature/PubChem-MCP-Server) — 更深入的 PubChem BioAssay 生物活性与专利文献检索
+
+---
 
 ## 课程资料
 
-| 目录 | 内容 |
-|---|---|
-| [`courses/chmb42`](./courses/chmb42/) | UTSC CHMB42 有机化学 II：大纲（2026 夏、2015 冬）、CHMB41 复习清单、第 4 讲红外光谱、2010/2018/2019/2022 夏季期末与答案、FSG 练习、实验 4 资料、报告模板与本人报告、研究信息图。在线目录：[`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
+| 目录 | 内容 | 在线访问 |
+| --- | --- | --- |
+| [`courses/chmb42`](courses/chmb42/) | UTSC CHMB42 有机化学 II：教学大纲（2026 夏、2015 冬）、CHMB41 复习清单、第 4 讲红外光谱讲义、2010 / 2018 / 2019 / 2022 夏季期末真题与三套答案、第 11 周 FSG 杂环练习、实验 4（苯偶酰还原）Seminar、实验报告模板与本人报告、研究信息图（18 份 PDF / Word） | [`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
 
-## 结构
-
-```
-Organic-Chemistry-Graph/
-├── index.html                                   目录页（浅色／深色自适应）
-├── README.md
-├── .nojekyll
-├── package.json                                 npm test / sync / build 脚本（零运行时依赖）
-├── .gitattributes                               源文件一律 LF
-├── core/                                        机理引擎：elements smiles chem layout svg descriptors mechanism page
-├── playground/index.html                        结构式工作台（由 tools/build-playground.mjs 生成）
-├── skills/organic-chemistry-graph/              Agent Skill：SKILL.md、scripts/ochem.mjs、references/、assets/
-├── mcp/                                         MCP 服务器：server.mjs、index.html、lib/（引擎副本）、docs/、catalog.json
-├── docs/platforms.md                            各家 AI 平台的接入方法
-├── tools/                                       sync.mjs、build-playground.mjs、pack-skill.mjs、install.mjs
-├── tests/                                       node --test：引擎（含反例）、描述符、机理核验、渲染、MCP（stdio / HTTP / SSE）、tools/ 与 ochem 命令行
-├── courses/
-│   └── chmb42/                                  课程原始文件：index.html 目录页 + README.md + course-info/ lectures/ exams/ study-groups/ labs/
-└── topics/
-    ├── birch-anisic-acid-steps/
-    │   ├── index.html                           单文件专题页，可离线打开（由 source/build.mjs 生成）
-    │   ├── README.md                            内容、分层、来源与核验
-    │   ├── preview.png / preview-mobile.png
-    │   ├── verification.json                    source/verify.mjs 的结构与守恒核验
-    │   ├── qa-browser.json                      source/qa-browser.mjs 的浏览器验收
-    │   ├── package.json                         构建 / 核验脚本依赖（playwright-core）
-    │   └── source/
-    │       ├── problem.png                      用户原图（题目截图）
-    │       ├── page.html                        页面模板（样式与正文）
-    │       ├── mech.js                          结构式绘制引擎 + 11 帧数据，页面与核验脚本共用
-    │       ├── app.js                           翻页交互
-    │       ├── build.mjs                        合成 index.html，拒绝任何在线资源
-    │       ├── verify.mjs                       读取每帧画出的结构：价键、分子式、守恒、结构判断
-    │       └── qa-browser.mjs                   真实浏览器里逐帧核对
-    ├── birch-anisic-acid-animation/
-    │   ├── （同上）
-    │   └── source/
-    │       ├── problem.png
-    │       ├── page.html
-    │       ├── anim.js                          13 幕关键帧数据 + 插值渲染，页面与核验脚本共用
-    │       ├── app.js                           播放控制
-    │       ├── build.mjs
-    │       ├── verify.mjs                       39 个关键帧的价键、守恒、原子去向；全程逐帧渲染
-    │       └── qa-browser.mjs
-    ├── fischer-esterification/                  spec.json → index.html + verification.json（引擎生成）
-    ├── aldol-condensation/                      spec.json → index.html + verification.json（引擎生成）
-    ├── eas-bromination/                         spec.json → index.html + verification.json（引擎生成）
-    ├── diels-alder/                             spec.json → index.html + verification.json（引擎生成）
-    ├── alkene-hbr-addition/                     spec.json → index.html + verification.json（引擎生成）
-    └── ruo4-phenyl-to-cooh/
-        ├── index.html                           2D 分步机理 + 3D 动画在同一页
-        ├── verification.json / verification-3d.json
-        ├── （其余同上）
-        └── source/
-            ├── problem.png
-            ├── page.html
-            ├── mech.js                          2D 结构式引擎 + 11 帧数据
-            ├── app.js                           2D 翻页交互
-            ├── mech3d.js                        3D 关键帧：只写拓扑，坐标由位置松弛算出
-            ├── render3d.js                      3D 时间轴、插值与 SVG 渲染
-            ├── app3d.js                         3D 播放器
-            ├── build.mjs
-            ├── verify.mjs                       2D：价键、守恒、Ru 氧化态、逐步电子数
-            ├── verify3d.mjs                     3D：显式氢价键、与 2D 分子式对照、进出场原子、几何质量
-            └── qa-browser.mjs
-```
+---
 
 ## 本库规则
 
-1. **页面不得依赖在线资源**：不引用 CDN、在线字体或第三方库（中文使用本地字体栈）。结构式用页内脚本画成 SVG，不贴位图。单个 `index.html` 下载后即可离线阅读；参考文献外链除外。`build.mjs` 发现外链资源会拒绝构建。
-2. **结构与守恒必须可复算**：页面上画出的每个结构都要由 `verify.mjs` 从同一份数据重新读取——逐原子检查价键与形式电荷、按电子数奇偶核对自由基、补齐隐含氢算分子式；每一步的元素与电荷必须守恒（未画出的副产物在脚本里声明）；页面上的结构判断（共轭与否、区域选择性、原子去向等）也要有对应检查。
-3. **弯箭头约定**：红色弯箭头 = 一对电子的流向，从电子对（孤对电子、负电荷或键）出发，指向接受电子的原子或新键位置。从键 `[A, B]` 出发、去与别的原子 X 成键时，必须写明是哪一端成键：`to: [B, X]`（先写源键里与 X 成新键的那一端；如丙烯 π 键的 C1 进攻 HBr 的 H：`from: [C1, C2]`、`to: [C1, H]`）；写成 `to: X` 看不出谁与 X 成键，核验直接报错。核验同时对照键级变化和每对电子的去向，细则见 [`conventions.md`](./skills/organic-chemistry-graph/references/conventions.md) §3。单个电子用红色 e⁻ 小球表示，不画鱼钩箭头；被追踪的原子用紫 / 青圈。
-4. **分层标注**：分清 用户原图 / 精确（脚本核验）/ 文献 / 教学示意（理想化几何、所选共振式、动画插值路径与时长等），不把示意写成实测。
-5. **术语中英对照**：名词与动词都标注，页末汇总为术语表。
-6. 只有 `main` 分支，每次提交直接推送到 `main`。
+1. **页面不得依赖在线资源**：不引用 CDN、在线字体或第三方库（中文使用本地系统字体栈），结构式与动画全部用页内脚本画成 SVG；单个 `index.html` 下载后即可离线打开（参考文献外链除外），`build.mjs` 发现外链资源会拒绝构建。
+2. **结构与守恒必须可复算**：每个画出的结构均由 `verify.mjs` / 核心引擎重读并检查价键、形式电荷、自由基奇偶、守恒及结构化学判断。
+3. **弯箭头约定严格明确**：红色弯箭头仅表示双电子转移，从键进攻新原子时需写出 `[成键端, 目标原子]`；单个电子转移用红色 `e⁻` 小球，追踪原子使用紫 / 青 / 琥珀圈。
+4. **分层标注**：严格区分用户原图、脚本核验结果、文献来源与教学示意，不将理想化模型伪装成实验测量值。
+5. **术语中英对照**：正文中重要名词与动作均附英文术语对照，并在页末汇总术语表。
+6. **分支规范**：仓库仅维护 `main` 分支（或合并 PR 后立即清理临时分支），源文件一律通过 `.gitattributes` 保持 LF 换行。
 
-## 本地构建与核验
+<details>
+<summary><b>仓库目录结构</b></summary>
 
-本机只需 [Deno](https://deno.com) 2（或 Node ≥ 18）：
+```text
+Organic-Chemistry-Graph/
+├── index.html                                   目录总页（浅色 / 深色自适应）
+├── README.md / README.en.md                     中英双语说明文档
+├── .nojekyll / .gitattributes                   GitHub Pages 配置与全局 LF 约束
+├── package.json                                 npm test / sync / build:topics / build:playground
+├── core/                                        零依赖机理引擎（elements / smiles / chem / layout / descriptors / mechanism / svg / page）
+├── docs/
+│   ├── assets/logo.svg · hero-preview.svg       品牌图标与首屏双栏展示图
+│   └── platforms.md                             20+ AI 客户端 MCP / Skill 接入文档
+├── playground/index.html                        浏览器结构式与机理工作台（tools/build-playground.mjs 生成）
+├── mcp/                                         MCP 服务器（server.mjs / index.html / lib / docs / catalog.json）
+├── skills/organic-chemistry-graph/              Agent Skill（SKILL.md / scripts/ochem.mjs / references / assets）
+├── tools/                                       sync.mjs / build-playground.mjs / pack-skill.mjs / install.mjs
+├── tests/                                       node --test 全量 120 项测试（核心、描述符、机理、渲染、MCP、CLI）
+├── courses/chmb42/                              UTSC CHMB42 课程原始归档与索引页
+└── topics/                                      8 个完整核验专题（3 个手绘定制页 + 5 个引擎 Spec 驱动专题）
+    ├── birch-anisic-acid-steps/                 11 帧分步机理（92/92，含 preview*.png 与 source/）
+    ├── birch-anisic-acid-animation/             13 幕 2D 机理动画（74/74，含 preview*.png 与 source/）
+    ├── ruo4-phenyl-to-cooh/                     11 帧 2D + 9 幕 3D 动画（76/76 + 43/43）
+    ├── fischer-esterification/                  PADPED 酯化机理（42/42，spec.json → index.html）
+    ├── aldol-condensation/                      羟醛缩合与 E1cb 脱水（39/39，spec.json → index.html）
+    ├── eas-bromination/                         苯的亲电溴代机理（21/21，spec.json → index.html）
+    ├── diels-alder/                             Diels–Alder 协同 [4+2] 环加成（11/11，spec.json → index.html）
+    └── alkene-hbr-addition/                     丙烯 + HBr 马氏加成（12/12，spec.json → index.html）
+```
+
+</details>
+
+<details>
+<summary><b>本地同步、工作台构建与手工专题独立核验命令</b></summary>
+
+修改 `core/` 或专题 `README.md` / `spec.json` 后运行以下同步与构建命令（`npm test` 会自动校验同步状态）：
 
 ```bash
-cd topics/birch-anisic-acid-steps        # 或 birch-anisic-acid-animation、ruo4-phenyl-to-cooh（后者另有 verify3d.mjs）
-deno install
-deno run -A source/verify.mjs      # 结构与守恒核验 → verification.json
-deno run -A source/build.mjs       # 生成 index.html
-deno run -A source/qa-browser.mjs  # 浏览器验收 → qa-browser.json、preview*.png（需本机 Chromium / Chrome / Edge）
+node tools/sync.mjs          # 同步 core/ 副本到 mcp/lib 与 skill，并重建 catalog.json
+node tools/build-playground.mjs
+npm run build:topics         # 重新核验并生成 5 个 spec 驱动专题的 HTML 与 verification.json
+npm test
 ```
+
+三个独立手绘定制专题支持用 [Deno](https://deno.com) 2（或 `node`）在各自目录内单独核验、构建及浏览器验收（需本机安装 Chromium / Chrome / Edge）：
+
+```bash
+cd topics/birch-anisic-acid-steps   # 或 birch-anisic-acid-animation、ruo4-phenyl-to-cooh（含 verify3d.mjs）
+deno install
+deno run -A source/verify.mjs       # 结构与守恒核验 → verification.json
+deno run -A source/build.mjs        # 生成单文件离线 index.html
+deno run -A source/qa-browser.mjs   # 真实浏览器逐帧渲染检查 → qa-browser.json & preview*.png
+```
+
+</details>
+
+---
 
 ## 许可证
 
-代码、文档、专题页面与 Agent Skill 按 [MIT 许可证](LICENSE) 发布。`courses/` 下的课程资料（教学大纲、讲义、往年试题等）版权归原作者与学校，不在 MIT 许可范围内。
+仓库中的核心引擎代码、文档、专题交互页面、工作台、MCP 服务器与 Agent Skill 按 [MIT 许可证](LICENSE) 开源发布。[`courses/`](courses/) 下的课程资料（教学大纲、讲义、往年试题与相关教学材料）版权仍归原作者与所在学校所有，不在 MIT 许可范围内。
