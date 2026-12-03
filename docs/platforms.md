@@ -37,8 +37,12 @@ node tools/install.mjs            # 安装 skill，并打印本机绝对路径�
 | `OCG_TOKEN` | HTTP 模式的访问令牌：请求头 `Authorization: Bearer <令牌>`，或者地址里带 `?token=<令牌>`（给不能自定义请求头的平台用，见第 4 节）。除健康检查 `/`、`/health` 外，`/mcp`、`/sse`、`/messages` 都要过令牌（设了令牌时，不带令牌访问健康检查只回 `{"ok":true}`）。**暴露到公网时必须设置** |
 | `OCG_HTTP_WRITE` | `1` 时 HTTP 模式也写文件（默认远程模式只把 HTML / SVG 放在返回结果里） |
 | `OCG_ALLOWED_HOSTS` | **没设 `OCG_TOKEN` 时** HTTP 模式接受的 `Host`，逗号分隔：`mcp.example.com`、`*.trycloudflare.com`（任意子域名）、`host:8443`（限定端口）；`*` 表示不检查。没设令牌、监听本机地址（默认 `127.0.0.1`）时，默认只接受 `127.0.0.1` / `localhost` / `[::1]` 加本端口，其余返回 403 `forbidden host`（防 DNS 重绑定）；监听非本机地址（如 `--host 0.0.0.0`）又没设本变量时不检查。**设了 `OCG_TOKEN` 就完全不检查 `Host`**（重绑定的网页拿不到令牌），本变量不起作用。经隧道 / 反向代理访问时见第 4 节 |
-| `OCG_TOOL_TIMEOUT_MS` | 单次重计算工具（`analyze_molecule`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`）的时限，毫秒，默认 `15000`；不是正数时按默认。这些工具在 worker 线程里跑，超时就终止那个线程、返回错误（`isError`），健康检查和别的请求不受影响（运行时建不了 worker 线程时退回主线程计算，此时没有时限）。机器慢、确实要算大分子时调大 |
+| `OCG_TOOL_TIMEOUT_MS` | 单次重计算工具（`analyze_molecule`、`analyze_functional_groups`、`compare_molecules`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`）的时限，毫秒，默认 `15000`；不是正数时按默认。这些工具在 worker 线程里跑，超时就终止那个线程、返回错误（`isError`），健康检查和别的请求不受影响（运行时建不了 worker 线程时退回主线程计算，此时没有时限）。机器慢、确实要算大分子时调大 |
 | `OCG_ALLOWED_ORIGINS` | 允许跨域调用的浏览器来源，逗号分隔（如 `https://app.example.com`）；`*` 表示任意来源。默认只放行本机来源（`http(s)://` 加 `localhost`、`*.localhost`、`127.x.x.x`、`[::1]`，任意端口），其余带 `Origin` 头的请求返回 403 `forbidden origin`。不带 `Origin` 的请求（命令行客户端、平台的服务器端连接器）不受影响 |
+| `OCG_OFFLINE` | `1` 时禁用所有外部联网查询工具（`name_to_smiles`、`lookup_compound`、`get_compound_safety`、`search_similar_compounds`），仅使用本地零依赖引擎 |
+| `OCG_NET_TIMEOUT_MS` | 外部开源化学服务（OPSIN / PubChem）单次请求超时毫秒数，默认 `10000`（不是正数时回退默认） |
+| `OCG_PUBCHEM_BASE` | 自定义 PubChem REST 基础地址（默认 `https://pubchem.ncbi.nlm.nih.gov/rest`），可用于内网镜像或本地测试 |
+| `OCG_OPSIN_BASE` | 自定义 EMBL-EBI OPSIN 基础地址（默认 `https://www.ebi.ac.uk/opsin/ws`），可用于内网镜像或本地测试 |
 
 ### 三种传输
 
@@ -264,12 +268,38 @@ claude.ai、ChatGPT、Dify 等的连接器从它们自己的服务器发请求�
 | 工具 | 作用 |
 |---|---|
 | `analyze_molecule` | SMILES → 分子式、分子量、不饱和度、电子总数、逐原子电子账与价键错误 |
+| `analyze_functional_groups` | 30+ 官能团识别、Ertl TPSA、HBD/HBA、Lipinski、杂化、潜在立体中心、教学参考 IR 与 pKa |
+| `compare_molecules` | 半径-2 Morgan 指纹 Tanimoto 相似度、同分异构/同系物判定、物化与官能团差异 |
 | `render_structure` | SMILES → 骨架式 SVG（追踪圈、孤对、⊕/⊖） |
 | `check_reaction` | 反应 SMILES 的元素 / 电荷 / 电子 / 映射号守恒 |
 | `verify_mechanism` | 逐帧核验机理规格（含弯箭头推出的键级变化与电子对去向；键 → 别的原子要写成 `to: [端点, X]`） |
 | `build_mechanism_page` | 生成单文件离线机理页 |
+| `name_to_smiles` | 开源 EMBL-EBI OPSIN + NCBI PubChem 名称转 SMILES（自动经本地引擎复算核验） |
+| `lookup_compound` | 查询 PubChem 化合物属性（CID、IUPAC 名、XLogP、TPSA、别名等）+ 本地官能团核验 |
+| `get_compound_safety` | 查询 PubChem PUG View GHS 安全分类（信号词、象形图、H 危险说明、P 防范代码） |
+| `search_similar_compounds` | PubChem 2D 结构相似化合物检索 + 本地 Morgan Tanimoto 对照 |
 | `list_topics` / `get_topic` | 库里已有的专题 |
 | `search` / `fetch` | 专题检索（ChatGPT 连接器 / 深度研究要求的接口） |
 | `get_style_guide` | 绘图约定 + 规格格式 + 完整示例 |
 
-另有 prompt `draw_mechanism` 与资源 `ocg://guide/*`、`ocg://topics/{id}`。工具参数只用最基本的 JSON Schema（无 `oneOf` / `$ref` / `default`），机理规格既可以传对象 `spec`，也可以传字符串 `spec_json`，适配对嵌套参数支持不好的平台。
+另有 3 个内置 prompts（`draw_mechanism`、`spectroscopy_and_structure`、`lab_safety_prep`）与资源 `ocg://guide/*`、`ocg://topics/{id}`。工具参数只用最基本的 JSON Schema（无 `oneOf` / `$ref` / `default`），机理规格既可以传对象 `spec`，也可以传字符串 `spec_json`，适配对嵌套参数支持不好的平台。
+
+---
+
+## 6. 开源化学服务与生态配合
+
+本服务器以零依赖方式直接吸收并集成了两类开源化学能力：
+
+1. **内置零依赖计算与标准公共服务**：
+   - **算法层（完全离线）**：Ertl–Rohde–Selzer TPSA（2000）、Hückel 4n+2 芳香环检测、30+ 有机官能团与共轭/环张力 IR 参考、Evans/Bordwell pKa 范围、Weisfeiler–Lehman 潜在立体中心、Morgan 圆形指纹 Tanimoto 相似度。
+   - **免 Key 开源 API（可用 `OCG_OFFLINE=1` 关闭）**：EMBL-EBI **OPSIN**（算法解析系统 IUPAC 命名，能处理尚未被数据库收录的新化合物）与 NCBI **PubChem PUG REST / PUG View**（俗名/CAS 解析、XLogP、GHS 实验室安全信息、2D 相似结构库检索）。
+
+2. **需要更重的 3D 构象或 ML 工作流时的外部开源 MCP 搭配**：
+   若你的任务超出教学图解/机理核验（例如批量力场构象优化、QSAR 建模、BioAssay 靶点筛选），可以在同一个 MCP 客户端里并列配置以下社区开源项目：
+
+| 开源项目 | 定位与强项 | 运行依赖 | 适用场景 |
+|---|---|---|---|
+| [`OSU-NLP-Group/ChemMCP`](https://github.com/OSU-NLP-Group/ChemMCP) | 合成预测与分子性质工具集 | Python + RDKit | 前向合成产物预测、BBBP / LogD 等模型预测 |
+| [`tandemai-inc/rdkit-mcp-server`](https://github.com/tandemai-inc/rdkit-mcp-server) | RDKit 完整 Python 封装 | Python + RDKit | 3D 构象生成（ETKDG）、SDF/MOL 批量变换、SMARTS 复杂过滤 |
+| [`molML/ChemLint`](https://github.com/molML/ChemLint) | 分子机器学习与骨架分析 | Python + RDKit | 10 步 SMILES 清洗、Bemis–Murcko 骨架、Tanimoto 聚类、QSAR 训练 |
+| [`Augmented-Nature/PubChem-MCP-Server`](https://github.com/Augmented-Nature/PubChem-MCP-Server) | PubChem 深度数据库检索 | Node / Python | 大规模 BioAssay 生物活性、专利与毒理学记录遍历 |

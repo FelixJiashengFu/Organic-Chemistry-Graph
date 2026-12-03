@@ -1,0 +1,135 @@
+{
+  "ok": true,
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "name": "物种 ene 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C3H6，价层与电荷无误",
+      "frame": 0
+    },
+    {
+      "name": "物种 hbr 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "BrH，价层与电荷无误",
+      "frame": 0
+    },
+    {
+      "name": "箭头 1 出发的键",
+      "ok": true,
+      "level": "pass",
+      "detail": "ene:1–ene:2 键存在",
+      "frame": 0
+    },
+    {
+      "name": "箭头 2 出发的键",
+      "ok": true,
+      "level": "pass",
+      "detail": "hbr:3–hbr:4 键存在",
+      "frame": 0
+    },
+    {
+      "name": "物种 cat 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C3H7+，价层与电荷无误",
+      "frame": 1
+    },
+    {
+      "name": "物种 br 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "Br−，价层与电荷无误",
+      "frame": 1
+    },
+    {
+      "name": "箭头 1 出发的电子",
+      "ok": true,
+      "level": "pass",
+      "detail": "br:4（Br）有 8 个非键电子",
+      "frame": 1
+    },
+    {
+      "name": "物种 prod 电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "C3H7Br，价层与电荷无误",
+      "frame": 2
+    },
+    {
+      "name": "第 1 → 2 帧守恒",
+      "ok": true,
+      "level": "pass",
+      "detail": "C3H7Br，电荷 0，电子 60",
+      "frame": 1
+    },
+    {
+      "name": "第 1 → 2 帧弯箭头电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "键级变化与箭头一致：C1–C2 -1，C1–H3 +1，H3–Br4 -1；电子对去向一致：Br4 +2",
+      "frame": 0
+    },
+    {
+      "name": "第 2 → 3 帧守恒",
+      "ok": true,
+      "level": "pass",
+      "detail": "C3H7Br，电荷 0，电子 60",
+      "frame": 2
+    },
+    {
+      "name": "第 2 → 3 帧弯箭头电子账",
+      "ok": true,
+      "level": "pass",
+      "detail": "键级变化与箭头一致：C2–Br4 +1；电子对去向一致：Br4 -2",
+      "frame": 1
+    }
+  ],
+  "frames": [
+    {
+      "title": "π 键质子化，生成仲碳正离子（决速步）",
+      "species": [
+        {
+          "id": "ene",
+          "display": "C3H6"
+        },
+        {
+          "id": "hbr",
+          "display": "BrH"
+        }
+      ],
+      "error": null
+    },
+    {
+      "title": "Br⁻ 亲核捕获平面仲碳正离子",
+      "species": [
+        {
+          "id": "cat",
+          "display": "C3H7+"
+        },
+        {
+          "id": "br",
+          "display": "Br−"
+        }
+      ],
+      "error": null
+    },
+    {
+      "title": "产物：2-溴丙烷（Markovnikov 产物）",
+      "species": [
+        {
+          "id": "prod",
+          "display": "C3H7Br"
+        }
+      ],
+      "error": null
+    }
+  ]
+}

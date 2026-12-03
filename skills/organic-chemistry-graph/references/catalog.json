@@ -3,6 +3,38 @@
   "generated": "tools/sync.mjs",
   "topics": [
     {
+      "id": "aldol-condensation",
+      "title": "碱催化羟醛缩合：乙醛 → 巴豆醛",
+      "summary": "两分子乙醛在稀碱（OH⁻）催化下经 **羟醛加成** 生成 β-羟基醛，加热后经 **E1cb 消除** 脱水得到共轭 α,β-不饱和醛（巴豆醛）的 6 帧分步机理，14 根成对弯箭头。紫圈追踪亲核 α-碳 C1，青圈追踪亲电端羰基碳 C4，琥珀圈追踪随 OH⁻ 离去的 β-羟基氧 O5。",
+      "url": "https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/aldol-condensation/",
+      "source": "https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/tree/main/topics/aldol-condensation",
+      "verification": {
+        "verification.json": {
+          "passed": 39,
+          "total": 39,
+          "ok": true
+        }
+      },
+      "hasSpec": true,
+      "readme": "# 碱催化羟醛缩合：乙醛 → 巴豆醛\n\n两分子乙醛在稀碱（OH⁻）催化下经 **羟醛加成** 生成 β-羟基醛，加热后经 **E1cb 消除** 脱水得到共轭 α,β-不饱和醛（巴豆醛）的 6 帧分步机理，14 根成对弯箭头。紫圈追踪亲核 α-碳 C1，青圈追踪亲电端羰基碳 C4，琥珀圈追踪随 OH⁻ 离去的 β-羟基氧 O5。\n\n在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/aldol-condensation/>\n\n## 文件\n\n| 文件 | 内容 |\n|---|---|\n| `spec.json` | 机理规格：6 帧的物种（带原子映射号的 SMILES）、弯箭头、讲解、分层、术语、参考文献 |\n| `index.html` | 由 `ochem page` 生成的单文件页面，离线可开 |\n| `verification.json` | 由 `ochem verify` 生成的逐项核验结果 |\n\n## 分层\n\n| 层 | 内容 |\n|---|---|\n| 精确（脚本核验） | 每个物种的分子式与电子账；6 帧体系总组成恒为 C₄H₉O₃⁻（52 个电子）；5 步键级增减与每对电子去向全部由弯箭头推出并与下一帧对照通过 |\n| 文献 | 羟醛加成与 E1cb 脱水机理，见 Clayden 第 26 章与 Wurtz (1872) |\n| 教学示意 | 结构的二维排布由引擎自动布局；省略质子交换的溶剂水桥 |\n\n## 核验（39 / 39）\n\n- 15 个物种：逐原子非键电子 ≥ 0、价层不超过八隅体、形式电荷与键数自洽；\n- 14 根弯箭头：出发原子/键电子数充足、写法无歧义；\n- 5 次帧间守恒与弯箭头电子账：0 错误、0 提醒。\n\n## 参考文献\n\n1. J. Clayden, N. Greeves, S. Warren, *Organic Chemistry*, 2nd ed., Oxford University Press, 2012, Ch. 26.\n2. C. A. Wurtz, Sur un aldéhyde-alcool. *Bull. Soc. Chim. Fr.* **1872**, 17, 436–442.\n"
+    },
+    {
+      "id": "alkene-hbr-addition",
+      "title": "烯烃亲电加成：丙烯 + HBr → 2-溴丙烷",
+      "summary": "不对称烯烃丙烯与 HBr 按 **Markovnikov 规则** 发生离子型亲电加成生成 2-溴丙烷的 3 帧分步机理，3 根成对弯箭头。紫圈追踪含氢较多的端碳 C1，青圈追踪稳定正电荷的仲碳 C2，琥珀圈追踪离去并再亲核进攻的 Br4。",
+      "url": "https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/",
+      "source": "https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/tree/main/topics/alkene-hbr-addition",
+      "verification": {
+        "verification.json": {
+          "passed": 12,
+          "total": 12,
+          "ok": true
+        }
+      },
+      "hasSpec": true,
+      "readme": "# 烯烃亲电加成：丙烯 + HBr → 2-溴丙烷\n\n不对称烯烃丙烯与 HBr 按 **Markovnikov 规则** 发生离子型亲电加成生成 2-溴丙烷的 3 帧分步机理，3 根成对弯箭头。紫圈追踪含氢较多的端碳 C1，青圈追踪稳定正电荷的仲碳 C2，琥珀圈追踪离去并再亲核进攻的 Br4。\n\n在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/>\n\n## 文件\n\n| 文件 | 内容 |\n|---|---|\n| `spec.json` | 机理规格：3 帧的物种（显式映射质子 `[H:3]`）、弯箭头、讲解、分层、术语、参考文献 |\n| `index.html` | 由 `ochem page` 生成的单文件页面，离线可开 |\n| `verification.json` | 由 `ochem verify` 生成的逐项核验结果 |\n\n## 分层\n\n| 层 | 内容 |\n|---|---|\n| 精确（脚本核验） | 每个物种的分子式与电子账；3 帧体系总组成恒为 C₃H₇Br（54 个电子）；2 步键级增减与电子对去向全部由弯箭头推出并与下一帧对照通过 |\n| 文献 | Markovnikov 区域选择性与超共轭稳定仲碳正离子，见 Markovnikov (1870) 与 Clayden 第 19 章 |\n| 教学示意 | 省略溶剂作用；反马氏过氧化物自由基机理在要点中说明 |\n\n## 核验（12 / 12）\n\n- 5 个物种：逐原子价层与形式电荷自洽；\n- 3 根弯箭头：π 键质子化明确写为 `to: [\"ene:1\", \"hbr:3\"]`，消除歧义；\n- 2 次帧间守恒与弯箭头电子账：0 错误、0 提醒。\n\n## 参考文献\n\n1. V. Markovnikov, Ueber die Abhängigkeit der verschiedenen Vertretbarkeit des Radicalwasserstoffs in den isomeren Buttersäuren. *Justus Liebigs Ann. Chem.* **1870**, 153, 228–259.\n2. J. Clayden, N. Greeves, S. Warren, *Organic Chemistry*, 2nd ed., Oxford University Press, 2012, Ch. 19.\n"
+    },
+    {
       "id": "birch-anisic-acid-animation",
       "title": "邻甲氧基苯甲酸 → 2-丁基环己-2-烯酮：2D 机理动画",
       "summary": "与 [`birch-anisic-acid-steps`](../birch-anisic-acid-steps/)（11 帧分步机理）同一道题、同一条路线：Birch 还原–烷基化 → 烯醇醚水解 → β-酮酸脱羧与双键异构化。这一页把机理连成 13 幕动画：试剂从场外进来，弯箭头一笔一笔画出（箭身上一对红点代表电子对），键断开与生成，副产物飘走。每个原子从头到尾是同一个对象，可以看清 H 和 O 的去向。原题截图见 [`source/problem.png`](./source/problem.png)。",
@@ -33,6 +65,38 @@
       },
       "hasSpec": false,
       "readme": "# 邻甲氧基苯甲酸 → 2-丁基环己-2-烯酮：分步机理\n\n> [打开页面](./index.html) · 在线：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/>\n\n题目（II. Reactions of Carbon–Carbon π-Bonds）：由 2-methoxybenzoic acid（邻甲氧基苯甲酸）合成 2-butylcyclohex-2-en-1-one（2-丁基环己-2-烯酮）。题目给出的三条提示是：tandem Birch reduction–alkylation；enol ether hydrolysis；β-keto acid decarboxylation and alkene isomerization。原题截图见 [`source/problem.png`](./source/problem.png)。\n\n| 步骤 | 条件 | 产物 | 分子式 |\n|---|---|---|---|\n| ① Birch 还原–烷基化 | Li（或 Na）, NH₃(l), −78 °C；*n*-BuBr；H₃O⁺ 后处理 | 1-丁基-2-甲氧基环己-2,5-二烯-1-甲酸 | C₁₂H₁₈O₃ |\n| ② 烯醇醚水解 | H₃O⁺ | 1-丁基-6-氧代环己-2-烯-1-甲酸（β-酮酸） | C₁₁H₁₆O₃ |\n| ③ 脱羧 + 双键异构化 | H₃O⁺, Δ（常与 ② 同一锅） | 2-丁基环己-2-烯-1-酮 | C₁₀H₁₆O |\n\n## 页面包含\n\n| 区块 | 内容 |\n|---|---|\n| 01 分步机理 | 11 帧可翻页的机理图：总览 → 去质子化与第一次单电子转移 → C4 质子化 → 第二次电子转移（碳负离子 ↔ 烯二醇盐）→ C1 烷基化 → 烯醇醚 C3 质子化 → 水进攻成半缩酮 → 失去 MeOH 得 β-酮酸 → 六元环过渡态脱羧 → 二烯醇互变异构 → 原子记账。共 19 根弯箭头；紫圈追踪原 C1，青圈追踪原 C2；阶段标签、进度点、← → 键翻页 |\n| 02 三步各做了什么 | 三张卡片：区域选择性（吸电子基所在碳和对位变 sp³，给电子基留在双键上）、烯醇醚水解的氧来源、季碳 β-酮酸为什么也能脱羧、为什么停在共轭烯酮；附文献实验做法 |\n| 03 原子记账 | 各中间体分子式、三个阶段的配平总式、原子去向（C1 → α-碳，C2 → 羰基碳，O 来自水，三个新 H 的来源） |\n| 04 常见错误 | 7 条 |\n| 05 术语表 | 37 条中英对照（含动词） |\n| 06 来源与核验 | 分层说明、参考文献、技术说明 |\n\n## 分层\n\n- **用户原图**：题目截图（`source/problem.png`）。\n- **精确（脚本核验）**：页面画出的每个结构都由 `source/verify.mjs` 从同一份数据（`source/mech.js`）重新读取，逐原子检查价键与形式电荷，按电子数奇偶核对自由基，补齐隐含氢算分子式；再核对每一帧的元素与电荷守恒（未画出的副产物在脚本里声明）、三个阶段的配平总式，以及 1,4-二烯不共轭、OMe 在 C=C 上（烯醇醚）、C1 为季碳、β-酮酸的 β 关系、脱羧六元环闭合、碳负离子与烯二醇盐 σ 骨架相同（共振式）、产物为共轭烯酮且侧链为正丁基、原子去向等结构判断。\n- **文献**：反应条件与“② ③ 同一锅”：Birch & Slobbe 1977；帝国理工本科实验 A2（1-溴庚烷 → 2-庚基环己-2-烯酮）。\n- **教学示意**：理想正六边形的 2D 结构式；自由基负离子只画了一个共振式；C4 的质子源写成 *t*-BuOH（文献做法里它来自 *t*-BuOK 成盐，体系里也可能由 NH₃ 提供）；去质子化画成金属直接还原 O–H 放出 H₂（文献做法是先用 *t*-BuOK 成盐）；“动力学质子化在 C1、热力学产物是共轭烯酮”是一般规律，不是本页的计算结果。\n\n## 核验\n\n- `source/verify.mjs`：92 项，全部通过，见 [`verification.json`](./verification.json)。做过变异测试：在副本里同时把产物侧链删掉一个碳、去掉自由基负离子 C4 上的负电荷，有 9 项检查报错（分子式、守恒、正丁基、对位电荷）。\n- `source/qa-browser.mjs`：在 Chromium 里逐帧翻页，核对标题、弯箭头数与计数；检查阶段标签、进度点、键盘翻页、目录锚点、术语表条数；1440 / 768 / 390 px 无横向溢出（390 px 时结构图保持 560 px 宽，在框内横向滚动）；深色模式下原子标签为浅色；无脚本报错、零网络请求。结果见 [`qa-browser.json`](./qa-browser.json)。\n\n## 参考文献\n\n1. A. J. Birch, J. Slobbe, “Reduction by dissolving metals. XXII. Reduction and reductive alkylation of some methoxy- and dimethylamino-benzoic acids”, *Aust. J. Chem.* **30**, 1045–1049 (1977). [doi:10.1071/CH9771045](https://doi.org/10.1071/CH9771045)\n2. Imperial College London 本科有机实验 A2：“Reactions in liquid ammonia. The preparation of 2-heptyl-2-cyclohexenone via the Birch reduction of *o*-anisic acid”：<https://www.ch.ic.ac.uk/local/organic/6.html>\n\n## 技术\n\n单文件 HTML（约 47 KB）：结构式、电荷、单电子和弯箭头由页内脚本手写成 SVG（`source/mech.js`），不用位图、不引用 CDN 或在线字体，下载后可离线打开。浅色 / 深色随系统切换。\n\n```bash\ndeno install\ndeno run -A source/verify.mjs      # 结构与守恒核验 → verification.json\ndeno run -A source/build.mjs       # 生成 index.html\ndeno run -A source/qa-browser.mjs  # 浏览器验收 → qa-browser.json、preview*.png\n```\n"
+    },
+    {
+      "id": "diels-alder",
+      "title": "Diels–Alder [4+2] 环加成：1,3-丁二烯 + 丙烯醛",
+      "summary": "共轭二烯烃 1,3-丁二烯与缺电子亲双烯体丙烯醛发生协同 **[4+2] 环加成** 生成环己-3-烯-1-甲醛的 3 帧机理。第 1 帧展示优势 **s-trans** 构象旋转至反应活性 **s-cis** 构象；第 2 帧由 3 根协同闭环弯箭头一次形成两根 σ 键并重排一根 π 键。紫/青圈标出二烯端碳 C1/C4，琥珀/蓝圈标出亲双烯体烯碳 C5/C6。",
+      "url": "https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/",
+      "source": "https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/tree/main/topics/diels-alder",
+      "verification": {
+        "verification.json": {
+          "passed": 11,
+          "total": 11,
+          "ok": true
+        }
+      },
+      "hasSpec": true,
+      "readme": "# Diels–Alder [4+2] 环加成：1,3-丁二烯 + 丙烯醛\n\n共轭二烯烃 1,3-丁二烯与缺电子亲双烯体丙烯醛发生协同 **[4+2] 环加成** 生成环己-3-烯-1-甲醛的 3 帧机理。第 1 帧展示优势 **s-trans** 构象旋转至反应活性 **s-cis** 构象；第 2 帧由 3 根协同闭环弯箭头一次形成两根 σ 键并重排一根 π 键。紫/青圈标出二烯端碳 C1/C4，琥珀/蓝圈标出亲双烯体烯碳 C5/C6。\n\n在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/>\n\n## 文件\n\n| 文件 | 内容 |\n|---|---|\n| `spec.json` | 机理规格：3 帧的物种（含 s-cis 活性构象坐标对象）、弯箭头、讲解、分层、术语、参考文献 |\n| `index.html` | 由 `ochem page` 生成的单文件页面，离线可开 |\n| `verification.json` | 由 `ochem verify` 生成的逐项核验结果 |\n\n## 分层\n\n| 层 | 内容 |\n|---|---|\n| 精确（脚本核验） | 每个物种的分子式与电子账；3 帧体系总组成恒为 C₇H₁₀O（38 个电子）；[4+2] 协同步骤的 3 根闭环弯箭头推出 2 成 3 断/重排，与产物逐键对照通过 |\n| 文献 | Woodward–Hoffmann 热允许 [4πs+2πs] 协同环加成与 FMO 解释，见 Diels & Alder (1928) 与 Clayden 第 34 章 |\n| 教学示意 | 第 1 → 2 帧为 s-trans → s-cis 单键构象旋转（`checkArrows: false`）；第 2 帧采用理想化平面 s-cis 坐标 |\n\n## 核验（11 / 11）\n\n- 5 个物种：逐原子价层与形式电荷自洽；\n- 3 根闭环弯箭头：全部写明成键两端 `to: [端点, X]`；\n- 2 次帧间守恒与协同电子账：0 错误、0 提醒。\n\n## 参考文献\n\n1. O. Diels, K. Alder, Synthesen in der hydroaromatischen Reihe. *Justus Liebigs Ann. Chem.* **1928**, 460, 98–122.\n2. J. Clayden, N. Greeves, S. Warren, *Organic Chemistry*, 2nd ed., Oxford University Press, 2012, Ch. 34.\n"
+    },
+    {
+      "id": "eas-bromination",
+      "title": "亲电芳香取代（EAS）：苯的 FeBr₃ 催化溴代",
+      "summary": "苯在 Lewis 酸催化剂 **FeBr₃** 存在下与 Br₂ 发生亲电芳香取代生成溴苯与 HBr 的 4 帧分步机理，5 根成对弯箭头。苯环全程采用凯库勒式以逐键追踪 π 键开裂、**Wheland σ-络合物** 形成与去质子芳构化恢复过程。紫圈追踪发生取代的 C1，青圈追踪亲电溴 Br7，琥珀圈追踪离去的质子 H10。",
+      "url": "https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/",
+      "source": "https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/tree/main/topics/eas-bromination",
+      "verification": {
+        "verification.json": {
+          "passed": 21,
+          "total": 21,
+          "ok": true
+        }
+      },
+      "hasSpec": true,
+      "readme": "# 亲电芳香取代（EAS）：苯的 FeBr₃ 催化溴代\n\n苯在 Lewis 酸催化剂 **FeBr₃** 存在下与 Br₂ 发生亲电芳香取代生成溴苯与 HBr 的 4 帧分步机理，5 根成对弯箭头。苯环全程采用凯库勒式以逐键追踪 π 键开裂、**Wheland σ-络合物** 形成与去质子芳构化恢复过程。紫圈追踪发生取代的 C1，青圈追踪亲电溴 Br7，琥珀圈追踪离去的质子 H10。\n\n在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/>\n\n## 文件\n\n| 文件 | 内容 |\n|---|---|\n| `spec.json` | 机理规格：4 帧的物种（凯库勒苯环 + 显式映射 H）、弯箭头、讲解、分层、术语、参考文献 |\n| `index.html` | 由 `ochem page` 生成的单文件页面，离线可开 |\n| `verification.json` | 由 `ochem verify` 生成的逐项核验结果 |\n\n## 分层\n\n| 层 | 内容 |\n|---|---|\n| 精确（脚本核验） | 每个物种的分子式与电子账；4 帧体系总组成恒为 C₆H₆Br₅Fe；3 步键级增减全部由弯箭头推出并与下一帧对照通过 |\n| 文献 | Lewis 酸活化 Br₂ 与 Wheland 中间体，见 Clayden 第 21 章与 Wheland (1942) |\n| 教学示意 | σ-络合物只画出 C2⁺ 一个共振式；Fe 作为过渡金属仅检查配位键数而不强制八隅体 |\n\n## 核验（21 / 21）\n\n- 10 个物种：主族原子价层与形式电荷自洽；\n- 5 根弯箭头：出发电子与去向均无歧义；\n- 3 次帧间守恒与弯箭头电子账：0 错误、0 提醒。\n\n## 参考文献\n\n1. J. Clayden, N. Greeves, S. Warren, *Organic Chemistry*, 2nd ed., Oxford University Press, 2012, Ch. 21.\n2. G. W. Wheland, A quantum mechanical investigation of the orientation of substituents in aromatic molecules. *J. Am. Chem. Soc.* **1942**, 64, 900–908.\n"
     },
     {
       "id": "fischer-esterification",

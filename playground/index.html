@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="在浏览器里输入 SMILES：现场画骨架式、算分子式 / 分子量 / 不饱和度、逐原子电子账，并检查反应式守恒。离线可用。">
-<title>结构式工作台｜有机化学图解</title>
+<meta name="description" content="在浏览器里输入 SMILES：现场画骨架式、导出 SVG、算分子式 / 分子量 / 不饱和度 / Ertl TPSA / 官能团 / 红外与 pKa 参考、检查反应守恒、双分子 Morgan 对比，以及在线核验并导出离线机理页。">
+<title>结构式与机理工作台｜有机化学图解</title>
 <style>
 :root{--paper:#f6f5f1;--surface:#fff;--surface-2:#efede7;--ink:#1c1e22;--ink-soft:#5c6068;--rule:#dbd7cc;--accent:#c23b28;--wash:#f6e3de;--link:#2a66ad;--arrow:#e24b4a;--ok:#1f7a4d;--warn:#a5640b;--bad:#c23b28;
 --p-fill:#eeedfe;--p-line:#534ab7;--t-fill:#e1f5ee;--t-line:#0f6e56;--a-fill:#fdf1d8;--a-line:#a5640b;--b-fill:#e3eefc;--b-line:#2a66ad;
@@ -13,60 +13,105 @@
 @media (prefers-color-scheme:dark){:root{--paper:#111316;--surface:#181b20;--surface-2:#1f2329;--ink:#e9e7e2;--ink-soft:#9ca1a9;--rule:#2c3138;--accent:#ff7b62;--wash:#2f1a16;--link:#6ea8ff;--arrow:#ff6b66;--ok:#5dcaa5;--warn:#f0b45a;--bad:#ff7b62;--p-fill:#3c3489;--p-line:#afa9ec;--t-fill:#085041;--t-line:#5dcaa5;--a-fill:#4a3510;--a-line:#f0b45a;--b-fill:#173459;--b-line:#6ea8ff;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7}
-.wrap{max-width:960px;margin:0 auto;padding-inline:16px}
+.wrap{max-width:980px;margin:0 auto;padding-inline:16px}
 header{padding-block:40px 24px;border-bottom:1px solid var(--rule)}
-.brand{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin:0 0 18px}.brand a{color:inherit;text-decoration:none}
+.brand{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin:0 0 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}.brand a{color:inherit;text-decoration:none}
 h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5vw,40px);margin:0 0 8px}
-header p{color:var(--ink-soft);margin:0;max-width:66ch}
-h2{font-family:var(--display);font-weight:600;font-size:20px;margin:32px 0 10px}
+header p{color:var(--ink-soft);margin:0;max-width:68ch}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin:34px 0 10px}
+h3{font-size:14.5px;margin:16px 0 6px;color:var(--ink)}
 label{display:block;font-size:13px;color:var(--ink-soft);margin:0 0 4px}
-input[type=text]{width:100%;font:15px var(--mono);padding:9px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--ink)}
-input[type=text]:focus{outline:2px solid var(--link);outline-offset:1px}
+input[type=text],textarea{width:100%;font:14px var(--mono);padding:9px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--ink)}
+textarea{min-height:170px;resize:vertical;line-height:1.45;font-size:12.5px}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--link);outline-offset:1px}
 .row{display:grid;grid-template-columns:1fr 220px;gap:12px}
-@media (max-width:640px){.row{grid-template-columns:1fr}}
-.opts{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:13px;color:var(--ink-soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.row,.row2{grid-template-columns:1fr}}
+.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0 0;font-size:13px;color:var(--ink-soft)}
 .ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.ex button{font:12px var(--body);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 11px;cursor:pointer}
-.ex button:hover{background:var(--surface-2)}
+.ex button,.btn{font:12.5px var(--body);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer}
+.ex button:hover,.btn:hover{background:var(--surface-2)}
+.btn-pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.btn-pri:hover{opacity:.9;background:var(--accent)}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px;margin-top:14px}
 .fig{text-align:center;overflow-x:auto;min-height:120px}
 .fig svg{max-width:100%;height:auto}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
 .kv div{background:var(--surface-2);border-radius:6px;padding:8px 10px}.kv b{display:block;font-size:11px;color:var(--ink-soft);font-weight:400}.kv span{font-family:var(--mono);font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:12px;background:var(--surface-2);border:1px solid var(--rule);border-radius:999px;padding:2px 10px}
+.pill b{font-weight:600;color:var(--accent)}
 ul.is{list-style:none;padding:0;margin:12px 0 0;font-size:13.5px}
 ul.is li{padding:3px 0 3px 22px;position:relative}ul.is li::before{position:absolute;left:4px;font-weight:700}
 ul.is .error::before{content:"✗";color:var(--bad)}ul.is .warning::before{content:"!";color:var(--warn)}ul.is .info::before{content:"i";color:var(--link)}ul.is .pass::before{content:"✓";color:var(--ok)}
 ul.nt{margin-top:4px;font-size:12.5px;color:var(--ink-soft)}ul.nt:empty{display:none}
 .err{color:var(--bad);font-size:14px}
-table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}th,td{border:1px solid var(--rule);padding:4px 8px;text-align:left}th{background:var(--surface-2);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}th,td{border:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--surface-2);font-weight:600}
 .tw{overflow-x:auto}
+.rx-vis{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule)}
+.rx-arrow{font-size:20px;color:var(--accent);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding:8px 10px;background:var(--surface-2);border-radius:6px}
+.bar button{font:12.5px var(--body);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:3px 10px;cursor:pointer}
+.bar button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.muted{font-size:12.5px;color:var(--ink-soft)}
 code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:0 4px;border-radius:3px}
 footer{border-top:1px solid var(--rule);margin-top:44px;padding-block:20px 44px;font-size:12px;color:var(--ink-soft)}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<p class="brand"><a href="../index.html">ORGANIC CHEMISTRY GRAPH</a></p>
-<h1>结构式工作台</h1>
-<p>输入 SMILES，现场画出骨架式，并由同一份数据算出分子式、分子量、不饱和度（与共振式写法无关）与逐原子电子账（非键电子 = 价电子 − 形式电荷 − 键级和）。原子映射号（如 <code>[OH:3]</code>）可加彩色追踪圈。所有计算都在本页完成，离线可用。</p>
+<p class="brand"><a href="../index.html">← ORGANIC CHEMISTRY GRAPH</a><a href="../mcp/index.html">MCP 服务器与开源化学工具 →</a></p>
+<h1>结构式与机理工作台</h1>
+<p>输入 SMILES，现场画出骨架式，并由同一份数据算出分子式、分子量、不饱和度（与共振式写法无关）、逐原子电子账，以及开源化学信息学描述符（官能团、Ertl TPSA、Lipinski、潜在立体中心、参考 IR 与 pKa）。支持反应守恒、双分子 Morgan 对比与在线核验生成离线机理页，全程在本页完成，零网络依赖。</p>
 </div></header>
 <main class="wrap">
-<h2>分子</h2>
+<h2>01 / 单分子分析与波谱描述符</h2>
 <div class="row">
 <div><label for="smi">SMILES</label><input type="text" id="smi" value="COc1ccccc1C(=O)O" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
 <div><label for="hl">追踪圈（映射号:颜色）</label><input type="text" id="hl" value="" placeholder="1:purple,4:teal" spellcheck="false"></div>
 </div>
-<div class="opts"><label><input type="checkbox" id="lp" checked> 孤对电子</label><label><input type="checkbox" id="mp"> 显示映射号</label></div>
+<div class="opts">
+  <label><input type="checkbox" id="lp" checked> 孤对电子</label>
+  <label><input type="checkbox" id="mp"> 显示映射号</label>
+  <button type="button" class="btn" id="dlsvg">下载 SVG</button>
+</div>
 <div class="ex" id="ex"></div>
-<div class="card"><div class="fig" id="fig"></div><div class="kv" id="kv"></div><ul class="is" id="is"></ul><ul class="is nt" id="nt"></ul>
-<details><summary style="cursor:pointer;font-size:13px;color:var(--ink-soft);margin-top:10px">逐原子电子账</summary><div class="tw"><table id="tb"></table></div></details></div>
+<div class="card">
+  <div class="fig" id="fig"></div>
+  <div class="kv" id="kv"></div>
+  <ul class="is" id="is"></ul>
+  <ul class="is nt" id="nt"></ul>
+  <div id="fg"></div>
+  <details><summary style="cursor:pointer;font-size:13px;color:var(--ink-soft);margin-top:12px">物化描述符与教学参考 IR / pKa</summary><div id="desc"></div></details>
+  <details><summary style="cursor:pointer;font-size:13px;color:var(--ink-soft);margin-top:10px">逐原子电子账与杂化</summary><div class="tw"><table id="tb"></table></div></details>
+</div>
 
-<h2>反应守恒</h2>
+<h2>02 / 反应守恒与结构对比</h2>
 <label for="rx">反应 SMILES（反应物&gt;&gt;产物，或 反应物&gt;试剂&gt;产物）</label>
 <input type="text" id="rx" value="CC(=O)O.OCC>>CC(=O)OCC.O" spellcheck="false" autocomplete="off">
+<div class="ex" id="rxex"></div>
 <div class="card" id="rxo"></div>
+
+<h3>双分子 Morgan 指纹相似度与差异</h3>
+<div class="row2">
+  <div><label for="cmpA">分子 A（SMILES）</label><input type="text" id="cmpA" value="CCO" spellcheck="false"></div>
+  <div><label for="cmpB">分子 B（SMILES）</label><input type="text" id="cmpB" value="COC" spellcheck="false"></div>
+</div>
+<div class="ex" id="cmpex"></div>
+<div class="card" id="cmpo"></div>
+
+<h2>03 / 机理规格核验与单文件导出（Mechanism Studio）</h2>
+<p class="muted">把机理规格 JSON 贴入下方，实时运行 <code>verifyMechanism</code> 逐帧核验弯箭头电子账并预览每帧 SVG，通过后一键导出单文件离线 HTML。</p>
+<div class="ex" id="meex"></div>
+<textarea id="spec" spellcheck="false" aria-label="机理规格 JSON"></textarea>
+<div class="opts">
+  <button type="button" class="btn btn-pri" id="runmech">核验并预览</button>
+  <button type="button" class="btn" id="dlhtml">导出离线机理页 HTML</button>
+  <span class="muted" id="mestatus"></span>
+</div>
+<div class="card" id="mecho"></div>
 </main>
-<footer><div class="wrap">Organic Chemistry Graph 机理引擎 · 与 MCP 服务器、Agent Skill 共用同一份代码（core/）</div></footer>
+<footer><div class="wrap">Organic Chemistry Graph 机理引擎 v1.1.0 · 与 MCP 服务器、Agent Skill 共用同一份代码（core/）</div></footer>
 <script>
 // ── core/elements.js ──
 // 元素表：平均原子量（IUPAC 2021 常用值）、最丰同位素单同位素质量、主族族号、周期；
@@ -2679,38 +2724,1735 @@ function standaloneSVG(svg) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' + out;
 }
 
+// ── core/descriptors.js ──
+// 分子描述符与化学信息学工具（零依赖纯 JS，供工作台、命令行与 MCP 共用）：
+//   - aromaticRings        Hückel 4n+2 芳香环检测（同时支持小写 SMILES 与凯库勒式）
+//   - hybridization        逐原子杂化状态（s / sp / sp2 / sp3，含共轭效应）
+//   - ertlTPSA             Ertl–Rohde–Selzer (2000) 拓扑极性表面积 TPSA
+//   - detectFunctionalGroups  按优先级无歧义识别 30+ 常见有机官能团
+//   - predictIR            基于官能团与共轭/环张力环境的特征红外吸收带（教学参考）
+//   - estimatePkaSites     酸性/碱性位点及 Evans / Bordwell 参考 pKa 区间（教学参考）
+//   - stereocenters        基于 Weisfeiler-Lehman 对称性分析的潜在手性中心与 E/Z 双键
+//   - descriptors          综合理化性质、Lipinski 五规则、结构特征汇总
+//   - morganFingerprint / compareMolecules  Morgan 圆形指纹、Tanimoto 相似度与结构对比
+
+const d_asMol = input => (input && input.atoms && input.bonds && input.atoms[0] && 'idx' in input.atoms[0] ? input : toMol(input));
+const d_bkey = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+const d_round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
+
+// 每个原子周围的重原子邻居、显式 H、总氢数与重原子键级统计
+function d_env(mol) {
+  const n = mol.atoms.length;
+  const heavyNbs = Array.from({ length: n }, () => []);
+  const expHs = Array.from({ length: n }, () => []);
+  const bondMap = new Map();
+  for (const b of mol.bonds) {
+    bondMap.set(d_bkey(b.a, b.b), b);
+    const ea = mol.atoms[b.a].el, eb = mol.atoms[b.b].el;
+    if (eb === 'H') expHs[b.a].push(b.b);
+    else heavyNbs[b.a].push({ j: b.b, el: eb, order: b.order, aromatic: !!b.aromatic, bond: b });
+    if (ea === 'H') expHs[b.b].push(b.a);
+    else heavyNbs[b.b].push({ j: b.a, el: ea, order: b.order, aromatic: !!b.aromatic, bond: b });
+  }
+  const totalH = i => (mol.atoms[i].h || 0) + expHs[i].length;
+  return { heavyNbs, expHs, bondMap, totalH };
+}
+
+// Hückel 4n+2 芳香环检测：
+// 1. 候选环为 SSSR 中的 5、6、7 元环；
+// 2. 迭代淘汰含环外多重键（C=O、C=S、C=NR、C=CR2）或含非共轭 sp3 原子的环；
+// 3. 按单环 π 电子数（5/6/7 元环为 6）或稠合环系总 π 电子数（4n+2）确认芳香性。
+// 咖啡因中 5 元咪唑环判为芳香，而 6 元嘧啶二酮因环外 C=O 被淘汰，从而 Ertl TPSA = 58.44。
+function aromaticRings(input) {
+  const mol = d_asMol(input);
+  const env = d_env(mol);
+  const rings = sssr(mol).filter(r => r.length >= 5 && r.length <= 7);
+  if (!rings.length) return { rings: [], atomSet: new Set(), bondSet: new Set() };
+
+  const active = rings.map(() => true);
+  const isDonor5 = (u, ring) => {
+    const a = mol.atoms[u];
+    const h = env.totalH(u);
+    const deg = env.heavyNbs[u].length + h;
+    const hasMulti = env.heavyNbs[u].some(nb => nb.order >= 2);
+    if (hasMulti) return false;
+    if (a.charge === 0 && a.el === 'N' && deg === 3) return true;
+    if (a.charge === 0 && (a.el === 'O' || a.el === 'S' || a.el === 'Se') && deg === 2) return true;
+    if (a.charge === -1 && a.el === 'C' && deg === 3 && ring.length === 5) return true;
+    return false;
+  };
+  const isVacant7 = (u, ring) => {
+    const a = mol.atoms[u];
+    const deg = env.heavyNbs[u].length + env.totalH(u);
+    return ring.length === 7 && a.el === 'C' && a.charge === 1 && deg === 3 && !env.heavyNbs[u].some(nb => nb.order >= 2);
+  };
+  const conjEl = new Set(['C', 'N', 'O', 'S', 'P', 'Se', 'As', 'B']);
+
+  for (;;) {
+    let changed = false;
+    const activeAtoms = new Set();
+    const activeBonds = new Set();
+    rings.forEach((r, idx) => {
+      if (!active[idx]) return;
+      for (let k = 0; k < r.length; k++) {
+        activeAtoms.add(r[k]);
+        activeBonds.add(d_bkey(r[k], r[(k + 1) % r.length]));
+      }
+    });
+
+    for (let idx = 0; idx < rings.length; idx++) {
+      if (!active[idx]) continue;
+      const r = rings[idx];
+      let ok = true, pi = 0, donors = 0;
+      for (const u of r) {
+        const a = mol.atoms[u];
+        if (!conjEl.has(a.el)) { ok = false; break; }
+        // 环外双键/三键（另一端不在活跃环原子中）破坏环内 π 共轭（如环外 C=O、醌、咖啡因嘧啶二酮）
+        const exoMulti = env.heavyNbs[u].some(nb => nb.order >= 2 && !activeAtoms.has(nb.j));
+        if (exoMulti) { ok = false; break; }
+        const hasRingDouble = env.heavyNbs[u].some(nb => nb.order === 2 && activeBonds.has(d_bkey(u, nb.j)));
+        if (hasRingDouble) {
+          pi += 1;
+        } else if (r.length === 5 && isDonor5(u, r)) {
+          pi += 2;
+          donors += 1;
+        } else if (isVacant7(u, r)) {
+          pi += 0;
+        } else {
+          ok = false;
+          break;
+        }
+      }
+      // 6 元环必须 6 个原子各出 1π（不允许出现未参与双键的 3 配位 -N-）
+      if (ok && r.length === 6 && (pi !== 6 || donors > 0)) ok = false;
+      // 5 元环必须 4+2 = 6π，或者与相邻活跃环共轭（如薁 azulene 5+7 稠环每原子均参与环双键）
+      if (ok && r.length === 5 && pi !== 6 && !(pi === 5 && donors === 0)) ok = false;
+      // 7 元环允许 6π（草鎓）或 7（薁 7 元部分）
+      if (ok && r.length === 7 && pi !== 6 && pi !== 7) ok = false;
+      if (!ok) { active[idx] = false; changed = true; }
+    }
+    if (!changed) break;
+  }
+
+  // 把留下的活跃环按共用边聚成稠合体系，校验 4n+2（特别处理 5+7 薁、单环）
+  const kept = rings.filter((_, i) => active[i]);
+  const sys = [];
+  for (const r of kept) {
+    const hits = sys.filter(s => s.rings.some(q => q.some(u => r.includes(u))));
+    const merged = { rings: [r], atoms: new Set(r) };
+    for (const h of hits) {
+      merged.rings.push(...h.rings);
+      h.atoms.forEach(u => merged.atoms.add(u));
+      sys.splice(sys.indexOf(h), 1);
+    }
+    sys.push(merged);
+  }
+
+  const finalRings = [];
+  const atomSet = new Set();
+  const bondSet = new Set();
+  for (const s of sys) {
+    // 体系总 π 电子：每个在环内双键里的原子出 1π，其余在 5 元环中作为供体出 2π
+    const sysBonds = new Set();
+    for (const r of s.rings) for (let k = 0; k < r.length; k++) sysBonds.add(d_bkey(r[k], r[(k + 1) % r.length]));
+    let sysPi = 0;
+    for (const u of s.atoms) {
+      const hasRingDb = env.heavyNbs[u].some(nb => nb.order === 2 && sysBonds.has(d_bkey(u, nb.j)));
+      if (hasRingDb) sysPi += 1;
+      else if (s.rings.some(r => r.length === 5 && r.includes(u) && isDonor5(u, r))) sysPi += 2;
+    }
+    if (sysPi % 4 === 2 && sysPi >= 6) {
+      for (const r of s.rings) {
+        finalRings.push(r);
+        for (let k = 0; k < r.length; k++) {
+          atomSet.add(r[k]);
+          bondSet.add(d_bkey(r[k], r[(k + 1) % r.length]));
+        }
+      }
+    }
+  }
+  return { rings: finalRings, atomSet, bondSet };
+}
+
+// 逐原子杂化状态（'s' | 'sp' | 'sp2' | 'sp3' | null）
+function hybridization(input) {
+  const mol = d_asMol(input);
+  const env = d_env(mol);
+  const arom = aromaticRings(mol);
+  const hyb = mol.atoms.map((a, i) => {
+    if (a.el === 'H') return 's';
+    const e = atomElectrons(mol, i);
+    if (e.metal) return null;
+    const nbs = env.heavyNbs[i];
+    const maxOrd = nbs.reduce((m, nb) => Math.max(m, nb.order), 1);
+    const dbCount = nbs.filter(nb => nb.order === 2).length;
+    if (maxOrd === 3 || dbCount >= 2) return 'sp';
+    if (maxOrd === 2 || arom.atomSet.has(i)) return 'sp2';
+    // 缺电子平面中心（BH3、碳正离子）
+    if ((a.el === 'B' || (a.el === 'C' && a.charge > 0)) && nbs.length + env.totalH(i) <= 3 && (e.unpaired || 0) === 0) return 'sp2';
+    const steric = nbs.length + env.totalH(i) + (e.lonePairs || 0) + (e.unpaired ? 1 : 0);
+    if (steric <= 2) return 'sp';
+    if (steric === 3) return 'sp2';
+    return 'sp3';
+  });
+  // 共轭杂原子校正：带孤对且连到 sp2 碳/氮上的 O、N、S 呈现 sp2 特征（酰胺 N、酯 O、酚 O、苯胺 N）
+  mol.atoms.forEach((a, i) => {
+    if (hyb[i] !== 'sp3') return;
+    if (a.el !== 'N' && a.el !== 'O' && a.el !== 'S') return;
+    const e = atomElectrons(mol, i);
+    if (!e.lonePairs) return;
+    if (env.heavyNbs[i].some(nb => hyb[nb.j] === 'sp2' || hyb[nb.j] === 'sp')) hyb[i] = 'sp2';
+  });
+  return hyb;
+}
+
+// Ertl, Rohde & Selzer (J. Med. Chem. 2000, 43, 3714–3717) TPSA 查表实现
+function ertlTPSA(input, { includeSP = false } = {}) {
+  const mol = d_asMol(input);
+  const env = d_env(mol);
+  const arom = aromaticRings(mol);
+  const r3 = new Set(smallRings(mol, 3).filter(r => r.length === 3).flat());
+  let tpsa = 0;
+
+  for (let i = 0; i < mol.atoms.length; i++) {
+    const a = mol.atoms[i];
+    const el = a.el;
+    if (el !== 'O' && el !== 'N' && (!includeSP || (el !== 'S' && el !== 'P'))) continue;
+    const q = a.charge || 0;
+    const h = env.totalH(i);
+    const nbs = env.heavyNbs[i];
+    const isAr = arom.atomSet.has(i);
+    let nSingle = 0, nDouble = 0, nTriple = 0, nAromBond = 0;
+    for (const nb of nbs) {
+      if (arom.bondSet.has(d_bkey(i, nb.j))) nAromBond++;
+      else if (nb.order === 1) nSingle++;
+      else if (nb.order === 2) nDouble++;
+      else if (nb.order === 3) nTriple++;
+    }
+
+    if (el === 'O') {
+      if (q === 0) {
+        if (isAr && nAromBond === 2 && h === 0) tpsa += 13.14;
+        else if (nDouble === 1 && nSingle === 0 && h === 0) tpsa += 17.07;
+        else if (nSingle === 1 && nDouble === 0 && h === 1) tpsa += 20.23;
+        else if (nSingle === 2 && nDouble === 0 && h === 0) tpsa += r3.has(i) ? 12.53 : 9.23;
+        else if (nbs.length === 0 && h === 2) tpsa += 31.50;
+      } else if (q === -1) {
+        if (nSingle === 1 && h === 0) tpsa += 23.06;
+        else if (nbs.length === 0 && h === 1) tpsa += 23.06;
+      } else if (q === 1) {
+        if (nDouble === 1 && nSingle === 1 && h === 0) tpsa += 13.97;
+        else if (nDouble === 1 && nSingle === 0 && h === 1) tpsa += 23.06;
+        else if (nSingle === 2 && h === 1) tpsa += 16.61;
+        else if (nSingle === 1 && h === 2) tpsa += 25.58;
+        else if (nbs.length === 0 && h === 3) tpsa += 31.50;
+      }
+      continue;
+    }
+
+    if (el === 'N') {
+      if (q === 0) {
+        if (isAr) {
+          if (nAromBond === 2 && nSingle === 0 && nDouble === 0 && h === 0) tpsa += 12.89;
+          else if (nAromBond === 2 && nSingle === 0 && h === 1) tpsa += 15.79;
+          else if (nAromBond === 2 && nSingle === 1 && h === 0) tpsa += 4.93;
+          else if (nAromBond === 2 && nDouble === 1 && h === 0) tpsa += 8.39;
+          else tpsa += 12.89;
+        } else if (nTriple === 1 && nSingle === 0 && h === 0) {
+          tpsa += 23.79;
+        } else if (nDouble === 2 && nSingle === 1 && h === 0) {
+          tpsa += 11.68; // 五价硝基写法 O=N(=O)-
+        } else if (nDouble === 2 && nSingle === 0 && h === 0) {
+          tpsa += 13.60;
+        } else if (nDouble === 1 && nSingle === 1 && h === 0) {
+          tpsa += 12.36;
+        } else if (nDouble === 1 && nSingle === 0 && h === 1) {
+          tpsa += 23.85;
+        } else if (r3.has(i) && nSingle === 2 && h === 1) {
+          tpsa += 21.94;
+        } else if (r3.has(i) && nSingle === 3 && h === 0) {
+          tpsa += 3.01;
+        } else if (nSingle === 1 && nDouble === 0 && h === 2) {
+          tpsa += 26.02;
+        } else if (nSingle === 2 && nDouble === 0 && h === 1) {
+          tpsa += 12.03;
+        } else if (nSingle === 3 && nDouble === 0 && h === 0) {
+          tpsa += 3.24;
+        } else if (nbs.length === 0 && h === 3) {
+          tpsa += 35.25;
+        }
+      } else if (q === 1) {
+        if (isAr) {
+          if (nAromBond >= 2 && h === 1) tpsa += 14.14;
+          else tpsa += 3.88;
+        } else if (nSingle === 4 && h === 0) {
+          tpsa += 0.00;
+        } else if (nTriple === 1 && nSingle === 1 && h === 0) {
+          tpsa += 4.36;
+        } else if (nDouble === 1 && nSingle === 2 && h === 0) {
+          tpsa += 3.01; // 硝基 [N+](=O)[O-] / 亚胺鎓
+        } else if (nDouble === 2 && nSingle === 0 && h === 0) {
+          tpsa += 3.01; // 叠氮中心 [N+]
+        } else if (nDouble === 1 && nSingle === 1 && h === 1) {
+          tpsa += 13.97;
+        } else if (nDouble === 1 && nSingle === 0 && h === 2) {
+          tpsa += 25.59;
+        } else if (nSingle === 3 && h === 1) {
+          tpsa += 4.44;
+        } else if (nSingle === 2 && h === 2) {
+          tpsa += 16.61;
+        } else if (nSingle === 1 && h === 3) {
+          tpsa += 27.64;
+        } else if (nbs.length === 0 && h === 4) {
+          tpsa += 35.25;
+        }
+      } else if (q === -1) {
+        if (nDouble === 1 && h === 0) tpsa += 12.36;
+        else if (nSingle === 2 && h === 0) tpsa += 12.03;
+        else if (nSingle === 1 && h === 1) tpsa += 26.02;
+      }
+      continue;
+    }
+
+    if (el === 'S' && includeSP) {
+      if (isAr) tpsa += nDouble === 1 ? 21.70 : 28.24;
+      else if (nDouble === 2 && nSingle === 2) tpsa += 8.38;
+      else if (nDouble === 1 && nSingle === 2) tpsa += 19.21;
+      else if (nDouble === 1 && nSingle === 0) tpsa += 32.09;
+      else if (nSingle === 2 && h === 0) tpsa += 25.30;
+      else if (nSingle === 1 && h === 1) tpsa += 38.80;
+    }
+
+    if (el === 'P' && includeSP) {
+      if (nDouble === 1 && nSingle === 3 && h === 0) tpsa += 9.81;
+      else if (nDouble === 1 && nSingle === 2 && h === 1) tpsa += 23.47;
+      else if (nDouble === 1 && nSingle === 1 && h === 0) tpsa += 34.14;
+      else if (nSingle === 3 && h === 0) tpsa += 13.59;
+    }
+  }
+  return d_round(tpsa, 2);
+}
+
+const D_FG_META = {
+  carboxylic_acid: { zh: '羧酸', en: 'carboxylic acid' },
+  carboxylate: { zh: '羧酸根', en: 'carboxylate' },
+  anhydride: { zh: '酸酐', en: 'carboxylic anhydride' },
+  acyl_halide: { zh: '酰卤', en: 'acyl halide' },
+  ester: { zh: '酯（或内酯）', en: 'ester / lactone' },
+  amide: { zh: '酰胺（或内酰胺）', en: 'amide / lactam' },
+  aldehyde: { zh: '醛', en: 'aldehyde' },
+  ketone: { zh: '酮', en: 'ketone' },
+  conjugated_carbonyl: { zh: 'α,β-不饱和 / 共轭羰基', en: 'conjugated carbonyl' },
+  hemiacetal_acetal: { zh: '缩醛 / 半缩醛', en: 'acetal / hemiacetal' },
+  phenol: { zh: '酚羟基', en: 'phenol' },
+  alcohol: { zh: '醇羟基', en: 'alcohol' },
+  epoxide: { zh: '环氧化物', en: 'epoxide' },
+  ether: { zh: '醚', en: 'ether' },
+  nitro: { zh: '硝基', en: 'nitro' },
+  nitrile: { zh: '腈基', en: 'nitrile' },
+  azide: { zh: '叠氮基', en: 'azide' },
+  oxime: { zh: '肟', en: 'oxime' },
+  imine: { zh: '亚胺', en: 'imine' },
+  aniline: { zh: '芳胺', en: 'arylamine / aniline' },
+  amine_primary: { zh: '伯胺', en: 'primary amine' },
+  amine_secondary: { zh: '仲胺', en: 'secondary amine' },
+  amine_tertiary: { zh: '叔胺', en: 'tertiary amine' },
+  quaternary_ammonium: { zh: '季铵离子', en: 'quaternary ammonium' },
+  sulfonic_acid: { zh: '磺酸 / 磺酸根', en: 'sulfonic acid / sulfonate' },
+  sulfone: { zh: '砜', en: 'sulfone' },
+  sulfoxide: { zh: '亚砜', en: 'sulfoxide' },
+  thiol: { zh: '硫醇', en: 'thiol' },
+  thioether: { zh: '硫醚', en: 'thioether' },
+  phosphate: { zh: '磷酸 / 磷酸酯', en: 'phosphate' },
+  aromatic_ring: { zh: '芳香环', en: 'aromatic ring' },
+  alkene: { zh: '烯烃 C=C', en: 'alkene' },
+  alkyne: { zh: '炔烃 C≡C', en: 'alkyne' },
+  aryl_halide: { zh: '芳卤', en: 'aryl halide' },
+  alkyl_halide: { zh: '卤代烷', en: 'alkyl halide' },
+};
+
+// 按优先级无歧义识别官能团（避免羧酸重复报酮/醇、酯重复报酮/醚、酰胺重复报酮/胺、硝基重复报胺）
+function detectFunctionalGroups(input) {
+  const mol = d_asMol(input);
+  const env = d_env(mol);
+  const arom = aromaticRings(mol);
+  const r3 = smallRings(mol, 3).filter(r => r.length === 3);
+  const haloSet = new Set(['F', 'Cl', 'Br', 'I']);
+  const groups = [];
+  const push = (id, atomList, note) => {
+    let g = groups.find(x => x.id === id);
+    if (!g) {
+      const m = D_FG_META[id];
+      g = { id, zh: m.zh, en: m.en, count: 0, atoms: [], ...(note ? { notes: [] } : {}) };
+      groups.push(g);
+    }
+    g.count++;
+    g.atoms.push(atomList);
+    if (note) { g.notes = g.notes || []; if (!g.notes.includes(note)) g.notes.push(note); }
+  };
+
+  // 已归属于复合官能团的氧/氮/卤素/硫/碳，防止下游重复匹配
+  const usedO = new Set();
+  const usedN = new Set();
+  const usedHal = new Set();
+  const usedS = new Set();
+  const usedP = new Set();
+  const carbonylC = new Set();
+
+  // 1. 芳香环
+  for (const r of arom.rings) push('aromatic_ring', [...r]);
+
+  // 2. 磷酸 / 磺酸 / 砜 / 亚砜（先占位氧，避免报成羟基/醚）
+  mol.atoms.forEach((a, i) => {
+    const nbs = env.heavyNbs[i];
+    if (a.el === 'S') {
+      const dblO = nbs.filter(nb => nb.el === 'O' && nb.order === 2);
+      const sglO = nbs.filter(nb => nb.el === 'O' && nb.order === 1);
+      if (dblO.length === 2 && sglO.length >= 1) {
+        usedS.add(i);
+        dblO.forEach(x => usedO.add(x.j));
+        sglO.forEach(x => usedO.add(x.j));
+        push('sulfonic_acid', [i, ...dblO.map(x => x.j), ...sglO.map(x => x.j)]);
+      } else if (dblO.length === 2 && nbs.every(nb => nb.el === 'C' || nb.el === 'O')) {
+        usedS.add(i);
+        dblO.forEach(x => usedO.add(x.j));
+        push('sulfone', [i, ...dblO.map(x => x.j)]);
+      } else if (dblO.length === 1 && nbs.length === 3) {
+        usedS.add(i);
+        usedO.add(dblO[0].j);
+        push('sulfoxide', [i, dblO[0].j]);
+      }
+    }
+    if (a.el === 'P') {
+      const dblO = nbs.filter(nb => nb.el === 'O' && nb.order === 2);
+      const sglO = nbs.filter(nb => nb.el === 'O' && nb.order === 1);
+      if (dblO.length === 1 && sglO.length >= 2) {
+        usedP.add(i);
+        dblO.forEach(x => usedO.add(x.j));
+        sglO.forEach(x => usedO.add(x.j));
+        push('phosphate', [i, ...dblO.map(x => x.j), ...sglO.map(x => x.j)]);
+      }
+    }
+  });
+
+  // 3. 硝基 & 叠氮（必须在胺/亚胺前匹配）
+  mol.atoms.forEach((a, i) => {
+    if (a.el !== 'N') return;
+    const nbs = env.heavyNbs[i];
+    const oDbl = nbs.filter(nb => nb.el === 'O' && nb.order === 2);
+    const oNeg = nbs.filter(nb => nb.el === 'O' && nb.order === 1 && mol.atoms[nb.j].charge === -1 && env.heavyNbs[nb.j].length === 1);
+    if ((a.charge === 1 && oDbl.length === 1 && oNeg.length === 1) || (a.charge === 0 && oDbl.length === 2)) {
+      usedN.add(i);
+      [...oDbl, ...oNeg].forEach(x => usedO.add(x.j));
+      push('nitro', [i, ...oDbl.map(x => x.j), ...oNeg.map(x => x.j)]);
+    } else if (a.charge === 1 && nbs.length === 2 && nbs.every(nb => nb.el === 'N' && nb.order === 2)) {
+      usedN.add(i);
+      nbs.forEach(nb => usedN.add(nb.j));
+      push('azide', [i, ...nbs.map(x => x.j)]);
+    }
+  });
+
+  // 4. 酸酐（O–C(=O)–O 桥连两个酰基）
+  mol.atoms.forEach((a, oIdx) => {
+    if (a.el !== 'O' || usedO.has(oIdx) || env.totalH(oIdx) !== 0) return;
+    const nbs = env.heavyNbs[oIdx];
+    if (nbs.length !== 2 || nbs.some(nb => nb.order !== 1 || nb.el !== 'C')) return;
+    const c1 = nbs[0].j, c2 = nbs[1].j;
+    const co1 = env.heavyNbs[c1].find(nb => nb.el === 'O' && nb.order === 2);
+    const co2 = env.heavyNbs[c2].find(nb => nb.el === 'O' && nb.order === 2);
+    if (co1 && co2) {
+      usedO.add(oIdx); usedO.add(co1.j); usedO.add(co2.j);
+      carbonylC.add(c1); carbonylC.add(c2);
+      push('anhydride', [c1, co1.j, oIdx, c2, co2.j]);
+    }
+  });
+
+  // 5. 其余酰基/羰基家族（羧酸、羧酸根、酰卤、酯、酰胺、醛、酮）
+  mol.atoms.forEach((a, cIdx) => {
+    if (a.el !== 'C' || carbonylC.has(cIdx)) return;
+    const nbs = env.heavyNbs[cIdx];
+    const dblO = nbs.find(nb => nb.el === 'O' && nb.order === 2 && !usedO.has(nb.j));
+    if (!dblO) return;
+    carbonylC.add(cIdx);
+    usedO.add(dblO.j);
+
+    const others = nbs.filter(nb => nb.j !== dblO.j);
+    const sglO = others.filter(nb => nb.el === 'O' && nb.order === 1 && !usedO.has(nb.j));
+    const sglN = others.filter(nb => nb.el === 'N' && nb.order === 1 && !usedN.has(nb.j));
+    const sglHal = others.filter(nb => haloSet.has(nb.el) && nb.order === 1);
+    const h = env.totalH(cIdx);
+
+    // 判断羰基碳是否连接共轭 C=C 或芳环
+    const conjNeighbor = others.find(nb =>
+      nb.el === 'C' && (arom.atomSet.has(nb.j) || env.heavyNbs[nb.j].some(x => x.j !== cIdx && x.el === 'C' && x.order === 2))
+    );
+
+    if (sglO.length >= 1) {
+      const o2 = sglO[0].j;
+      const o2Heavy = env.heavyNbs[o2].length;
+      if (mol.atoms[o2].charge === -1 && o2Heavy === 1) {
+        usedO.add(o2);
+        push('carboxylate', [cIdx, dblO.j, o2]);
+      } else if (o2Heavy === 1 && env.totalH(o2) === 1) {
+        usedO.add(o2);
+        push('carboxylic_acid', [cIdx, dblO.j, o2], conjNeighbor ? '共轭羧酸' : undefined);
+      } else if (o2Heavy === 2 && env.totalH(o2) === 0) {
+        usedO.add(o2);
+        const inRing = sssr(mol).some(r => r.includes(cIdx) && r.includes(o2));
+        push('ester', [cIdx, dblO.j, o2], inRing ? '内酯 lactone' : conjNeighbor ? '共轭酯' : undefined);
+      }
+    } else if (sglHal.length >= 1) {
+      usedHal.add(sglHal[0].j);
+      push('acyl_halide', [cIdx, dblO.j, sglHal[0].j]);
+    } else if (sglN.length >= 1) {
+      const nIdx = sglN[0].j;
+      usedN.add(nIdx);
+      const inRing = sssr(mol).some(r => r.includes(cIdx) && r.includes(nIdx));
+      push('amide', [cIdx, dblO.j, nIdx], inRing ? '内酰胺 lactam' : undefined);
+    } else if (h >= 1) {
+      push('aldehyde', [cIdx, dblO.j], conjNeighbor ? '共轭醛' : undefined);
+    } else {
+      const r4 = sssr(mol).find(r => r.includes(cIdx) && r.length <= 5);
+      push('ketone', [cIdx, dblO.j], r4 ? `${r4.length}元环酮` : conjNeighbor ? '共轭酮' : undefined);
+    }
+
+    if (conjNeighbor && sglHal.length === 0) {
+      push('conjugated_carbonyl', [cIdx, dblO.j, conjNeighbor.j]);
+    }
+  });
+
+  // 6. 缩醛 / 半缩醛（同一个 sp3 C 连着两个 -O-）
+  const acetalC = new Set();
+  mol.atoms.forEach((a, i) => {
+    if (a.el !== 'C' || carbonylC.has(i)) return;
+    const oNbs = env.heavyNbs[i].filter(nb => nb.el === 'O' && nb.order === 1 && !usedO.has(nb.j) && !arom.atomSet.has(nb.j));
+    if (oNbs.length >= 2 && env.heavyNbs[i].every(nb => nb.order === 1)) {
+      acetalC.add(i);
+      oNbs.forEach(nb => usedO.add(nb.j));
+      push('hemiacetal_acetal', [i, ...oNbs.map(nb => nb.j)]);
+    }
+  });
+
+  // 7. 环氧化物（三元含氧环）
+  for (const r of r3) {
+    const oIdx = r.find(u => mol.atoms[u].el === 'O' && !usedO.has(u));
+    if (oIdx != null && r.filter(u => mol.atoms[u].el === 'C').length === 2) {
+      usedO.add(oIdx);
+      push('epoxide', [...r]);
+    }
+  }
+
+  // 8. 剩余含氧：酚、醇、醚
+  mol.atoms.forEach((a, i) => {
+    if (a.el !== 'O' || usedO.has(i) || arom.atomSet.has(i)) return;
+    const nbs = env.heavyNbs[i];
+    const h = env.totalH(i);
+    if (a.charge === 0 && nbs.length === 1 && nbs[0].order === 1 && h === 1 && nbs[0].el === 'C') {
+      const cIdx = nbs[0].j;
+      if (arom.atomSet.has(cIdx)) {
+        usedO.add(i);
+        push('phenol', [cIdx, i]);
+      } else if (!carbonylC.has(cIdx)) {
+        usedO.add(i);
+        const degC = env.heavyNbs[cIdx].filter(x => x.el === 'C').length;
+        const kind = degC === 1 || degC === 0 ? '伯醇 1°' : degC === 2 ? '仲醇 2°' : '叔醇 3°';
+        push('alcohol', [cIdx, i], kind);
+      }
+    } else if (a.charge === 0 && nbs.length === 2 && nbs.every(nb => nb.order === 1 && nb.el === 'C') && h === 0) {
+      usedO.add(i);
+      push('ether', [nbs[0].j, i, nbs[1].j]);
+    }
+  });
+
+  // 9. 剩余含氮：腈、肟、亚胺、芳胺、伯/仲/叔胺、季铵
+  mol.atoms.forEach((a, i) => {
+    if (a.el !== 'N' || usedN.has(i) || arom.atomSet.has(i)) return;
+    const nbs = env.heavyNbs[i];
+    const h = env.totalH(i);
+    const triC = nbs.find(nb => nb.el === 'C' && nb.order === 3);
+    if (triC && nbs.length === 1) {
+      usedN.add(i);
+      push('nitrile', [triC.j, i]);
+      return;
+    }
+    const dblC = nbs.find(nb => nb.el === 'C' && nb.order === 2);
+    if (dblC) {
+      const sglO = nbs.find(nb => nb.el === 'O' && nb.order === 1 && !usedO.has(nb.j));
+      if (sglO) {
+        usedN.add(i); usedO.add(sglO.j);
+        push('oxime', [dblC.j, i, sglO.j]);
+      } else {
+        usedN.add(i);
+        push('imine', [dblC.j, i]);
+      }
+      return;
+    }
+    if (a.charge === 1 && nbs.length === 4 && nbs.every(nb => nb.order === 1)) {
+      usedN.add(i);
+      push('quaternary_ammonium', [i]);
+      return;
+    }
+    if (a.charge === 0 && nbs.every(nb => nb.order === 1 && nb.el === 'C')) {
+      usedN.add(i);
+      if (nbs.some(nb => arom.atomSet.has(nb.j))) push('aniline', [i, ...nbs.map(x => x.j)]);
+      else if (nbs.length === 1 && h === 2) push('amine_primary', [i, nbs[0].j]);
+      else if (nbs.length === 2 && h === 1) push('amine_secondary', [i, ...nbs.map(x => x.j)]);
+      else if (nbs.length === 3 && h === 0) push('amine_tertiary', [i, ...nbs.map(x => x.j)]);
+    }
+  });
+
+  // 10. 硫醇 / 硫醚
+  mol.atoms.forEach((a, i) => {
+    if (a.el !== 'S' || usedS.has(i) || arom.atomSet.has(i) || a.charge !== 0) return;
+    const nbs = env.heavyNbs[i];
+    const h = env.totalH(i);
+    if (nbs.length === 1 && nbs[0].order === 1 && h === 1) push('thiol', [nbs[0].j, i]);
+    else if (nbs.length === 2 && nbs.every(nb => nb.order === 1) && h === 0) push('thioether', [nbs[0].j, i, nbs[1].j]);
+  });
+
+  // 11. 烯烃、炔烃与卤代烃
+  for (const b of mol.bonds) {
+    if (arom.bondSet.has(d_bkey(b.a, b.b))) continue;
+    const A = mol.atoms[b.a], B = mol.atoms[b.b];
+    if (A.el === 'C' && B.el === 'C') {
+      if (b.order === 2) push('alkene', [b.a, b.b]);
+      else if (b.order === 3) {
+        const term = env.totalH(b.a) > 0 || env.totalH(b.b) > 0;
+        push('alkyne', [b.a, b.b], term ? '末端炔' : '内部炔');
+      }
+    }
+  }
+  mol.atoms.forEach((a, i) => {
+    if (!haloSet.has(a.el) || usedHal.has(i)) return;
+    const nbs = env.heavyNbs[i];
+    if (nbs.length === 1 && nbs[0].el === 'C' && nbs[0].order === 1) {
+      usedHal.add(i);
+      if (arom.atomSet.has(nbs[0].j)) push('aryl_halide', [nbs[0].j, i]);
+      else push('alkyl_halide', [nbs[0].j, i]);
+    }
+  });
+
+  return groups;
+}
+
+// 教学参考红外特征吸收带（基于官能团与共轭/环张力环境）
+function predictIR(input) {
+  const mol = d_asMol(input);
+  const fgs = detectFunctionalGroups(mol);
+  const byId = new Map(fgs.map(g => [g.id, g]));
+  const bands = [];
+  const add = (peak, range, mode, group, shape, note) => bands.push({ peak, range, mode, group, shape, ...(note ? { note } : {}) });
+
+  if (byId.has('carboxylic_acid')) {
+    const conj = (byId.get('carboxylic_acid').notes || []).includes('共轭羧酸');
+    add(2950, '2500–3300 cm⁻¹', 'O–H 伸缩（二聚体氢键）', '羧酸', '极宽强峰（掩盖 C–H）');
+    add(conj ? 1695 : 1712, conj ? '1680–1710 cm⁻¹' : '1700–1725 cm⁻¹', 'C=O 伸缩', '羧酸', '强尖峰', conj ? '共轭降低波数' : undefined);
+    add(1260, '1210–1320 cm⁻¹', 'C–O 伸缩', '羧酸', '强峰');
+  }
+  if (byId.has('alcohol')) {
+    add(3350, '3200–3550 cm⁻¹', 'O–H 伸缩（氢键缔合）', '醇', '宽强峰（稀溶液游离 ~3620 cm⁻¹）');
+    add(1080, '1020–1200 cm⁻¹', 'C–O 伸缩', '醇', '中强峰');
+  }
+  if (byId.has('phenol')) {
+    add(3350, '3200–3550 cm⁻¹', '酚 O–H 伸缩', '酚', '宽强峰');
+    add(1230, '1180–1260 cm⁻¹', '芳基 C–O 伸缩', '酚', '强峰（比脂肪醇更高波数）');
+  }
+  if (byId.has('anhydride')) {
+    add(1815, '1800–1830 cm⁻¹', 'C=O 反对称伸缩', '酸酐', '强双峰（高频）');
+    add(1750, '1740–1775 cm⁻¹', 'C=O 对称伸缩', '酸酐', '强双峰（低频）');
+  }
+  if (byId.has('acyl_halide')) add(1800, '1785–1815 cm⁻¹', 'C=O 伸缩', '酰卤', '极强尖峰（卤素吸电子升高波数）');
+  if (byId.has('ester')) {
+    const notes = byId.get('ester').notes || [];
+    const lac = notes.includes('内酯 lactone'), conj = notes.includes('共轭酯');
+    add(lac ? 1770 : conj ? 1722 : 1740, lac ? '1735–1780 cm⁻¹' : conj ? '1715–1730 cm⁻¹' : '1735–1750 cm⁻¹', 'C=O 伸缩', '酯 / 内酯', '强尖峰');
+    add(1200, '1050–1300 cm⁻¹', 'C–O 伸缩（两峰）', '酯', '强峰');
+  }
+  if (byId.has('amide')) {
+    add(1660, '1630–1690 cm⁻¹', '酰胺 I 带（C=O 伸缩）', '酰胺', '强峰（氮孤对共轭明显降低波数）');
+    const env = d_env(mol);
+    const hasNH2 = byId.get('amide').atoms.some(a => env.totalH(a[2]) === 2);
+    const hasNH = byId.get('amide').atoms.some(a => env.totalH(a[2]) === 1);
+    if (hasNH2) add(3350, '3180–3500 cm⁻¹', 'N–H 伸缩', '伯酰胺', '双峰');
+    else if (hasNH) add(3300, '3250–3450 cm⁻¹', 'N–H 伸缩', '仲酰胺', '单峰');
+  }
+  if (byId.has('aldehyde')) {
+    const conj = (byId.get('aldehyde').notes || []).includes('共轭醛');
+    add(conj ? 1690 : 1728, conj ? '1680–1705 cm⁻¹' : '1720–1740 cm⁻¹', 'C=O 伸缩', '醛', '强尖峰');
+    add(2725, '2700–2750 & 2800–2850 cm⁻¹', '醛基 C–H Fermi 双峰', '醛', '中弱双峰（特征鉴别峰）');
+  }
+  if (byId.has('ketone')) {
+    const notes = byId.get('ketone').notes || [];
+    const conj = notes.includes('共轭酮');
+    const r4 = notes.find(x => x.startsWith('4元'));
+    const r5 = notes.find(x => x.startsWith('5元'));
+    const pk = r4 ? 1780 : r5 ? 1745 : conj ? 1680 : 1715;
+    const rg = r4 ? '1770–1790 cm⁻¹' : r5 ? '1740–1755 cm⁻¹' : conj ? '1665–1695 cm⁻¹' : '1705–1725 cm⁻¹';
+    add(pk, rg, 'C=O 伸缩', '酮', '强尖峰', r4 || r5 ? '环张力升高波数' : conj ? '共轭降低波数' : undefined);
+  }
+  if (byId.has('nitrile')) add(2240, '2210–2260 cm⁻¹', 'C≡N 伸缩', '腈', '中强尖峰（共轭偏向低波数）');
+  if (byId.has('alkyne')) {
+    const notes = byId.get('alkyne').notes || [];
+    if (notes.includes('末端炔')) add(3300, '3260–3330 cm⁻¹', '≡C–H 伸缩', '末端炔', '强尖峰');
+    add(2120, '2100–2260 cm⁻¹', 'C≡C 伸缩', '炔烃', notes.includes('内部炔') ? '极弱峰（若高度对称则红外非活性）' : '弱–中尖峰');
+  }
+  if (byId.has('nitro')) {
+    add(1535, '1515–1560 cm⁻¹', 'N–O 反对称伸缩', '硝基', '强峰');
+    add(1355, '1335–1380 cm⁻¹', 'N–O 对称伸缩', '硝基', '强峰');
+  }
+  if (byId.has('amine_primary') || byId.has('aniline')) add(3380, '3300–3500 cm⁻¹', 'N–H 伸缩', '伯胺 / 芳胺', '中弱双峰（不对称 + 对称）');
+  if (byId.has('amine_secondary')) add(3330, '3300–3450 cm⁻¹', 'N–H 伸缩', '仲胺', '中弱单峰');
+  if (byId.has('alkene')) add(1650, '1620–1680 cm⁻¹', 'C=C 伸缩', '烯烃', '中–弱峰（对称取代可能红外非活性）');
+  if (byId.has('aromatic_ring')) {
+    add(1590, '1580–1610 & 1450–1500 cm⁻¹', '芳环骨架 C=C 伸缩', '芳香环', '中–强成组峰');
+  }
+  if (byId.has('ether') || byId.has('ester')) add(1120, '1050–1150 cm⁻¹', 'C–O–C 伸缩', '醚 / 酯', '强峰');
+
+  bands.sort((a, b) => b.peak - a.peak);
+  return {
+    layer: 'schematic',
+    note: '教学参考红外区间（基于官能团与共轭/环张力经验规律，参考 CHMB42 Lecture 4 与 Silverstein；非量子化学计算或实测谱图）。',
+    bands,
+  };
+}
+
+// 文献教学参考 pKa / pKaH 范围（Evans / Bordwell 表）
+function estimatePkaSites(input) {
+  const mol = d_asMol(input);
+  const fgs = detectFunctionalGroups(mol);
+  const byId = new Map(fgs.map(g => [g.id, g]));
+  const env = d_env(mol);
+  const sites = [];
+  if (byId.has('sulfonic_acid')) sites.push({ role: 'acid', group: '磺酸 –SO₃H', pkaWater: '−7 to −1', note: '强有机酸' });
+  if (byId.has('carboxylic_acid')) sites.push({ role: 'acid', group: '羧酸 –COOH', pkaWater: '3.5–5.0', pkaDmso: '10–13', note: '吸电子基或邻位效应可进一步降低' });
+  if (byId.has('phenol')) sites.push({ role: 'acid', group: '酚 Ar–OH', pkaWater: '9.5–10.5', pkaDmso: '16–18', note: '对/邻位强吸电子基（如 –NO₂）可降至 4–7' });
+  if (byId.has('thiol')) sites.push({ role: 'acid', group: '硫醇 R–SH', pkaWater: '10–11', pkaDmso: '17', note: 'S 半径大、共轭碱软，比醇强约 5 个数量级' });
+  if (byId.has('alcohol')) sites.push({ role: 'acid', group: '醇 R–OH', pkaWater: '15–18', pkaDmso: '29–32' });
+  if (byId.has('aldehyde') || byId.has('ketone')) {
+    const cands = [...(byId.get('aldehyde')?.atoms || []), ...(byId.get('ketone')?.atoms || [])];
+    let hasBetaDicarbonyl = false, hasAlphaH = false;
+    for (const [cIdx] of cands) {
+      for (const nb of env.heavyNbs[cIdx]) {
+        if (nb.el !== 'C' || nb.order !== 1) continue;
+        const aH = env.totalH(nb.j);
+        if (aH > 0) {
+          hasAlphaH = true;
+          const secondCO = env.heavyNbs[nb.j].some(x => x.j !== cIdx && x.el === 'C' && env.heavyNbs[x.j].some(y => y.el === 'O' && y.order === 2));
+          if (secondCO) hasBetaDicarbonyl = true;
+        }
+      }
+    }
+    if (hasBetaDicarbonyl) sites.push({ role: 'acid', group: 'β-二羰基 α–C–H', pkaWater: '9–11', pkaDmso: '11–14', note: '两个羰基共同离域负电荷' });
+    else if (hasAlphaH) sites.push({ role: 'acid', group: '醛/酮 α–C–H', pkaWater: '17–20', pkaDmso: '24–27' });
+  }
+  if (byId.has('ester')) {
+    const hasAlpha = byId.get('ester').atoms.some(([cIdx]) => env.heavyNbs[cIdx].some(nb => nb.el === 'C' && nb.order === 1 && env.totalH(nb.j) > 0));
+    if (hasAlpha) sites.push({ role: 'acid', group: '酯 α–C–H', pkaWater: '≈ 25', pkaDmso: '29–31' });
+  }
+  if (byId.has('alkyne') && (byId.get('alkyne').notes || []).includes('末端炔')) {
+    sites.push({ role: 'acid', group: '末端炔 ≡C–H', pkaWater: '≈ 25', pkaDmso: '28–29', note: 'sp 碳电负性高，可被 NaNH₂ 或 RLi 拔氢' });
+  }
+  if (byId.has('amine_primary') || byId.has('amine_secondary') || byId.has('amine_tertiary')) {
+    sites.push({ role: 'base', group: '脂肪胺共轭酸 RNH₃⁺ / R₂NH₂⁺ / R₃NH⁺', pkaWater: '9.5–11.0 (pKaH)', note: '孤对电子呈明显碱性' });
+  }
+  if (byId.has('aniline')) {
+    sites.push({ role: 'base', group: '芳胺共轭酸 ArNH₃⁺', pkaWater: '4.0–5.0 (pKaH)', note: '孤对电子与苯环共轭，碱性远弱于脂肪胺' });
+  }
+  const hasPyridineN = mol.atoms.some((a, i) => a.el === 'N' && a.charge === 0 && aromaticRings(mol).atomSet.has(i) && env.totalH(i) === 0 && env.heavyNbs[i].length === 2);
+  if (hasPyridineN) sites.push({ role: 'base', group: '吡啶型芳环 N 共轭酸', pkaWater: '≈ 5.2 (pKaH)', note: 'sp² 轨道孤对电子未参与芳香 π 六隅体' });
+
+  return {
+    layer: 'schematic',
+    note: '参考值取自 Evans / Bordwell 有机酸碱表（25 °C），用于官能团级定性比较；具体取代基效应需结合诱导/共轭/溶剂综合判断。',
+    sites,
+  };
+}
+
+// Weisfeiler-Lehman 颜色细化（忽略显式/隐式氢差异）
+function d_wlColors(mol, env) {
+  const heavy = [];
+  const toHIdx = new Map();
+  mol.atoms.forEach((a, i) => {
+    if (a.el !== 'H') { toHIdx.set(i, heavy.length); heavy.push(i); }
+  });
+  const arom = aromaticRings(mol);
+  const ringMembership = new Array(mol.atoms.length).fill(0);
+  for (const r of sssr(mol)) for (const u of r) ringMembership[u]++;
+
+  let colors = heavy.map(i => {
+    const a = mol.atoms[i];
+    return `${a.el}|${a.charge}|${env.totalH(i)}|${env.heavyNbs[i].length}|${arom.atomSet.has(i) ? 1 : 0}|${ringMembership[i]}`;
+  });
+  const hashStr = s => {
+    let h = 2166136261;
+    for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  };
+  for (let round = 0; round < 8; round++) {
+    const next = heavy.map((i, hi) => {
+      const nbSig = env.heavyNbs[i]
+        .map(nb => `${nb.order}:${colors[toHIdx.get(nb.j)]}`)
+        .sort()
+        .join(',');
+      return hashStr(`${colors[hi]}|${nbSig}`);
+    });
+    if (next.every((c, idx) => c === colors[idx])) break;
+    colors = next;
+  }
+  const colorOfAtom = i => (mol.atoms[i].el === 'H' ? 'H' : colors[toHIdx.get(i)]);
+  return { heavy, toHIdx, colors, colorOfAtom };
+}
+
+// 潜在手性中心与顺反 E/Z 双键（纯拓扑对称性判定）
+function stereocenters(input) {
+  const mol = d_asMol(input);
+  const env = d_env(mol);
+  const hyb = hybridization(mol);
+  const wl = d_wlColors(mol, env);
+  const small = new Set(sssr(mol).filter(r => r.length <= 7).map(r => r.map((u, k) => d_bkey(u, r[(k + 1) % r.length]))).flat());
+
+  const chiralCandidates = [];
+  mol.atoms.forEach((a, i) => {
+    if (a.el !== 'C' || hyb[i] !== 'sp3' || a.charge !== 0) return;
+    const h = env.totalH(i);
+    if (h > 1) return;
+    const heavy = env.heavyNbs[i];
+    if (heavy.length + h !== 4) return;
+    const cols = new Set(heavy.map(nb => wl.colorOfAtom(nb.j)));
+    if (cols.size === heavy.length) chiralCandidates.push(i);
+  });
+
+  const ezCandidates = [];
+  for (const b of mol.bonds) {
+    if (b.order !== 2 || b.aromatic || small.has(d_bkey(b.a, b.b))) continue;
+    const A = mol.atoms[b.a], B = mol.atoms[b.b];
+    if (A.el !== 'C' || B.el !== 'C') continue;
+    const sideDistinct = (u, other) => {
+      const h = env.totalH(u);
+      const others = env.heavyNbs[u].filter(nb => nb.j !== other);
+      if (others.length + h !== 2) return false;
+      if (h === 2) return false;
+      if (h === 1) return others.length === 1;
+      return wl.colorOfAtom(others[0].j) !== wl.colorOfAtom(others[1].j);
+    };
+    if (sideDistinct(b.a, b.b) && sideDistinct(b.b, b.a)) ezCandidates.push([b.a, b.b]);
+  }
+
+  return {
+    chiralCandidates,
+    ezCandidates,
+    totalStereocenters: chiralCandidates.length + ezCandidates.length,
+    note: '基于拓扑等价类（Weisfeiler–Lehman）判定潜在四面体手性中心与非小环 E/Z 双键（不含 SMILES @/\\ 手性指定解析）。',
+  };
+}
+
+// 综合描述符（含 Lipinski / Veber 类药性与官能团 / IR / pKa / 立体中心）
+function descriptors(input) {
+  const mol = d_asMol(input);
+  const a = analyze(mol);
+  const env = d_env(mol);
+  const arom = aromaticRings(mol);
+  const hyb = hybridization(mol);
+  const rings = sssr(mol);
+  const fgs = detectFunctionalGroups(mol);
+  const ir = predictIR(mol);
+  const pka = estimatePkaSites(mol);
+  const stereo = stereocenters(mol);
+  const tpsa = ertlTPSA(mol);
+
+  let heavyAtoms = 0, carbonCount = 0, sp3Carbons = 0, hbd = 0, hba = 0;
+  mol.atoms.forEach((at, i) => {
+    if (at.el === 'H') return;
+    heavyAtoms++;
+    if (at.el === 'C') {
+      carbonCount++;
+      if (hyb[i] === 'sp3') sp3Carbons++;
+    }
+    if (at.el === 'N' || at.el === 'O') {
+      hba++;
+      if (env.totalH(i) >= 1) hbd++;
+    }
+  });
+
+  // 酰胺 C-N 键集合（部分双键性质，不计入可旋转键）
+  const amideCN = new Set();
+  for (const g of fgs) if (g.id === 'amide') for (const [cIdx, , nIdx] of g.atoms) {
+    amideCN.add(d_bkey(cIdx, nIdx));
+  }
+  const ringBondSet = new Set();
+  for (const r of rings) for (let k = 0; k < r.length; k++) ringBondSet.add(d_bkey(r[k], r[(k + 1) % r.length]));
+  let rotatableBonds = 0;
+  for (const b of mol.bonds) {
+    if (b.order !== 1) continue;
+    const A = mol.atoms[b.a], B = mol.atoms[b.b];
+    if (A.el === 'H' || B.el === 'H') continue;
+    const k = d_bkey(b.a, b.b);
+    if (ringBondSet.has(k) || amideCN.has(k)) continue;
+    if (env.heavyNbs[b.a].length < 2 || env.heavyNbs[b.b].length < 2) continue;
+    if (hyb[b.a] === 'sp' || hyb[b.b] === 'sp') continue;
+    rotatableBonds++;
+  }
+
+  const fsp3 = carbonCount ? d_round(sp3Carbons / carbonCount, 3) : 0;
+  return {
+    formula: a.formula,
+    display: a.display,
+    molecularWeight: a.molecularWeight,
+    monoisotopicMass: a.monoisotopicMass,
+    unsaturation: a.unsaturation,
+    heavyAtoms,
+    carbonCount,
+    sp3Carbons,
+    fsp3,
+    ringCount: rings.length,
+    aromaticRingCount: arom.rings.length,
+    hbd,
+    hba,
+    rotatableBonds,
+    tpsa,
+    lipinski: {
+      mwOk: a.molecularWeight <= 500,
+      hbdOk: hbd <= 5,
+      hbaOk: hba <= 10,
+      tpsaOk: tpsa <= 140,
+      rotOk: rotatableBonds <= 10,
+      hbdNote: 'HBD 按带至少 1 个 H 的 N/O 原子数计（与 PubChem 一致）；HBA 按 N + O 原子总数计（Lipinski Ro5 标准）。',
+      note: '不含 cLogP（可在 MCP 中通过 lookup_compound 查询 PubChem XLogP）。',
+    },
+    hybridization: mol.atoms.map((at, i) => ({ index: i, el: at.el, hybridization: hyb[i] })),
+    functionalGroups: fgs,
+    irBands: ir.bands,
+    irNote: ir.note,
+    pkaSites: pka.sites,
+    pkaNote: pka.note,
+    stereocenters: stereo,
+  };
+}
+
+// 半径 2 Morgan 圆形指纹（FNV-1a 32 位哈希折叠，对显式/隐式 H 不变）
+function morganFingerprint(input, { radius = 2, bits = 1024 } = {}) {
+  const mol = d_asMol(input);
+  const env = d_env(mol);
+  const arom = aromaticRings(mol);
+  const ringMembership = new Array(mol.atoms.length).fill(0);
+  for (const r of sssr(mol)) for (const u of r) ringMembership[u]++;
+  const heavy = [];
+  const toHIdx = new Map();
+  mol.atoms.forEach((a, i) => { if (a.el !== 'H') { toHIdx.set(i, heavy.length); heavy.push(i); } });
+
+  const fnv = str => {
+    let h = 2166136261;
+    for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  };
+  let cur = heavy.map(i => {
+    const a = mol.atoms[i], Z = ELEMENTS[a.el]?.Z || 0;
+    return fnv(`0:${Z}:${env.heavyNbs[i].length}:${env.totalH(i)}:${a.charge}:${arom.atomSet.has(i) ? 1 : 0}:${ringMembership[i] > 0 ? 1 : 0}`);
+  });
+  const on = new Set(cur.map(h => h % bits));
+  for (let r = 1; r <= radius; r++) {
+    const next = heavy.map((i, hi) => {
+      const pairs = env.heavyNbs[i]
+        .map(nb => `${arom.bondSet.has(d_bkey(i, nb.j)) ? 4 : nb.order}:${cur[toHIdx.get(nb.j)]}`)
+        .sort()
+        .join(',');
+      const h = fnv(`${r}:${cur[hi]}:${pairs}`);
+      on.add(h % bits);
+      return h;
+    });
+    cur = next;
+  }
+  const onBits = [...on].sort((x, y) => x - y);
+  return { radius, bits, onBits, count: onBits.length, wlSorted: [...cur].sort((a, b) => a - b) };
+}
+
+// 对比两个分子：Tanimoto 相似度、结构关系、描述符与官能团增减
+function compareMolecules(inputA, inputB) {
+  const mA = d_asMol(inputA), mB = d_asMol(inputB);
+  const dA = descriptors(mA), dB = descriptors(mB);
+  const aA = analyze(mA), aB = analyze(mB);
+  const fpA = morganFingerprint(mA), fpB = morganFingerprint(mB);
+
+  const setA = new Set(fpA.onBits), setB = new Set(fpB.onBits);
+  let inter = 0;
+  for (const x of setA) if (setB.has(x)) inter++;
+  const union = setA.size + setB.size - inter;
+  const tanimoto = union ? d_round(inter / union, 4) : 1;
+
+  const sameFormula = aA.elementalFormula === aB.elementalFormula && aA.charge === aB.charge;
+  const sameWL = fpA.wlSorted.length === fpB.wlSorted.length && fpA.wlSorted.every((v, k) => v === fpB.wlSorted[k]);
+  const sameConnectivity = sameFormula && tanimoto === 1 && sameWL;
+
+  const diffEl = {};
+  for (const k of new Set([...Object.keys(aA.elements), ...Object.keys(aB.elements)])) {
+    const d = (aB.elements[k] || 0) - (aA.elements[k] || 0);
+    if (d) diffEl[k] = d;
+  }
+  let relationship = '不同分子';
+  if (sameConnectivity) relationship = '相同连接性';
+  else if (sameFormula) relationship = '构造异构体（同分异构）';
+  else if (aA.charge === aB.charge && aA.unsaturation === aB.unsaturation && diffEl.C && diffEl.H === 2 * diffEl.C && Object.keys(diffEl).length === 2) {
+    relationship = `同系物（相差 ${Math.abs(diffEl.C)} 个 CH₂）`;
+  }
+
+  const mapA = new Map(dA.functionalGroups.map(g => [g.id, g]));
+  const mapB = new Map(dB.functionalGroups.map(g => [g.id, g]));
+  const addedGroups = [], removedGroups = [];
+  for (const [id, g] of mapB) {
+    const prev = mapA.get(id)?.count || 0;
+    if (g.count > prev) addedGroups.push({ id, zh: g.zh, en: g.en, delta: g.count - prev });
+  }
+  for (const [id, g] of mapA) {
+    const next = mapB.get(id)?.count || 0;
+    if (g.count > next) removedGroups.push({ id, zh: g.zh, en: g.en, delta: g.count - next });
+  }
+
+  const fmtDiff = Object.entries(diffEl).map(([k, v]) => `${v > 0 ? '+' : '−'}${Math.abs(v)} ${k}`).join('，') || '无元素差异';
+  const summary = {
+    a: { display: dA.display, molecularWeight: dA.molecularWeight, unsaturation: dA.unsaturation, tpsa: dA.tpsa, functionalGroups: dA.functionalGroups.map(g => `${g.zh}(${g.count})`) },
+    b: { display: dB.display, molecularWeight: dB.molecularWeight, unsaturation: dB.unsaturation, tpsa: dB.tpsa, functionalGroups: dB.functionalGroups.map(g => `${g.zh}(${g.count})`) },
+  };
+  return {
+    tanimoto,
+    sameFormula,
+    sameConnectivity,
+    relationship,
+    delta: {
+      formulaDiff: fmtDiff,
+      elements: diffEl,
+      mwDiff: d_round(dB.molecularWeight - dA.molecularWeight, 3),
+      unsaturationDiff: d_round(dB.unsaturation - dA.unsaturation, 1),
+      tpsaDiff: d_round(dB.tpsa - dA.tpsa, 2),
+      addedGroups,
+      removedGroups,
+    },
+    ...summary,
+  };
+}
+
+// ── core/mechanism.js ──
+// 机理规格（JSON）→ 逐帧核验。核验内容：
+//   1. 每个物种能解析，逐原子电子账没有 error（价层超限、负的非键电子）；只有成对箭头的步骤里不该冒出未声明的自由基；
+//   2. 弯箭头引用的原子 / 键存在，写法没有歧义；从原子出发的箭头，该原子确有足够的孤对电子（或负电荷 / 单电子）；
+//      从键出发的箭头，键确实存在、成键电子够分；
+//   3. 相邻两帧：元素、电荷、电子总数守恒（帧上可用 enter / exit 声明进场 / 离场的物种）；
+//   4. 弯箭头的“电子账”：按箭头推出下一帧
+//      (a) 映射原子之间哪些键增减；
+//      (b) 每个映射原子的非键电子增减——电子对最后落在哪个原子上（孤对出发 −2，异裂时接收电子的一端 +2，键 → 键只在键之间挪）；
+//      (c) 映射原子与未编号原子 / 隐含氢之间的键不变；
+//      再与下一帧实际画出的结构逐个原子对照。没被箭头碰到的原子必须原样不动；
+//   5. 映射号在帧间不改元素，同一帧里不重复。
+// 核验只读分子图（SMILES / mol 对象解析出的原子与键），从不读绘图坐标：flipX / flipY / rotate / at、物种顺序、
+// SMILES 的书写顺序都不影响结论。绘图另做，画不出来或坐标出现 NaN / Infinity 也算错误。
+
+const LAYERS = {
+  user: '用户原图',
+  exact: '精确（脚本核验）',
+  literature: '文献',
+  schematic: '教学示意',
+};
+
+const KINDS = ['pair', 'single'];
+const asList = x => (x == null ? [] : Array.isArray(x) ? x : [x]);
+const molOf = sp => (typeof sp === 'string' ? sp : sp.smiles ?? sp.mol);
+const hasSingle = f => asList(f && f.arrows).some(a => a && a.kind === 'single');
+const key = (x, y) => (x < y ? `${x}-${y}` : `${y}-${x}`);
+const sgn = d => (d >= 0 ? '+' : '') + d;
+const finite = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isFinite(+v);
+
+// SVG 标签（不含文字内容）里出现 NaN / Infinity → 坐标坏了。文字内容不查：NaNH₂、NaNO₂ 这类标签是正常的。
+function svgHasBadNumbers(svg) {
+  return (String(svg ?? '').match(/<[^>]*>/g) || []).some(t => /\b(?:NaN|Infinity)\b/.test(t));
+}
+
+function validateSpec(spec) {
+  const errs = [];
+  if (!spec || typeof spec !== 'object') return ['规格必须是 JSON 对象'];
+  if (!spec.title) errs.push('缺少 title');
+  if (!Array.isArray(spec.frames) || !spec.frames.length) errs.push('frames 至少要有一帧');
+  (Array.isArray(spec.frames) ? spec.frames : []).forEach((f, i) => {
+    if (!f || typeof f !== 'object') { errs.push(`第 ${i + 1} 帧应为对象`); return; }
+    if (!Array.isArray(f.species) || !f.species.length) errs.push(`第 ${i + 1} 帧缺少 species`);
+    const ids = new Set();
+    (Array.isArray(f.species) ? f.species : []).forEach((s, k) => {
+      if (typeof s !== 'object' || s == null) { errs.push(`第 ${i + 1} 帧第 ${k + 1} 个物种应为对象 { id, smiles }`); return; }
+      if (!s.id) errs.push(`第 ${i + 1} 帧第 ${k + 1} 个物种缺少 id`);
+      if (ids.has(String(s.id))) errs.push(`第 ${i + 1} 帧物种 id “${s.id}” 重复`);
+      ids.add(String(s.id));
+      const m = molOf(s);
+      if (m == null) errs.push(`第 ${i + 1} 帧物种 ${s.id} 缺少 smiles（或 mol）`);
+      else if (typeof m === 'object') {
+        if (typeof m.smiles === 'string') return;
+        if (!Array.isArray(m.atoms)) errs.push(`第 ${i + 1} 帧物种 ${s.id} 的 mol 对象需要 atoms 数组`);
+        else if (!m.atoms.length) errs.push(`第 ${i + 1} 帧物种 ${s.id} 的 mol 没有原子`);
+      } else if (typeof m !== 'string') errs.push(`第 ${i + 1} 帧物种 ${s.id} 的 smiles 应为字符串（或 mol 为 { atoms, bonds } 对象）`);
+    });
+    if (f.layer && !LAYERS[f.layer]) errs.push(`第 ${i + 1} 帧 layer 只能是 ${Object.keys(LAYERS).join(' / ')}`);
+  });
+  return errs;
+}
+
+// ───────── 原子引用：直接在解析出的分子图里找，不经过绘图 ─────────
+function frameResolver(f, mols) {
+  const byId = new Map(f.species.map((s, k) => [String(s.id), k]));
+  return ref => {
+    if (typeof ref !== 'string' && typeof ref !== 'number') throw new ChemError(`原子引用应写成 “物种id:映射号”，收到 ${JSON.stringify(ref)}`);
+    const sref = String(ref), mm = sref.match(/^(.+?)([:#])(\d+)$/);
+    if (!mm) throw new ChemError(`原子引用 “${sref}” 格式应为 物种id:映射号 或 物种id#原子序号`);
+    const k = byId.get(mm[1]);
+    if (k == null) throw new ChemError(`原子引用 “${sref}” 里的物种 ${mm[1]} 不在这一帧`);
+    const mol = mols[k], n = +mm[3];
+    let i = -1;
+    if (mm[2] === ':') {
+      const hits = mol.atoms.map((a, j) => (a.map === n ? j : -1)).filter(j => j >= 0);
+      if (hits.length > 1) throw new ChemError(`原子引用 “${sref}”：物种 ${mm[1]} 里映射号 ${n} 出现了 ${hits.length} 次`);
+      if (hits.length) i = hits[0];
+    } else if (n < mol.atoms.length) i = n;
+    if (i < 0) throw new ChemError(`原子引用 “${sref}” 找不到原子`);
+    const a = mol.atoms[i];
+    return { ref: sref, k, i, el: a.el, map: a.map ?? null, mol };
+  };
+}
+
+const same = (x, y) => x.k === y.k && x.i === y.i;
+const atomKey = x => `${x.k}#${x.i}`;
+const bondKey = ([x, y]) => [atomKey(x), atomKey(y)].sort().join('|');
+const bondOf = (x, y) => (x.k !== y.k ? null : x.mol.bonds.find(b => (b.a === x.i && b.b === y.i) || (b.a === y.i && b.b === x.i)) || null);
+const bondOrder = (x, y) => bondOf(x, y)?.order || 0;
+const atomName = (mol, i) => { const a = mol.atoms[i]; return a.map != null ? `${a.el}${a.map}` : `${a.el}#${i}`; };
+
+function readEnd(ref, resolve, role) {
+  if (Array.isArray(ref)) {
+    if (ref.length !== 2) throw new ChemError(`${role} 写成键时需要恰好两个原子引用`);
+    const [x, y] = ref.map(resolve);
+    if (same(x, y)) throw new ChemError(`${role} 的键 ${ref.join('–')} 两端是同一个原子`);
+    return { bond: [x, y] };
+  }
+  return { atom: resolve(ref) };
+}
+
+// 一根成对箭头的效果：bonds = [[原子, 原子, ±1]]，nb = [[原子, ±2]]（非键电子变化）。写法有歧义或不成立 → 抛错。
+function pairEffect(src, dst) {
+  if (src.atom) {
+    const S = src.atom;
+    let X;
+    if (dst.atom) {
+      X = dst.atom;
+      if (same(S, X)) throw new ChemError(`孤对电子箭头从 ${S.ref} 出发又指回 ${S.ref}`);
+    } else {
+      const [Y, Z] = dst.bond;
+      if (same(S, Y)) X = Z;
+      else if (same(S, Z)) X = Y;
+      else throw new ChemError(`孤对电子从 ${S.ref} 出发，只能形成以 ${S.ref} 为一端的键；指向的键 ${Y.ref}–${Z.ref} 不含它。成新键请写 to: "X" 或 to: ["${S.ref}", "X"]`);
+    }
+    return { bonds: [[S, X, +1]], nb: [[S, -2]] };
+  }
+  const [A, B] = src.bond;
+  if (dst.atom) {
+    const X = dst.atom;
+    if (same(X, A) || same(X, B)) return { bonds: [[A, B, -1]], nb: [[X, +2]], hetero: { bond: [A, B], to: X, other: same(X, A) ? B : A } };
+    throw new ChemError(`键 ${A.ref}–${B.ref} → 原子 ${X.ref} 有歧义：看不出键的哪一端与 ${X.ref} 成新键（本库不按画面远近猜）。请指向新键的位置：to: ["${A.ref}", "${X.ref}"]（${A.ref} 与 ${X.ref} 成键）或 to: ["${B.ref}", "${X.ref}"]——先写源键中与 X 成新键的那一端，再写 X`);
+  }
+  const [Y, Z] = dst.bond, inSrc = W => same(W, A) || same(W, B);
+  if (inSrc(Y) && inSrc(Z)) throw new ChemError(`箭头从键 ${A.ref}–${B.ref} 出发又指回同一根键`);
+  if (!inSrc(Y) && !inSrc(Z)) throw new ChemError(`键 ${A.ref}–${B.ref} 的电子只能挪到与它共用一个原子的位置；指向的键 ${Y.ref}–${Z.ref} 与它没有公共原子。写成 to: ["${A.ref}", "X"] 或 to: ["${B.ref}", "X"]`);
+  const P = inSrc(Y) ? Y : Z, X = inSrc(Y) ? Z : Y;
+  return { bonds: [[A, B, -1], [P, X, +1]], nb: [] };
+}
+
+// 物种里没有声明的自由基（单电子）原子下标
+function undeclaredRadicals(mol) {
+  const out = new Map();
+  mol.atoms.forEach((a, i) => { const e = atomElectrons(mol, i); if (!e.metal && e.unpaired && a.radical == null) out.set(i, e.unpaired); });
+  return out;
+}
+
+// 绘图参数是否会算出非有限坐标（分子对象的 x / y、at、rotate、bondLength）
+function drawProblem(s) {
+  const m = molOf(s);
+  if (m && typeof m === 'object' && Array.isArray(m.atoms)) {
+    for (let k = 0; k < m.atoms.length; k++) {
+      const a = m.atoms[k] || {};
+      for (const c of ['x', 'y']) if (a[c] != null && !finite(a[c])) return `物种 ${s.id} 第 ${k} 个原子的坐标 ${c} = ${JSON.stringify(a[c])} 不是有限数`;
+    }
+  }
+  if (s.at != null && !(Array.isArray(s.at) && s.at.length === 2 && s.at.every(finite))) return `物种 ${s.id} 的 at 应为 [x, y] 两个数，收到 ${JSON.stringify(s.at)}`;
+  if (s.rotate != null && !finite(s.rotate)) return `物种 ${s.id} 的 rotate 应为角度数值，收到 ${JSON.stringify(s.rotate)}`;
+  return null;
+}
+
+function verifyFrame(spec, f, fi, opts, add) {
+  const out = { index: fi, title: f.title || `第 ${fi + 1} 帧`, species: [], hidden: [], svg: '', arrows: [], error: null };
+  // 1. 解析：只要分子图
+  const mols = [];
+  f.species.forEach((s, k) => {
+    try { mols[k] = toMol(molOf(s)); } catch (e) { add(`物种 ${s.id} 解析`, false, e.message, 'error', fi); }
+  });
+  const parsed = f.species.every((s, k) => mols[k]);
+  // 2. 逐物种电子账
+  const radicalsExpected = hasSingle(f) || (fi > 0 && hasSingle(spec.frames[fi - 1]));
+  f.species.forEach((s, k) => {
+    const smiles = typeof molOf(s) === 'string' ? molOf(s) : null;
+    if (!mols[k]) { out.species.push({ id: s.id, label: s.label || '', smiles, formula: '', charge: 0, display: '（无法解析）', mw: null, issues: [] }); return; }
+    const a = analyze(mols[k]);
+    out.species.push({ id: s.id, label: s.label || '', smiles, formula: a.formula, charge: a.charge, display: a.display, mw: a.molecularWeight, issues: a.issues });
+    const errs = a.issues.filter(x => x.level === 'error');
+    add(`物种 ${s.id} 电子账`, !errs.length, errs.length ? errs.map(x => x.msg).join('；') : `${a.display}，价层与电荷无误`, errs.length ? 'error' : 'pass', fi);
+    const rad = undeclaredRadicals(mols[k]);
+    // 未声明自由基由下面按帧判断，不重复报
+    a.issues.filter(x => x.level === 'warning' && !rad.has(x.atom)).forEach(x => add(`物种 ${s.id}`, false, x.msg, 'warning', fi));
+    if (!radicalsExpected) for (const [i, n] of rad) add(`物种 ${s.id} 自由基`, false, `${atomName(mols[k], i)} 有 ${n} 个单电子（自由基），但本帧和上一帧都没有单电子箭头（kind: "single"）。成对弯箭头不会产生自由基：多半是电荷或氢数写漏了；确实是自由基就用单电子箭头画出它的来历`, 'warning', fi);
+  });
+  if (parsed) {
+    // 3. 同一帧映射号不重复（否则 物种:映射号 与逐原子对照都有歧义）
+    const seen = new Map();
+    f.species.forEach((s, k) => mols[k].atoms.forEach(a => { if (a.map != null) { if (!seen.has(a.map)) seen.set(a.map, []); seen.get(a.map).push(String(s.id)); } }));
+    const dups = [...seen].filter(([, v]) => v.length > 1);
+    if (dups.length) add(`第 ${fi + 1} 帧映射号`, false, dups.map(([m, v]) => `映射号 ${m} 出现了 ${v.length} 次（${[...new Set(v)].join('、')}）`).join('；') + '；同一帧里一个映射号只能标一个原子', 'error', fi);
+    out.dupMaps = dups.length > 0;
+    // 4. 箭头：先读引用，再查出发点，最后解读去向
+    const resolve = frameResolver(f, mols);
+    const arrows = asList(f.arrows).map((ar, k) => {
+      try {
+        if (!ar || typeof ar !== 'object' || Array.isArray(ar)) throw new ChemError('箭头应为对象 { from, to }');
+        const kind = ar.kind ?? 'pair';
+        if (!KINDS.includes(kind)) throw new ChemError(`kind 只能是 "pair"（默认，一对电子）或 "single"（单电子），收到 ${JSON.stringify(ar.kind)}`);
+        if (ar.from == null) throw new ChemError('箭头缺少 from');
+        if (ar.to == null) throw new ChemError('箭头缺少 to');
+        return { k, ar, kind, src: readEnd(ar.from, resolve, 'from'), dst: readEnd(ar.to, resolve, 'to') };
+      } catch (e) { add(`箭头 ${k + 1}`, false, e.message, 'error', fi); return { k, ar, bad: true, unresolved: true }; }
+    });
+    const demand = new Map(); // 出发的原子 / 键 → 箭头要拿走的电子数
+    for (const p of arrows) if (!p.bad) { const d = p.src.atom ? atomKey(p.src.atom) : bondKey(p.src.bond); demand.set(d, (demand.get(d) || 0) + (p.kind === 'single' ? 1 : 2)); }
+    for (const p of arrows) {
+      if (p.bad) continue;
+      const nm = `箭头 ${p.k + 1}`;
+      if (p.src.bond) {
+        const [x, y] = p.src.bond, order = bondOrder(x, y), need = demand.get(bondKey(p.src.bond));
+        if (!order) { add(nm + ' 出发的键', false, `${x.ref} 与 ${y.ref} 之间没有键`, 'error', fi); p.bad = true; }
+        else if (2 * order < need) { add(nm + ' 出发的键', false, `${x.ref}–${y.ref} 键级 ${order}（${2 * order} 个成键电子），但从它出发的箭头要拿走 ${need} 个`, 'error', fi); p.bad = true; }
+        else add(nm + ' 出发的键', true, `${x.ref}–${y.ref} 键存在`, 'pass', fi);
+        // 小写芳香 SMILES 的双键位置由凯库勒化程序决定，换个写法就可能挪位：推 π 电子的环要写成凯库勒式
+        if (order && bondOf(x, y).aromatic) add(nm + ' 芳香键', false, `${x.ref}–${y.ref} 来自小写芳香 SMILES，单 / 双键位置是程序排的（这里是 ${order} 级），换个写法可能变；箭头要推这个环的电子时，请把它写成凯库勒式（大写原子 + 显式 =）`, 'warning', fi);
+      } else {
+        const S = p.src.atom, e = atomElectrons(S.mol, S.i), need = demand.get(atomKey(S)), one = p.kind === 'single' ? 1 : 2;
+        const ok = e.metal || e.nonbonding >= need;
+        const detail = e.metal ? `${S.ref}（${S.el}，金属）给出电子`
+          : ok ? `${S.ref}（${S.el}）有 ${e.nonbonding} 个非键电子`
+            : e.nonbonding >= one ? `${S.ref}（${S.el}）只有 ${e.nonbonding} 个非键电子，但从它出发的箭头要拿走 ${need} 个`
+              : `${S.ref}（${S.el}）没有可给出的${p.kind === 'single' ? '单电子' : '孤对电子'}`;
+        add(nm + ' 出发的电子', ok, detail, ok ? 'pass' : 'error', fi);
+        if (!ok) p.bad = true;
+      }
+      if (p.kind === 'pair') {
+        try { p.effect = pairEffect(p.src, p.dst); } catch (e) { add(nm + ' 的去向', false, e.message, 'error', fi); p.bad = true; }
+      }
+    }
+    out.arrowInfo = arrows.map(p => ({ kind: p.kind, bad: !!p.bad, resolved: !p.unresolved, effect: p.effect || null }));
+    out.mols = mols;
+  }
+  // 5. 不画但参与守恒的物种
+  out.hiddenMols = [];
+  asList(f.hidden).forEach((h, k) => {
+    try {
+      const m = toMol(molOf(h));
+      out.hiddenMols.push(m);
+      out.hidden.push({ label: (h && h.label) || '', display: analyze(m).display });
+    } catch (e) { add(`隐藏物种 ${k + 1}`, false, e.message, 'error', fi); out.hiddenBroken = true; }
+  });
+  // 6. 绘图（与核验结论无关，但画不出来 / 坐标非有限也算错误）
+  if (!parsed) { out.error = '有物种无法解析，本帧未绘制'; return out; }
+  const L = f.bondLength || spec.bondLength || opts.bondLength || 38;
+  const problem = f.species.map(drawProblem).find(Boolean) || (finite(L) && +L > 0 ? null : `bondLength 应为正数，收到 ${JSON.stringify(L)}`);
+  if (problem) { out.error = problem; add('绘制', false, problem, 'error', fi); return out; }
+  // 引用都找得到的箭头照画（哪怕写法有错，图上也能看到错在哪）；引用不存在的箭头画不出来，只在核验里报错
+  const drawable = asList(f.arrows).filter((ar, k) => out.arrowInfo[k].resolved);
+  try {
+    const sc = scene(f.species.map(s => ({ ...s, mol: molOf(s) })), drawable, { highlight: f.highlight || spec.highlight, lonePairs: f.lonePairs ?? spec.lonePairs, showMaps: opts.showMaps ?? spec.showMaps, title: f.title, bondLength: +L });
+    if (svgHasBadNumbers(sc.svg)) { out.error = '图形坐标出现 NaN / Infinity（检查 mol 对象的 x / y、at、rotate 是否为数字）'; add('绘制', false, out.error, 'error', fi); }
+    else out.svg = sc.svg;
+  } catch (e) {
+    out.error = e.message;
+    add('绘制', false, e.message, 'error', fi);
+  }
+  return out;
+}
+
+// 一帧里带映射号的原子：映射号 → { el, nb, bo（含氢的键级和）, h, bonds: 映射号 → 键级 }
+function atomTable(mols) {
+  const t = new Map();
+  for (const mol of mols) mol.atoms.forEach((a, i) => {
+    if (a.map == null) return;
+    const e = atomElectrons(mol, i), bonds = new Map();
+    for (const b of mol.bonds) {
+      const j = b.a === i ? b.b : b.b === i ? b.a : -1;
+      if (j >= 0 && mol.atoms[j].map != null) bonds.set(mol.atoms[j].map, b.order);
+    }
+    t.set(a.map, { el: a.el, metal: !!e.metal, nb: e.nonbonding, bo: e.bondOrder, h: a.h || 0, bonds });
+  });
+  return t;
+}
+
+// 按箭头推出的变化与下一帧实际的变化逐项对照。effects 为空 = 预期什么都不变。
+function ledger(ta, tb, effects) {
+  const both = m => ta.has(m) && tb.has(m) && ta.get(m).el === tb.get(m).el;
+  const predB = new Map(), predN = new Map(), hetero = [];
+  let unknown = 0;
+  for (const eff of effects) {
+    const atoms = [...eff.bonds.flatMap(b => [b[0], b[1]]), ...eff.nb.map(n => n[0])];
+    if (atoms.some(x => x.map == null)) { unknown++; continue; }
+    for (const [x, y, d] of eff.bonds) predB.set(key(x.map, y.map), (predB.get(key(x.map, y.map)) || 0) + d);
+    for (const [x, d] of eff.nb) predN.set(x.map, (predN.get(x.map) || 0) + d);
+    if (eff.hetero) hetero.push(eff.hetero);
+  }
+  const bad = [], good = [], moved = [];
+  const desc = k => { const [x, y] = k.split('-').map(Number); return `${ta.get(x).el}${x}–${ta.get(y).el}${y}`; };
+  // (a) 映射原子之间的键级：先按箭头顺序，再补上箭头没提到、实际却变了的键（按映射号排序，与 SMILES 写法无关）
+  const changed = new Set();
+  for (const [t1, t2] of [[ta, tb], [tb, ta]]) for (const [m, x] of t1) for (const [y, o] of x.bonds) if ((t2.get(m)?.bonds.get(y) || 0) !== o) changed.add(key(m, y));
+  const byNum = (p, q) => { const [a1, b1] = p.split('-').map(Number), [a2, b2] = q.split('-').map(Number); return a1 - a2 || b1 - b2; };
+  for (const k of [...predB.keys(), ...[...changed].filter(k => !predB.has(k)).sort(byNum)]) {
+    const [x, y] = k.split('-').map(Number);
+    if (!both(x) || !both(y)) continue;
+    const actual = (tb.get(x).bonds.get(y) || 0) - (ta.get(x).bonds.get(y) || 0), want = predB.get(k) || 0;
+    if (actual !== want) bad.push(`${desc(k)}：箭头推出键级 ${sgn(want)}，下一帧画的是 ${sgn(actual)}`);
+    else if (want) good.push(`${desc(k)} ${sgn(want)}`);
+  }
+  if (unknown) return { bad, good, moved, unknown };
+  // (b) 非键电子：电子对落在哪个原子上；(c) 与未编号原子 / 隐含氢之间的键
+  const dnb = new Map();
+  for (const m of [...ta.keys()].sort((p, q) => p - q)) {
+    if (!both(m)) continue;
+    const x = ta.get(m), y = tb.get(m), nm = `${x.el}${m}`;
+    if (!x.metal && !y.metal) {
+      const actual = y.nb - x.nb, want = predN.get(m) || 0;
+      dnb.set(m, actual);
+      if (actual !== want) bad.push(`${nm}：箭头推出非键电子 ${sgn(want)}，下一帧是 ${sgn(actual)}（${x.nb} → ${y.nb}）`);
+      else if (want) moved.push(`${nm} ${sgn(want)}`);
+    }
+    let explained = 0;
+    for (const p of new Set([...x.bonds.keys(), ...y.bonds.keys()])) if (both(p)) explained += (y.bonds.get(p) || 0) - (x.bonds.get(p) || 0);
+    for (const [k, d] of predB) { const [u, v] = k.split('-').map(Number), p = u === m ? v : v === m ? u : null; if (p != null && !both(p)) explained += d; }
+    const rest = (y.bo - x.bo) - explained;
+    if (rest) bad.push(`${nm}：与未编号原子 / 隐含氢之间的键级和变了 ${sgn(rest)}${x.h !== y.h ? `（氢数 ${x.h} → ${y.h}）` : ''}，箭头没有交代；参与成键 / 断键的原子都要编映射号，转移的 H 写成显式 [H:n] 并画出箭头`);
+  }
+  // 提示：异裂箭头指反了 / 成对箭头却出现了奇数电子变化
+  for (const h of hetero) {
+    const X = h.to.map, Y = h.other.map;
+    if (!dnb.has(X) || !dnb.has(Y)) continue;
+    const pX = predN.get(X) || 0, pY = predN.get(Y) || 0;
+    if (pX - dnb.get(X) === 2 && dnb.get(Y) - pY === 2) bad.push(`提示：箭头 ${h.bond[0].ref}–${h.bond[1].ref} → ${h.to.ref} 把成键电子给了 ${h.to.ref}，但下一帧这对电子落在 ${h.other.ref} 上——箭头应指向 ${h.other.ref}`);
+  }
+  if ([...dnb].some(([m, d]) => d % 2 && d !== (predN.get(m) || 0))) bad.push('提示：下一帧有原子的非键电子变了奇数个（出现自由基），成对弯箭头只会成对地移动电子；均裂请画两根 kind: "single" 箭头');
+  return { bad, good, moved, unknown };
+}
+
+function verifyStep(spec, frames, i, add) {
+  const A = frames[i], B = frames[i + 1], fA = spec.frames[i], fB = spec.frames[i + 1];
+  if (!A.mols || !B.mols) return;
+  if (fB.conserve !== false && !A.hiddenBroken && !B.hiddenBroken) {
+    const name = `第 ${i + 1} → ${i + 2} 帧守恒`;
+    try {
+      const enter = asList(fB.enter).map(molOf), exit = asList(fB.exit).map(molOf);
+      const bal = checkBalance([...A.mols, ...A.hiddenMols, ...enter], [...B.mols, ...B.hiddenMols, ...exit]);
+      const errs = bal.issues.filter(x => x.level === 'error');
+      add(name, !errs.length, errs.length ? errs.map(x => x.msg).join('；') : `${bal.left.formula}，电荷 ${bal.left.charge}，电子 ${bal.left.electrons}`, errs.length ? 'error' : 'pass', i + 1);
+    } catch (e) { add(name, false, `enter / exit 里有物种无法解析：${e.message}`, 'error', i + 1); }
+  }
+  const ta = atomTable(A.mols), tb = atomTable(B.mols);
+  for (const [m, x] of ta) if (tb.has(m) && tb.get(m).el !== x.el) add(`映射号 ${m}`, false, `第 ${i + 1} 帧是 ${x.el}，第 ${i + 2} 帧变成 ${tb.get(m).el}`, 'error', i + 1);
+  if (fA.checkArrows === false || A.dupMaps || B.dupMaps) return;
+  const name = `第 ${i + 1} → ${i + 2} 帧弯箭头电子账`, info = A.arrowInfo || [];
+  if (!info.length) {
+    const r = ledger(ta, tb, []);
+    if (r.bad.length) add(name, false, `第 ${i + 1} 帧没有画弯箭头，但到第 ${i + 2} 帧映射原子变了：${r.bad.join('；')}。补上弯箭头；若这一步确实不需要箭头（如只换了共振式），在第 ${i + 1} 帧写 checkArrows: false 并在 caption 里说明`, 'warning', i);
+    return;
+  }
+  if (info.some(x => x.kind === 'single')) { add(`第 ${i + 1} 帧箭头`, true, '含单电子箭头（kind: "single"），本步不做键级与电子去向推算', 'pass', i); return; }
+  if (info.some(x => x.bad)) return; // 箭头本身有错，上面已逐根报过
+  const r = ledger(ta, tb, info.map(x => x.effect));
+  if (r.bad.length) add(name, false, r.bad.join('；'), 'error', i);
+  else {
+    const parts = [r.good.length ? '键级变化与箭头一致：' + r.good.join('，') : '映射原子之间没有键级变化'];
+    if (!r.unknown) parts.push(r.moved.length ? '电子对去向一致：' + r.moved.join('，') : '映射原子的非键电子都没变');
+    add(name, true, parts.join('；'), 'pass', i);
+  }
+  if (r.unknown) add(`第 ${i + 1} 帧箭头`, false, `${r.unknown} 根箭头涉及没有映射号的原子，未参与键级推算，本步也不核对电子对去向；给这些原子加映射号（如 [OH:3]、[H:9]）即可核验`, 'warning', i);
+}
+
+function verifyMechanism(spec, opts = {}) {
+  const checks = [];
+  const add = (name, ok, detail = '', level = ok ? 'pass' : 'error', frame = null) => checks.push({ name, ok: !!ok, level, detail: String(detail), frame });
+  const specErrs = validateSpec(spec);
+  if (specErrs.length) {
+    specErrs.forEach(e => add('规格格式', false, e));
+    return { ok: false, checks, frames: [], summary: summarize(checks) };
+  }
+  const frames = spec.frames.map((f, fi) => verifyFrame(spec, f, fi, opts, add));
+  for (let i = 0; i + 1 < frames.length; i++) verifyStep(spec, frames, i, add);
+  frames.forEach(f => { for (const k of ['mols', 'hiddenMols', 'arrowInfo', 'dupMaps', 'hiddenBroken']) delete f[k]; });
+  const summary = summarize(checks);
+  return { ok: summary.errors === 0, checks, frames, summary };
+}
+
+function summarize(checks) {
+  return {
+    total: checks.length,
+    passed: checks.filter(c => c.ok).length,
+    errors: checks.filter(c => !c.ok && c.level === 'error').length,
+    warnings: checks.filter(c => !c.ok && c.level === 'warning').length,
+  };
+}
+
+// ── core/page.js ──
+// 机理规格 + 核验结果 → 单文件 HTML（无任何在线资源，浅色 / 深色自适应，可离线打开）。
+
+const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// 说明文字：转义后只放行 **粗体**、`代码` 和换行
+const rich = s => escHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+const safeUrl = u => (/^https?:\/\//i.test(String(u || '')) ? escHtml(u) : '');
+
+const CSS = `
+:root{--paper:#f6f5f1;--surface:#fff;--surface-2:#efede7;--ink:#1c1e22;--ink-soft:#5c6068;--rule:#dbd7cc;--accent:#c23b28;--wash:#f6e3de;--link:#2a66ad;--arrow:#e24b4a;--ok:#1f7a4d;--warn:#a5640b;--bad:#c23b28;
+--p-fill:#eeedfe;--p-line:#534ab7;--t-fill:#e1f5ee;--t-line:#0f6e56;--a-fill:#fdf1d8;--a-line:#a5640b;--b-fill:#e3eefc;--b-line:#2a66ad;
+--display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,"Times New Roman","STSong","SimSun",serif;
+--body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,"Liberation Mono",Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#111316;--surface:#181b20;--surface-2:#1f2329;--ink:#e9e7e2;--ink-soft:#9ca1a9;--rule:#2c3138;--accent:#ff7b62;--wash:#2f1a16;--link:#6ea8ff;--arrow:#ff6b66;--ok:#5dcaa5;--warn:#f0b45a;--bad:#ff7b62;
+--p-fill:#3c3489;--p-line:#afa9ec;--t-fill:#085041;--t-line:#5dcaa5;--a-fill:#4a3510;--a-line:#f0b45a;--b-fill:#173459;--b-line:#6ea8ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding-inline:16px}
+header{padding-block:44px 28px;border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin:0 0 22px}
+.brand a{color:inherit;text-decoration:none}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5.5vw,42px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.en{color:var(--ink-soft);font-size:14px;margin:0 0 14px}
+header p.sum{color:var(--ink-soft);max-width:66ch;margin:0}
+.badge{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:3px 12px;margin-top:18px}
+.badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}
+main{padding-block:26px 10px}
+h2{font-family:var(--display);font-weight:600;font-size:22px;margin:40px 0 12px}
+.viewer{background:var(--surface);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--rule);background:var(--surface-2)}
+.bar button{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:6px;padding:4px 12px;cursor:pointer;min-height:32px}
+.bar button[aria-current=step]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.bar button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.bar .sp{flex:1}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pills button{min-width:32px;padding:4px 8px}
+.frame{padding:18px 20px 22px;border-top:1px solid var(--rule)}
+.frame:first-of-type{border-top:0}
+.js .frame{display:none;border-top:0}.js .frame.on{display:block}
+.ft{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 6px}
+.ft h3{font-family:var(--display);font-size:19px;font-weight:600;margin:0}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--accent);background:var(--wash);padding:2px 8px;border-radius:4px}
+.fig{overflow-x:auto;padding:8px 0;text-align:center}
+.fig svg{max-width:100%;height:auto}
+.cap{margin:6px 0 0;max-width:72ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{font-size:12px;font-family:var(--mono);background:var(--surface-2);border:1px solid var(--rule);border-radius:4px;padding:1px 8px}
+.chips li.hid{border-style:dashed}
+details.chk{margin-top:12px;font-size:13px}
+details.chk summary{cursor:pointer;color:var(--ink-soft)}
+ul.cl{list-style:none;padding:0;margin:8px 0 0}
+ul.cl li{padding:3px 0 3px 24px;position:relative;border-bottom:1px dashed var(--rule)}
+ul.cl li::before{position:absolute;left:4px;font-weight:700}
+ul.cl li.pass::before{content:"✓";color:var(--ok)}ul.cl li.error::before{content:"✗";color:var(--bad)}ul.cl li.warning::before{content:"!";color:var(--warn)}
+ul.cl b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface)}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+.tw{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink-soft)}
+.legend li{display:inline-flex;gap:6px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--p-fill);border:1px solid var(--p-line)}
+.sa{display:inline-block;width:20px;border-top:2px solid var(--arrow)}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:0 4px;border-radius:3px}
+ol.refs{padding-left:22px;font-size:13.5px}
+a{color:var(--link)}
+footer{border-top:1px solid var(--rule);margin-top:44px;padding-block:20px 44px;font-size:12px;color:var(--ink-soft)}
+@media print{.bar{display:none}.js .frame{display:block;break-inside:avoid}}
+`;
+
+const APP = `
+(function(){
+  document.documentElement.classList.add('js');
+  var fs=[].slice.call(document.querySelectorAll('.frame')),pills=[].slice.call(document.querySelectorAll('.pills button')),n=fs.length,i=0;
+  var cnt=document.getElementById('cnt');
+  function go(k){i=Math.max(0,Math.min(n-1,k));fs.forEach(function(f,j){f.classList.toggle('on',j===i)});pills.forEach(function(p,j){if(j===i)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')});if(cnt)cnt.textContent=(i+1)+' / '+n;try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  pills.forEach(function(p,j){p.onclick=function(){go(j)}});
+  document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+  var m=location.hash.match(/^#s(\\d+)$/);go(m?+m[1]-1:0);
+})();
+`;
+
+// 页面自己再查一遍要嵌进去的图：报告可能是外部传进来的（opts.report），不能只信 report.ok
+function pageProblems(spec, report) {
+  const out = [];
+  const n = Array.isArray(spec && spec.frames) ? spec.frames.length : 0;
+  if (!Array.isArray(report.frames) || report.frames.length !== n) out.push(`核验报告有 ${Array.isArray(report.frames) ? report.frames.length : 0} 帧，规格有 ${n} 帧，对不上`);
+  (report.frames || []).forEach((fr, i) => {
+    if (fr.error) out.push(`第 ${i + 1} 帧绘制失败：${fr.error}`);
+    else if (!fr.svg) out.push(`第 ${i + 1} 帧没有图`);
+    else if (svgHasBadNumbers(fr.svg)) out.push(`第 ${i + 1} 帧的图形坐标出现 NaN / Infinity`);
+  });
+  return out;
+}
+
+function buildPage(spec, opts = {}) {
+  const report = opts.report || verifyMechanism(spec);
+  const s = report.summary;
+  const problems = pageProblems(spec, report);
+  const passed = !!report.ok && !problems.length;
+  const byFrame = i => report.checks.filter(c => c.frame === i);
+  const frames = report.frames.map((fr, i) => {
+    const f = (spec.frames && spec.frames[i]) || {}, layer = f.layer || 'schematic';
+    const chips = (fr.species || []).map(sp => `<li title="${escHtml(sp.label)}">${escHtml(sp.id)} · ${escHtml(sp.display)}</li>`).join('') +
+      (fr.hidden || []).map(h => `<li class="hid" title="未画出，参与守恒">${escHtml(h.label || '未画出')} · ${escHtml(h.display)}</li>`).join('');
+    const cl = byFrame(i).map(c => `<li class="${c.ok ? 'pass' : c.level}"><b>${escHtml(c.name)}</b>：${escHtml(c.detail)}</li>`).join('');
+    return `<section class="frame" id="frame-${i + 1}" aria-label="${escHtml(fr.title)}">
+<div class="ft"><h3>${i + 1}. ${escHtml(fr.title)}</h3><span class="tag">${escHtml(LAYERS[layer] || layer)}</span></div>
+<div class="fig">${fr.svg && !fr.error && !svgHasBadNumbers(fr.svg) ? fr.svg : `<p>绘制失败：${escHtml(fr.error || '图形坐标无效')}</p>`}</div>
+${f.caption ? `<p class="cap">${rich(f.caption)}</p>` : ''}
+<ul class="chips">${chips}</ul>
+${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.ok).length} / ${byFrame(i).length}）</summary><ul class="cl">${cl}</ul></details>` : ''}
+</section>`;
+  }).join('\n');
+  const pills = report.frames.map((fr, i) => `<button type="button" title="${escHtml(fr.title)}">${i + 1}</button>`).join('');
+  const gl = (spec.glossary || []).length ? `<h2>术语表 Glossary</h2><div class="tw"><table><thead><tr><th>中文</th><th>English</th><th>说明</th></tr></thead><tbody>${spec.glossary.map(g => `<tr><td>${escHtml(g.zh)}</td><td>${escHtml(g.en)}</td><td>${rich(g.note || '')}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const refs = (spec.references || []).length ? `<h2>参考文献</h2><ol class="refs">${spec.references.map(r => {
+    const t = typeof r === 'string' ? { text: r } : r, u = safeUrl(t.url);
+    return `<li>${escHtml(t.text)}${u ? ` <a href="${u}" rel="noopener">${u}</a>` : ''}</li>`;
+  }).join('')}</ol>` : '';
+  const allChecks = report.checks;
+  const pageBad = problems.length ? `<p><b style="color:var(--bad)">页面检查未通过：</b>${problems.map(escHtml).join('；')}</p>` : '';
+  const table = `<h2>核验汇总</h2><p>${s.passed} / ${s.total} 项通过${s.errors ? `，<b style="color:var(--bad)">${s.errors} 项错误</b>` : ''}${s.warnings ? `，${s.warnings} 项提醒` : ''}。每个结构都由脚本从同一份数据重新读取：逐原子算非键电子与价层、补齐隐含氢算分子式、核对相邻两帧的元素 / 电荷 / 电子守恒，并按弯箭头推算下一帧键级的增减和每对电子落在哪个原子上（只读分子图，不受版面翻转 / 旋转影响）。</p>${pageBad}
+<div class="tw"><table><thead><tr><th>帧</th><th>项目</th><th>结果</th></tr></thead><tbody>${allChecks.map(c => `<tr><td>${c.frame == null ? '—' : c.frame + 1}</td><td>${escHtml(c.name)}</td><td style="color:var(${c.ok ? '--ok' : c.level === 'warning' ? '--warn' : '--bad'})">${c.ok ? '✓' : c.level === 'warning' ? '!' : '✗'} ${escHtml(c.detail)}</td></tr>`).join('')}</tbody></table></div>`;
+  const data = JSON.stringify({ spec, ok: passed, summary: s, checks: report.checks, pageProblems: problems }).replace(/</g, '\\u003c');
+  const home = opts.homeUrl ? `<a href="${escHtml(opts.homeUrl)}">ORGANIC CHEMISTRY GRAPH</a>` : 'ORGANIC CHEMISTRY GRAPH';
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="organic-chemistry-graph">
+<meta name="description" content="${escHtml(spec.summary || spec.title)}">
+<title>${escHtml(spec.title)}｜有机化学图解</title>
+<style>${CSS}</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="brand">${home}</p>
+<h1>${escHtml(spec.title)}</h1>
+${spec.title_en ? `<p class="en">${escHtml(spec.title_en)}</p>` : ''}
+${spec.summary ? `<p class="sum">${rich(spec.summary)}</p>` : ''}
+<span class="badge ${passed ? 'ok' : 'bad'}">${passed ? '✓ 核验通过' : '✗ 核验未通过'} · ${s.passed}/${s.total}</span>
+<ul class="legend"><li><span class="sa"></span>弯箭头：一对电子的流向</li><li><span class="sw"></span>彩色圈：被追踪的原子（原子映射号）</li><li>⊕ ⊖ 形式电荷 · 成对小点 = 孤对电子 · 单点 = 单电子</li></ul>
+</div></header>
+<main class="wrap">
+<div class="viewer">
+<div class="bar"><button type="button" id="prev" aria-label="上一帧">←</button><div class="pills">${pills}</div><span class="sp"></span><span id="cnt" style="font-family:var(--mono);font-size:12px;color:var(--ink-soft)"></span><button type="button" id="next" aria-label="下一帧">→</button></div>
+${frames || '<div class="frame"><p>没有可显示的帧：规格未通过格式检查，见下方核验汇总。</p></div>'}
+</div>
+${spec.notes ? `<h2>要点</h2><p>${rich(spec.notes)}</p>` : ''}
+${gl}
+${table}
+${refs}
+</main>
+<footer><div class="wrap">由 Organic Chemistry Graph 机理引擎生成 · 单文件，无在线资源 · 分层：${Object.values(LAYERS).join(' / ')}</div></footer>
+<script type="application/json" id="ocg-data">${data}<${'/'}script>
+<script>${APP}<${'/'}script>
+</body>
+</html>`;
+}
+
+// 本库规则：拒绝任何在线资源（<a href> 参考文献除外）
+function externalResources(html) {
+  return [...html.matchAll(/<(?:script|link|img|source|iframe|video|audio|embed|object)\b[^>]*\b(?:src|href|data)="(https?:[^"]+)"|url\(\s*["']?(https?:[^)"']+)|@import\s+["']?(https?:[^"';]+)/g)].map(m => m[1] || m[2] || m[3]);
+}
+
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var EX=[['邻甲氧基苯甲酸','COc1ccccc1C(=O)O'],['环己基苯','C1CCCCC1c1ccccc1'],['硝基苯','[O-][N+](=O)c1ccccc1'],['叔丁基正离子','C[C+](C)C'],['甲基自由基','[CH3]'],['重氮甲烷','C=[N+]=[N-]'],['吡啶','c1ccncc1'],['四面体中间体','C[C:1]([OH:3])([O:2][H:9])[O+:4]([H:6])CC'],['RuO₄','O=[Ru](=O)(=O)=O']];
-  EX.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e[0];b.onclick=function(){$('smi').value=e[1];$('hl').value=/:\d/.test(e[1])?'1:purple,4:teal':'';run()};$('ex').appendChild(b)});
+  var EX=[
+    ['邻甲氧基苯甲酸','COc1ccccc1C(=O)O'],['阿司匹林','CC(=O)Oc1ccccc1C(=O)O'],['环己基苯','C1CCCCC1c1ccccc1'],
+    ['巴豆醛','CC=CC=O'],['咖啡因','Cn1cnc2c1c(=O)n(C)c(=O)n2C'],['硝基苯','[O-][N+](=O)c1ccccc1'],
+    ['乳酸','CC(O)C(=O)O'],['叔丁基正离子','C[C+](C)C'],['甲基自由基','[CH3]'],['吡啶','c1ccncc1'],
+    ['四面体中间体','C[C:1]([OH:3])([O:2][H:9])[O+:4]([H:6])CC'],['RuO₄','O=[Ru](=O)(=O)=O']
+  ];
+  var exBox=$('ex');
+  if(exBox&&exBox.appendChild){
+    EX.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e[0];b.onclick=function(){$('smi').value=e[1];$('hl').value=/:\d/.test(e[1])?'1:purple,4:teal':'';run()};exBox.appendChild(b)});
+  }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function hl(){var o={};$('hl').value.split(',').forEach(function(p){var a=p.trim().split(':');if(a[0])o[+a[0]]=a[1]||'purple'});return o}
+  function dlFile(name,mime,text){
+    if(typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL)return;
+    var a=document.createElement('a');
+    var url=URL.createObjectURL(new Blob([text],{type:mime}));
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  }
+  var lastSvg='';
   function run(){
     var s=$('smi').value.trim();
     try{
       var svg=renderMolecule(s,{highlight:hl(),lonePairs:$('lp').checked?undefined:false,showMaps:$('mp').checked});
+      lastSvg=standaloneSVG(svg);
       var a=analyze(s);
+      var d=descriptors(s);
       $('fig').innerHTML=svg;
       // 不饱和度与共振式写法无关；图上直接数的“环 + π 键”随画法变，只在两者不同时另列；notes 是引擎对所用约定的说明
       var kv=[['分子式',a.display],['分子量',a.molecularWeight],['单同位素质量',a.monoisotopicMass],['不饱和度',a.unsaturation]];
       if(typeof a.ringsPlusPi==='number'&&a.ringsPlusPi!==a.unsaturation)kv.push(['环 + π 键（按此画法）',a.ringsPlusPi]);
-      kv.push(['电子总数',a.electrons+'（'+(a.electrons%2?'奇':'偶')+'）'],['组分',a.species.map(function(x){return x.display}).join(' + ')]);
+      kv.push(['电子总数',a.electrons+'（'+(a.electrons%2?'奇':'偶')+'）'],['Ertl TPSA',d.tpsa+' Å²'],['Fsp³ / 环数',d.fsp3+' / '+d.ringCount],['组分',a.species.map(function(x){return x.display}).join(' + ')]);
       $('kv').innerHTML=kv.map(function(k){return '<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>'}).join('');
       $('is').innerHTML=a.issues.length?a.issues.map(function(x){return '<li class="'+x.level+'">'+esc(x.msg)+'</li>'}).join(''):'<li class="pass">每个原子的价层与形式电荷都自洽</li>';
       $('nt').innerHTML=(a.notes||[]).map(function(n){return '<li class="info">'+esc(n)+'</li>'}).join('');
-      $('tb').innerHTML='<tr><th>#</th><th>元素</th><th>映射号</th><th>电荷</th><th>H</th><th>孤对</th><th>单电子</th><th>价层电子</th></tr>'+a.atoms.map(function(t){return '<tr><td>'+t.index+'</td><td>'+t.el+'</td><td>'+(t.map==null?'':t.map)+'</td><td>'+t.charge+'</td><td>'+t.h+'</td><td>'+(t.lonePairs==null?'—':t.lonePairs)+'</td><td>'+(t.unpaired||'')+'</td><td>'+(t.shellElectrons==null?'—':t.shellElectrons)+'</td></tr>'}).join('');
-    }catch(e){$('fig').innerHTML='<p class="err">'+esc(e.message)+'</p>';$('kv').innerHTML='';$('is').innerHTML='';$('nt').innerHTML='';$('tb').innerHTML=''}
+      var fgEl=$('fg');
+      if(fgEl){
+        fgEl.innerHTML=d.functionalGroups.length?'<div class="pills">'+d.functionalGroups.map(function(g){return '<span class="pill" title="'+esc(g.en)+'"><b>'+esc(g.zh)+'</b> ×'+g.count+(g.notes&&g.notes.length?' · '+esc(g.notes.join('/')):'')+'</span>'}).join('')+'</div>':'<p class="muted" style="margin-top:8px">未检出特定含杂原子/多重键官能团（饱和烷烃）</p>';
+      }
+      var descEl=$('desc');
+      if(descEl){
+        var st=d.stereocenters;
+        var stTxt=(st.chiralCandidates.length?'潜在手性碳 #'+st.chiralCandidates.join(', #'):'无潜在手性碳')+' · '+(st.ezCandidates.length?st.ezCandidates.length+' 处潜在 E/Z 双键':'无潜在 E/Z 双键');
+        var irHtml=d.irBands.length?'<table><tr><th>波数区间</th><th>归属</th><th>官能团</th><th>峰形与备注</th></tr>'+d.irBands.map(function(b){return '<tr><td><code>'+esc(b.range)+'</code></td><td>'+esc(b.mode)+'</td><td>'+esc(b.group)+'</td><td>'+esc(b.shape+(b.note?'（'+b.note+'）':''))+'</td></tr>'}).join('')+'</table>':'<p class="muted">仅含饱和 C–H / C–C 骨架吸收（~2850–2960 cm⁻¹）。</p>';
+        var pkHtml=d.pkaSites.length?'<table><tr><th>类型</th><th>位点</th><th>水相参考 pKa</th><th>DMSO / 说明</th></tr>'+d.pkaSites.map(function(p){return '<tr><td>'+(p.role==='acid'?'酸':'碱')+'</td><td>'+esc(p.group)+'</td><td>'+esc(p.pkaWater||'—')+'</td><td>'+esc((p.pkaDmso?p.pkaDmso+' · ':'')+(p.note||''))+'</td></tr>'}).join('')+'</table>':'<p class="muted">无典型弱酸或弱碱官能团位点。</p>';
+        descEl.innerHTML='<div class="kv"><div><b>HBD / HBA</b><span>'+d.hbd+' / '+d.hba+'</span></div><div><b>可旋转键</b><span>'+d.rotatableBonds+'</span></div><div><b>芳香环</b><span>'+d.aromaticRingCount+'</span></div><div><b>立体中心候选</b><span style="font-size:12.5px">'+esc(stTxt)+'</span></div></div><p class="muted" style="margin:8px 0 4px">'+esc(d.irNote)+'</p>'+irHtml+'<p class="muted" style="margin:10px 0 4px">'+esc(d.pkaNote)+'</p>'+pkHtml;
+      }
+      var hybMap=d.hybridization||[];
+      $('tb').innerHTML='<tr><th>#</th><th>元素</th><th>杂化</th><th>映射号</th><th>电荷</th><th>H</th><th>孤对</th><th>单电子</th><th>价层电子</th></tr>'+a.atoms.map(function(t,idx){var hy=hybMap[idx]?hybMap[idx].hybridization:'';return '<tr><td>'+t.index+'</td><td>'+t.el+'</td><td>'+esc(hy||'—')+'</td><td>'+(t.map==null?'':t.map)+'</td><td>'+t.charge+'</td><td>'+t.h+'</td><td>'+(t.lonePairs==null?'—':t.lonePairs)+'</td><td>'+(t.unpaired||'')+'</td><td>'+(t.shellElectrons==null?'—':t.shellElectrons)+'</td></tr>'}).join('');
+    }catch(e){lastSvg='';$('fig').innerHTML='<p class="err">'+esc(e.message)+'</p>';$('kv').innerHTML='';$('is').innerHTML='';$('nt').innerHTML='';$('tb').innerHTML='';if($('fg'))$('fg').innerHTML='';if($('desc'))$('desc').innerHTML=''}
     try{history.replaceState(null,'','#'+encodeURIComponent(s))}catch(e){}
   }
+  var dlsvg=$('dlsvg');
+  if(dlsvg)dlsvg.onclick=function(){if(lastSvg)dlFile('structure.svg','image/svg+xml;charset=utf-8',lastSvg)};
+
+  var RXEX=[
+    ['Fischer 酯化','CC(=O)O.OCC>>CC(=O)OCC.O'],
+    ['¹⁸O 示踪酯化','CC(=O)[18OH].OCC>>CC(=O)OCC.[18OH2]'],
+    ['羟醛缩合','CC=O.CC=O>>CC=CC=O.O'],
+    ['Diels–Alder [4+2]','C=CC=C.C=CC=O>>O=CC1CC=CCC1'],
+    ['烯烃 + HBr','C=CC.Br>>CC(Br)C'],
+    ['苯溴代','c1ccccc1.BrBr>>Brc1ccccc1.Br']
+  ];
+  var rxex=$('rxex');
+  if(rxex&&rxex.appendChild){
+    RXEX.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e[0];b.onclick=function(){$('rx').value=e[1];runRx()};rxex.appendChild(b)});
+  }
   function runRx(){
-    try{var r=checkReaction($('rx').value.trim());
-      $('rxo').innerHTML='<ul class="is"><li class="'+(r.balanced?'pass':'error')+'">'+(r.balanced?'守恒':'不守恒')+'：左 '+esc(r.left.formula)+'（电荷 '+r.left.charge+'，电子 '+r.left.electrons+'） → 右 '+esc(r.right.formula)+'（电荷 '+r.right.charge+'，电子 '+r.right.electrons+'）</li>'+r.issues.map(function(x){return '<li class="'+x.level+'">'+esc(x.msg)+'</li>'}).join('')+'</ul>';
+    try{
+      var raw=$('rx').value.trim();
+      var r=checkReaction(raw);
+      var vis='';
+      try{
+        var p=parseReaction(raw);
+        if(p.left&&p.right){
+          var sL=renderMolecule(p.left,{bondLength:28});
+          var sR=renderMolecule(p.right,{bondLength:28});
+          vis='<div class="rx-vis"><div>'+sL+'</div><div class="rx-arrow">→</div><div>'+sR+'</div></div>';
+        }
+      }catch(e2){}
+      $('rxo').innerHTML='<ul class="is"><li class="'+(r.balanced?'pass':'error')+'">'+(r.balanced?'守恒':'不守恒')+'：左 '+esc(r.left.formula)+'（电荷 '+r.left.charge+'，电子 '+r.left.electrons+'） → 右 '+esc(r.right.formula)+'（电荷 '+r.right.charge+'，电子 '+r.right.electrons+'）</li>'+r.issues.map(function(x){return '<li class="'+x.level+'">'+esc(x.msg)+'</li>'}).join('')+'</ul>'+vis;
     }catch(e){$('rxo').innerHTML='<p class="err">'+esc(e.message)+'</p>'}
   }
+
+  var CMPEX=[
+    ['乙醇 vs 甲醚（官能团异构）','CCO','COC'],
+    ['乙醇 vs 丙醇（同系物）','CCO','CCCO'],
+    ['吡啶两种写法（同物）','c1ccncc1','C1=CC=NC=C1'],
+    ['阿司匹林 vs 水杨酸','CC(=O)Oc1ccccc1C(=O)O','Oc1ccccc1C(=O)O']
+  ];
+  var cmpex=$('cmpex');
+  if(cmpex&&cmpex.appendChild){
+    CMPEX.forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e[0];b.onclick=function(){$('cmpA').value=e[1];$('cmpB').value=e[2];runCmp()};cmpex.appendChild(b)});
+  }
+  function runCmp(){
+    var ca=$('cmpA'),cb=$('cmpB'),co=$('cmpo');
+    if(!ca||!cb||!co)return;
+    try{
+      var c=compareMolecules(ca.value.trim(),cb.value.trim());
+      var addTxt=c.delta.addedGroups.map(function(g){return '+'+g.zh+'('+g.delta+')'}).join('，')||'无';
+      var remTxt=c.delta.removedGroups.map(function(g){return '−'+g.zh+'('+g.delta+')'}).join('，')||'无';
+      co.innerHTML='<div class="kv"><div><b>Morgan Tanimoto</b><span>'+c.tanimoto+'</span></div><div><b>结构关系</b><span style="font-size:13px">'+esc(c.relationship)+'</span></div><div><b>Δ 分子式 / MW</b><span style="font-size:13px">'+esc(c.delta.formulaDiff)+'（'+(c.delta.mwDiff>=0?'+':'')+c.delta.mwDiff+'）</span></div><div><b>Δ TPSA / Ω</b><span>'+(c.delta.tpsaDiff>=0?'+':'')+c.delta.tpsaDiff+' Å² / '+(c.delta.unsaturationDiff>=0?'+':'')+c.delta.unsaturationDiff+'</span></div></div><p class="muted" style="margin:10px 0 0">A（'+esc(c.a.display)+'）：'+esc(c.a.functionalGroups.join('、')||'无')+'<br>B（'+esc(c.b.display)+'）：'+esc(c.b.functionalGroups.join('、')||'无')+'<br>官能团变化：新增 '+esc(addTxt)+'；减少 '+esc(remTxt)+'</p>';
+    }catch(e){co.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+  }
+
+  var SAMPLE_SPECS={
+    hbr:{
+      id:'alkene-hbr-demo',
+      title:'丙烯 + HBr 亲电加成（马氏规则）',
+      highlight:{'1':'purple','2':'teal','4':'amber'},
+      frames:[
+        {title:'π 键质子化',layer:'literature',caption:'C1=C2 进攻 H3，注意写明 to: ["ene:1","hbr:3"]。',species:[{id:'ene',smiles:'[CH2:1]=[CH:2]C',label:'丙烯'},{id:'hbr',smiles:'[H:3][Br:4]',label:'HBr'}],arrows:[{from:['ene:1','ene:2'],to:['ene:1','hbr:3']},{from:['hbr:3','hbr:4'],to:'hbr:4'}]},
+        {title:'Br⁻ 亲核捕获',layer:'literature',caption:'Br4 孤对进攻仲碳正离子 C2。',species:[{id:'cat',smiles:'[H:3][CH2:1][CH+:2]C',label:'仲碳正离子'},{id:'br',smiles:'[Br-:4]',label:'Br⁻'}],arrows:[{from:'br:4',to:'cat:2'}]},
+        {title:'产物：2-溴丙烷',layer:'exact',caption:'得到 Markovnikov 产物。',species:[{id:'prod',smiles:'[H:3][CH2:1][CH:2]([Br:4])C',label:'2-溴丙烷'}]}
+      ]
+    },
+    sn2:{
+      id:'sn2-demo',
+      title:'SN2 亲核取代：HO⁻ + CH₃Br → CH₃OH + Br⁻',
+      highlight:{'1':'purple','2':'teal','3':'amber'},
+      frames:[
+        {title:'背面进攻与协同离去',layer:'literature',caption:'HO⁻ 进攻 C2，同时 C2–Br3 键异裂，电子交给离去基团 Br3。',species:[{id:'oh',smiles:'[OH-:1]',label:'HO⁻'},{id:'mebr',smiles:'[CH3:2][Br:3]',label:'溴甲烷'}],arrows:[{from:'oh:1',to:'mebr:2'},{from:['mebr:2','mebr:3'],to:'mebr:3'}]},
+        {title:'产物：甲醇 + Br⁻',layer:'exact',caption:'构型翻转，电荷守恒。',species:[{id:'meoh',smiles:'[CH3:2][OH:1]',label:'甲醇'},{id:'br',smiles:'[Br-:3]',label:'Br⁻'}]}
+      ]
+    }
+  };
+  var meex=$('meex'),specEl=$('spec'),meIdx=0,lastReport=null,lastSpec=null;
+  if(specEl)specEl.value=JSON.stringify(SAMPLE_SPECS.hbr,null,2);
+  if(meex&&meex.appendChild){
+    [['示例：丙烯 + HBr','hbr'],['示例：SN2 取代','sn2']].forEach(function(e){
+      var b=document.createElement('button');b.type='button';b.textContent=e[0];
+      b.onclick=function(){if(specEl){specEl.value=JSON.stringify(SAMPLE_SPECS[e[1]],null,2);meIdx=0;runMech()}};
+      meex.appendChild(b);
+    });
+  }
+  function renderMechFrame(){
+    var box=$('mecho');
+    if(!box||!lastReport||!lastReport.frames||!lastReport.frames.length)return;
+    var n=lastReport.frames.length;
+    meIdx=Math.max(0,Math.min(n-1,meIdx));
+    var fr=lastReport.frames[meIdx];
+    var pills=lastReport.frames.map(function(_,i){return '<button type="button" data-f="'+i+'" class="'+(i===meIdx?'on':'')+'">'+(i+1)+'</button>'}).join('');
+    var bad=lastReport.checks.filter(function(c){return !c.ok});
+    var chkHtml=bad.length?'<ul class="is">'+bad.map(function(c){return '<li class="'+c.level+'">'+(c.frame!=null?'[帧'+(c.frame+1)+'] ':'')+esc(c.name)+'：'+esc(c.detail)+'</li>'}).join('')+'</ul>':'<ul class="is"><li class="pass">全部 '+lastReport.summary.total+' 项核验通过（0 错误，0 提醒）</li></ul>';
+    box.innerHTML='<div class="bar">'+pills+'<span style="margin-left:auto;font-size:12px;color:var(--ink-soft)">帧 '+(meIdx+1)+' / '+n+'：'+esc(fr.title)+'</span></div><div class="fig">'+(fr.svg||'<p class="err">'+esc(fr.error||'未绘制')+'</p>')+'</div>'+chkHtml;
+    if(box.querySelectorAll)box.querySelectorAll('button[data-f]').forEach(function(btn){btn.onclick=function(){meIdx=+btn.getAttribute('data-f');renderMechFrame()}});
+  }
+  function runMech(){
+    if(!specEl||!$('mecho'))return;
+    try{
+      var s=JSON.parse(specEl.value);
+      var r=verifyMechanism(s);
+      lastSpec=s;lastReport=r;
+      if($('mestatus'))$('mestatus').textContent=(r.ok?'✓ 核验通过':'✗ 核验未通过')+' · '+r.summary.passed+'/'+r.summary.total+'（错 '+r.summary.errors+' / 醒 '+r.summary.warnings+'）';
+      renderMechFrame();
+    }catch(e){
+      lastSpec=null;lastReport=null;
+      if($('mestatus'))$('mestatus').textContent='JSON 或规格错误';
+      $('mecho').innerHTML='<p class="err">'+esc(e.message)+'</p>';
+    }
+  }
+  if($('runmech'))$('runmech').onclick=runMech;
+  if($('dlhtml'))$('dlhtml').onclick=function(){
+    runMech();
+    if(!lastSpec||!lastReport)return;
+    var html=buildPage(lastSpec,{report:lastReport});
+    var name=((lastSpec.id||'mechanism').replace(/[^\w\u4e00-\u9fff.-]+/g,'-')||'mechanism')+'.html';
+    dlFile(name,'text/html;charset=utf-8',html);
+  };
+
   ['smi','hl'].forEach(function(id){$(id).addEventListener('input',run)});['lp','mp'].forEach(function(id){$(id).addEventListener('change',run)});
   $('rx').addEventListener('input',runRx);
+  if($('cmpA'))$('cmpA').addEventListener('input',runCmp);
+  if($('cmpB'))$('cmpB').addEventListener('input',runCmp);
   if(location.hash.length>1){try{$('smi').value=decodeURIComponent(location.hash.slice(1))}catch(e){}}
-  run();runRx();
+  run();runRx();runCmp();runMech();
 })();
 </script>
 </body>

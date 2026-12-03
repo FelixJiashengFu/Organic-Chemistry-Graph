@@ -17,8 +17,12 @@
 //   OCG_ALLOWED_HOSTS    逗号分隔的 Host（如 mcp.example.com、*.trycloudflare.com、host:8443），没设 OCG_TOKEN 又经隧道 / 反向代理访问时用；
 //                        没设令牌时，监听本机地址默认只接受 Host 为 127.0.0.1 / localhost / [::1] 加本端口（防 DNS 重绑定）；* 表示不检查。
 //                        设了 OCG_TOKEN 就不检查 Host：重绑定的网页拿不到令牌，隧道 / 反向代理的外部域名直接可用
-//   OCG_TOOL_TIMEOUT_MS  单次重计算工具（analyze_molecule、render_structure、check_reaction、verify_mechanism、build_mechanism_page）
-//                        的时限，默认 15000。这些工具在 worker 线程里跑，超时就终止该线程、换一个新的，返回 isError
+//   OCG_TOOL_TIMEOUT_MS  单次重计算工具（analyze_molecule、render_structure、check_reaction、verify_mechanism、build_mechanism_page、
+//                        analyze_functional_groups、compare_molecules）的时限，默认 15000。这些工具在 worker 线程里跑，超时就终止该线程、换一个新的，返回 isError
+//   OCG_OFFLINE          =1 时禁用外部开源化学 API 查询（OPSIN / PubChem）
+//   OCG_NET_TIMEOUT_MS   外部化学 API 单次请求时限，毫秒，默认 10000
+//   OCG_PUBCHEM_BASE     自定义 PubChem REST 基础地址（默认 https://pubchem.ncbi.nlm.nih.gov/rest）
+//   OCG_OPSIN_BASE       自定义 EMBL-EBI OPSIN 基础地址（默认 https://www.ebi.ac.uk/opsin/ws）
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,7 +31,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import {
-  analyze, renderMolecule, standaloneSVG, checkReaction, verifyMechanism, buildPage, externalResources, toMol, components, VERSION,
+  analyze, renderMolecule, standaloneSVG, checkReaction, verifyMechanism, buildPage, externalResources, toMol, components,
+  descriptors, compareMolecules, VERSION,
 } from './lib/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -69,8 +74,13 @@ const LIMITS = {
 };
 // 上面的上限挡住了“输入大”，挡不住“输入小但算法慢”（如很多稠合芳环的凯库勒化、成环很密的图的排版）。
 // 所以重计算工具另在 worker 线程里跑、限时，主线程（健康检查、tools/list、SSE 心跳、别的请求）始终不被卡住
-const HEAVY = new Set(['analyze_molecule', 'render_structure', 'check_reaction', 'verify_mechanism', 'build_mechanism_page']);
+const HEAVY = new Set([
+  'analyze_molecule', 'render_structure', 'check_reaction', 'verify_mechanism', 'build_mechanism_page',
+  'analyze_functional_groups', 'compare_molecules',
+]);
 const DEFAULT_TIMEOUT_MS = 15000;
+const DEFAULT_NET_TIMEOUT_MS = 10000;
+const NET_RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 
 // ───────── 工具定义：JSON Schema 只用 type / properties / required / items / enum / description，兼容各家平台的严格解析 ─────────
 const specProps = {
@@ -173,6 +183,84 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'search 结果里的 id' } }, required: ['id'] },
     annotations: { title: '获取文档', ...RO },
   },
+  {
+    name: 'analyze_functional_groups',
+    title: '官能团与光谱/理化性质分析',
+    description: `识别 SMILES 中的 30+ 种有机官能团、Ertl 拓扑极性表面积（TPSA）、氢键供/受体（HBD/HBA）、可旋转键、Fsp³、Lipinski 规则、逐原子杂化、潜在手性中心与 E/Z 双键，以及教学参考红外吸收峰（IR）与参考 pKa 范围。纯本地零依赖计算。SMILES 最长 ${LIMITS.smiles} 个字符、最多 ${LIMITS.atoms} 个原子。`,
+    inputSchema: { type: 'object', properties: { smiles: { type: 'string', description: 'SMILES 字符串' } }, required: ['smiles'] },
+    annotations: { title: '官能团与光谱/理化性质分析', ...RO },
+  },
+  {
+    name: 'compare_molecules',
+    title: '分子相似度与结构对比',
+    description: `计算两个 SMILES 的半径-2 Morgan 圆形指纹 Tanimoto 相似度，判断两者关系（相同连接性 / 构造异构体 / 同系物 / 不同分子），并列出分子式、分子量、不饱和度、Ertl TPSA 与官能团差异。纯本地零依赖计算。`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        smiles_a: { type: 'string', description: '第一个分子的 SMILES' },
+        smiles_b: { type: 'string', description: '第二个分子的 SMILES' },
+      },
+      required: ['smiles_a', 'smiles_b'],
+    },
+    annotations: { title: '分子相似度与结构对比', ...RO },
+  },
+  {
+    name: 'name_to_smiles',
+    title: '化合物名称转 SMILES（OPSIN / PubChem）',
+    description: '通过开源 EMBL-EBI OPSIN（算法解析系统 IUPAC 名，未收录新化合物亦可）与 NCBI PubChem（俗名/商品名/CAS 号）将化学名称解析为 SMILES，并用本地机理引擎复算核验分子式、分子量与不饱和度。可通过 OCG_OFFLINE=1 关闭联网。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: '化合物英文系统名、俗名或 CAS 号，如 "2-methoxybenzoic acid" 或 "aspirin"' },
+        source: { type: 'string', enum: ['auto', 'opsin', 'pubchem'], description: '解析来源：auto（默认，先 OPSIN 再回退 PubChem）、opsin 或 pubchem' },
+      },
+      required: ['name'],
+    },
+    annotations: { title: '化合物名称转 SMILES', ...NET_RO },
+  },
+  {
+    name: 'lookup_compound',
+    title: '查询 PubChem 化合物信息',
+    description: '查询开源 NCBI PubChem PUG REST 数据库，获取 CID、IUPAC 名、SMILES、InChIKey、XLogP、TPSA、HBD/HBA、可旋转键与常见别名，并附带本地引擎的官能团与价键核验。可通过 OCG_OFFLINE=1 关闭联网。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: '名称、SMILES、PubChem CID 或 InChIKey' },
+        query_type: { type: 'string', enum: ['name', 'smiles', 'cid', 'inchikey'], description: '检索类型，默认 name' },
+      },
+      required: ['query'],
+    },
+    annotations: { title: '查询 PubChem 化合物信息', ...NET_RO },
+  },
+  {
+    name: 'get_compound_safety',
+    title: '查询 GHS 安全与危险性分类',
+    description: '查询开源 NCBI PubChem PUG View 数据库的 GHS 化学品安全分类（Signal 信号词、象形图、H 危险说明、P 防范代码），用于实验预习与试剂风险评估。可通过 OCG_OFFLINE=1 关闭联网。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: '化合物名称、SMILES 或 PubChem CID' },
+        query_type: { type: 'string', enum: ['name', 'smiles', 'cid'], description: '检索类型，默认 name' },
+      },
+      required: ['query'],
+    },
+    annotations: { title: '查询 GHS 安全与危险性分类', ...NET_RO },
+  },
+  {
+    name: 'search_similar_compounds',
+    title: 'PubChem 2D 结构相似检索',
+    description: '以 SMILES 在开源 NCBI PubChem 数据库中检索 2D 结构相似化合物，返回相似分子的属性并附带本地 Morgan 指纹 Tanimoto 相似度。可通过 OCG_OFFLINE=1 关闭联网。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        smiles: { type: 'string', description: '查询分子的 SMILES' },
+        threshold: { type: 'integer', description: '2D 相似阈值（70–99，默认 90）' },
+        max_records: { type: 'integer', description: '最多返回条数（1–20，默认 5）' },
+      },
+      required: ['smiles'],
+    },
+    annotations: { title: 'PubChem 2D 结构相似检索', ...NET_RO },
+  },
 ];
 
 const PROMPTS = [
@@ -183,6 +271,22 @@ const PROMPTS = [
     arguments: [
       { name: 'reaction', description: '反应描述，如 “乙酸与乙醇在酸催化下成酯”', required: true },
       { name: 'level', description: '读者水平，如 大二有机 / 研究生', required: false },
+    ],
+  },
+  {
+    name: 'spectroscopy_and_structure',
+    title: '结构、官能团与红外/酸碱分析',
+    description: '综合本地官能团/IR/pKa 分析与 PubChem 物化数据解析有机化合物结构特征。',
+    arguments: [
+      { name: 'target', description: '化合物名称或 SMILES', required: true },
+    ],
+  },
+  {
+    name: 'lab_safety_prep',
+    title: '实验化学计量与 GHS 安全预习',
+    description: '为指定有机反应解析各试剂 SMILES、核对反应守恒并汇总 PubChem GHS 安全警示。',
+    arguments: [
+      { name: 'reaction', description: '反应与试剂描述，如 “苯偶酰用 NaBH4 在乙醇中还原”', required: true },
     ],
   },
 ];
@@ -347,7 +451,303 @@ function searchTopics(q) {
     .map(x => x.tp);
 }
 
+// ───────── 开源化学服务（OPSIN / PubChem）─────────
+const NET_TIMEOUT_MS = IS_WORKER ? 0 : (() => {
+  const raw = process.env.OCG_NET_TIMEOUT_MS;
+  if (raw == null || String(raw).trim() === '') return DEFAULT_NET_TIMEOUT_MS;
+  const v = Number(raw);
+  if (Number.isFinite(v) && v > 0) return Math.min(Math.ceil(v), 2147483647);
+  log(`OCG_NET_TIMEOUT_MS=${raw} 不是正数，改用默认 ${DEFAULT_NET_TIMEOUT_MS} ms`);
+  return DEFAULT_NET_TIMEOUT_MS;
+})();
+const netOffline = () => process.env.OCG_OFFLINE === '1';
+const pubchemBase = () => (process.env.OCG_PUBCHEM_BASE || 'https://pubchem.ncbi.nlm.nih.gov/rest').replace(/\/+$/, '');
+const opsinBase = () => (process.env.OCG_OPSIN_BASE || 'https://www.ebi.ac.uk/opsin/ws').replace(/\/+$/, '');
+const netCache = new Map();
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const CACHE_MAX = 200;
+
+function cacheGet(key) {
+  const entry = netCache.get(key);
+  if (!entry) return undefined;
+  if (Date.now() > entry.expiresAt) { netCache.delete(key); return undefined; }
+  return entry.value;
+}
+function cacheSet(key, value) {
+  if (netCache.size >= CACHE_MAX) {
+    const first = netCache.keys().next().value;
+    if (first !== undefined) netCache.delete(first);
+  }
+  netCache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, value });
+  return value;
+}
+function assertOnline() {
+  if (netOffline()) throw new UserError('当前处于离线模式（OCG_OFFLINE=1），已禁用外部化学服务查询');
+}
+async function fetchJson(url, opts = {}, allow404 = false) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), NET_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      ...opts,
+      signal: ctl.signal,
+      headers: { Accept: 'application/json', 'User-Agent': `organic-chemistry-graph-mcp/${VERSION}`, ...(opts.headers || {}) },
+    });
+    if (allow404 && res.status === 404) return null;
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!res.ok) {
+      const fault = data && data.Fault && data.Fault.Message ? data.Fault.Message : text.slice(0, 160);
+      throw new UserError(`外部化学服务返回 HTTP ${res.status}${fault ? '：' + fault : ''}`);
+    }
+    return data;
+  } catch (e) {
+    if (e instanceof UserError) throw e;
+    if (e && e.name === 'AbortError') throw new UserError(`外部化学服务请求超时（>${NET_TIMEOUT_MS} ms）：${url}`);
+    throw new UserError(`无法连接外部化学服务：${e && e.message ? e.message : e}`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+const pickSmiles = p => (p ? (p.IsomericSMILES || p.SMILES || p.ConnectivitySMILES || p.CanonicalSMILES || '') : '');
+const safeAnalyze = smi => {
+  if (!smi) return null;
+  try {
+    const a = analyze(smi);
+    return { display: a.display, formula: a.formula, molecularWeight: a.molecularWeight, unsaturation: a.unsaturation, ok: a.ok, issues: a.issues };
+  } catch (e) { return { error: e.message }; }
+};
+const PROP_FIELDS = 'IUPACName,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES,InChIKey,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,RotatableBondCount';
+const GHS_ZH = {
+  Flammable: '易燃', Irritant: '刺激性', 'Health Hazard': '健康危害', Corrosive: '腐蚀性',
+  'Acute Toxic': '急性毒性', Oxidizer: '氧化性', 'Environmental Hazard': '环境危害',
+  Explosive: '爆炸性', 'Compressed Gas': '压缩气体',
+};
+async function pubchemProps(query, queryType) {
+  const key = `pc:${queryType}:${query}`;
+  const hit = cacheGet(key);
+  if (hit !== undefined) return hit;
+  let data;
+  if (queryType === 'smiles') {
+    data = await fetchJson(`${pubchemBase()}/pug/compound/smiles/property/${PROP_FIELDS}/JSON`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'smiles=' + encodeURIComponent(query),
+    }, true);
+  } else {
+    data = await fetchJson(`${pubchemBase()}/pug/compound/${queryType}/${encodeURIComponent(query)}/property/${PROP_FIELDS}/JSON`, {}, true);
+  }
+  const prop = data?.PropertyTable?.Properties?.[0] || null;
+  return cacheSet(key, prop);
+}
+function parseGhsSections(record) {
+  const pics = new Set(), haz = new Set(), pre = new Set();
+  let signal = null;
+  const walk = secs => {
+    for (const s of secs || []) {
+      for (const info of s.Information || []) {
+        const nm = String(info.Name || '').toLowerCase();
+        for (const swm of info.Value?.StringWithMarkup || []) {
+          const str = String(swm.String || '').trim();
+          const extras = (swm.Markup || []).map(m => m.Extra).filter(Boolean);
+          if (nm.includes('pictogram')) {
+            for (const ex of extras) pics.add(ex);
+          } else if (nm === 'signal') {
+            if (!signal && str) signal = str;
+          } else if (nm.includes('hazard statement')) {
+            if (str) haz.add(str);
+          } else if (nm.includes('precautionary')) {
+            for (const code of str.match(/\bP\d{3}(?:\s*\+\s*P\d{3})*/g) || []) pre.add(code.replace(/\s+/g, ''));
+          }
+        }
+      }
+      walk(s.Section);
+    }
+  };
+  walk(record?.Section);
+  return {
+    signal,
+    pictograms: [...pics].map(p => ({ name: p, zh: GHS_ZH[p] || p })),
+    hazardStatements: [...haz],
+    precautionaryCodes: [...pre],
+  };
+}
+
 const HANDLERS = {
+  analyze_molecule: a => ok(analyze(strArg(a, 'smiles', LIMITS.smiles))),
+  analyze_functional_groups: a => {
+    const smiles = strArg(a, 'smiles', LIMITS.smiles);
+    const mol = toMol(smiles);
+    if (mol.atoms.length > LIMITS.atoms) throw new UserError(`smiles：有 ${mol.atoms.length} 个原子，超过单个分子上限 ${LIMITS.atoms}`);
+    return ok(descriptors(mol));
+  },
+  compare_molecules: a => {
+    const sa = strArg(a, 'smiles_a', LIMITS.smiles), sb = strArg(a, 'smiles_b', LIMITS.smiles);
+    const mA = toMol(sa), mB = toMol(sb);
+    if (mA.atoms.length > LIMITS.atoms) throw new UserError(`smiles_a：有 ${mA.atoms.length} 个原子，超过单个分子上限 ${LIMITS.atoms}`);
+    if (mB.atoms.length > LIMITS.atoms) throw new UserError(`smiles_b：有 ${mB.atoms.length} 个原子，超过单个分子上限 ${LIMITS.atoms}`);
+    return ok(compareMolecules(mA, mB));
+  },
+  name_to_smiles: async a => {
+    assertOnline();
+    const name = strArg(a, 'name', 300).trim();
+    if (!name) throw new UserError('name 不能为空');
+    const source = a.source || 'auto';
+    if (!['auto', 'opsin', 'pubchem'].includes(source)) throw new UserError(`source 只能是 auto / opsin / pubchem，收到 ${source}`);
+    const key = `n2s:${source}:${name.toLowerCase()}`;
+    const cached = cacheGet(key);
+    if (cached) return ok({ ...cached, cached: true });
+
+    let result = null;
+    let opsinErr = null;
+    if (source !== 'pubchem') {
+      try {
+        const od = await fetchJson(`${opsinBase()}/${encodeURIComponent(name)}.json`, {}, true);
+        if (od && od.status === 'SUCCESS' && (od.stdSMILES || od.smiles)) {
+          const smiles = od.stdSMILES || od.smiles;
+          result = { query: name, source: 'opsin', smiles, inchi: od.inchi || null, stdinchikey: od.stdinchikey || null, localAnalysis: safeAnalyze(smiles) };
+        }
+      } catch (e) {
+        opsinErr = e.message;
+        if (source === 'opsin') throw e;
+      }
+    }
+    if (!result && source !== 'opsin') {
+      const prop = await pubchemProps(name, 'name');
+      if (prop && pickSmiles(prop)) {
+        const smiles = pickSmiles(prop);
+        result = {
+          query: name,
+          source: 'pubchem',
+          cid: prop.CID,
+          smiles,
+          iupacName: prop.IUPACName || null,
+          inchikey: prop.InChIKey || null,
+          pubchemUrl: `https://pubchem.ncbi.nlm.nih.gov/compound/${prop.CID}`,
+          localAnalysis: safeAnalyze(smiles),
+        };
+      }
+    }
+    if (!result) throw new UserError(`未能解析化合物名称 “${name}”${opsinErr ? `（OPSIN：${opsinErr}）` : ''}`);
+    return ok(cacheSet(key, result));
+  },
+  lookup_compound: async a => {
+    assertOnline();
+    const q = strArg(a, 'query', LIMITS.smiles).trim();
+    if (!q) throw new UserError('query 不能为空');
+    const qt = a.query_type || 'name';
+    if (!['name', 'smiles', 'cid', 'inchikey'].includes(qt)) throw new UserError(`query_type 只能是 name / smiles / cid / inchikey，收到 ${qt}`);
+    if (qt === 'cid' && !/^\d+$/.test(q)) throw new UserError(`CID 必须是正整数，收到 ${q}`);
+    const key = `lookup:${qt}:${q}`;
+    const cached = cacheGet(key);
+    if (cached) return ok({ ...cached, cached: true });
+
+    const prop = await pubchemProps(q, qt);
+    if (!prop) throw new UserError(`PubChem 未找到化合物：${q}（类型 ${qt}）`);
+    let synonyms = [];
+    try {
+      const syn = await fetchJson(`${pubchemBase()}/pug/compound/cid/${prop.CID}/synonyms/JSON`, {}, true);
+      synonyms = (syn?.InformationList?.Information?.[0]?.Synonym || []).slice(0, 10);
+    } catch {}
+    const smiles = pickSmiles(prop);
+    let localGroups = null;
+    if (smiles) {
+      try {
+        const m = toMol(smiles);
+        if (m.atoms.length <= LIMITS.atoms) localGroups = descriptors(m).functionalGroups.map(g => ({ id: g.id, zh: g.zh, en: g.en, count: g.count }));
+      } catch {}
+    }
+    const out = {
+      found: true,
+      cid: prop.CID,
+      iupacName: prop.IUPACName || null,
+      smiles,
+      connectivitySmiles: prop.ConnectivitySMILES || null,
+      formula: prop.MolecularFormula || null,
+      molecularWeight: prop.MolecularWeight != null ? +prop.MolecularWeight : null,
+      inchikey: prop.InChIKey || null,
+      xlogp: prop.XLogP ?? null,
+      tpsa: prop.TPSA ?? null,
+      hbd: prop.HBondDonorCount ?? null,
+      hba: prop.HBondAcceptorCount ?? null,
+      rotatableBonds: prop.RotatableBondCount ?? null,
+      synonyms,
+      pubchemUrl: `https://pubchem.ncbi.nlm.nih.gov/compound/${prop.CID}`,
+      localAnalysis: safeAnalyze(smiles),
+      localFunctionalGroups: localGroups,
+    };
+    return ok(cacheSet(key, out));
+  },
+  get_compound_safety: async a => {
+    assertOnline();
+    const q = strArg(a, 'query', LIMITS.smiles).trim();
+    if (!q) throw new UserError('query 不能为空');
+    const qt = a.query_type || 'name';
+    if (!['name', 'smiles', 'cid'].includes(qt)) throw new UserError(`query_type 只能是 name / smiles / cid，收到 ${qt}`);
+    if (qt === 'cid' && !/^\d+$/.test(q)) throw new UserError(`CID 必须是正整数，收到 ${q}`);
+    const key = `safety:${qt}:${q}`;
+    const cached = cacheGet(key);
+    if (cached) return ok({ ...cached, cached: true });
+
+    let cid = qt === 'cid' ? +q : null;
+    let iupacName = null;
+    if (!cid) {
+      const prop = await pubchemProps(q, qt);
+      if (!prop || !prop.CID) throw new UserError(`PubChem 未找到化合物：${q}`);
+      cid = prop.CID;
+      iupacName = prop.IUPACName || null;
+    }
+    const ghs = await fetchJson(`${pubchemBase()}/pug_view/data/compound/${cid}/JSON/?heading=GHS+Classification`, {}, true);
+    const safetyUrl = `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}#section=Safety-and-Hazards`;
+    if (!ghs || !ghs.Record) {
+      const empty = { cid, iupacName, foundGhs: false, signal: null, pictograms: [], hazardStatements: [], precautionaryCodes: [], safetyUrl, note: 'PubChem 暂无该化合物的 GHS 分类记录' };
+      return ok(cacheSet(key, empty));
+    }
+    const parsed = parseGhsSections(ghs.Record);
+    const out = { cid, title: ghs.Record.RecordTitle || iupacName || null, foundGhs: !!(parsed.signal || parsed.pictograms.length || parsed.hazardStatements.length), ...parsed, safetyUrl };
+    return ok(cacheSet(key, out));
+  },
+  search_similar_compounds: async a => {
+    assertOnline();
+    const smiles = strArg(a, 'smiles', LIMITS.smiles).trim();
+    const queryMol = toMol(smiles);
+    if (queryMol.atoms.length > LIMITS.atoms) throw new UserError(`smiles：有 ${queryMol.atoms.length} 个原子，超过单个分子上限 ${LIMITS.atoms}`);
+    const thr = a.threshold == null ? 90 : Number(a.threshold);
+    if (!Number.isInteger(thr) || thr < 70 || thr > 99) throw new UserError(`threshold 必须是 70–99 的整数，收到 ${a.threshold}`);
+    const maxR = a.max_records == null ? 5 : Number(a.max_records);
+    if (!Number.isInteger(maxR) || maxR < 1 || maxR > 20) throw new UserError(`max_records 必须是 1–20 的整数，收到 ${a.max_records}`);
+    const key = `sim:${thr}:${maxR}:${smiles}`;
+    const cached = cacheGet(key);
+    if (cached) return ok({ ...cached, cached: true });
+
+    const idData = await fetchJson(`${pubchemBase()}/pug/compound/fastsimilarity_2d/smiles/cids/JSON?Threshold=${thr}&MaxRecords=${maxR}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'smiles=' + encodeURIComponent(smiles),
+    }, true);
+    const cids = (idData?.IdentifierList?.CID || []).filter(c => Number.isInteger(c) && c > 0).slice(0, maxR);
+    if (!cids.length) return ok(cacheSet(key, { query: smiles, threshold: thr, count: 0, results: [] }));
+    const propsData = await fetchJson(`${pubchemBase()}/pug/compound/cid/${cids.join(',')}/property/IUPACName,MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES,XLogP,TPSA/JSON`, {}, true);
+    const props = propsData?.PropertyTable?.Properties || [];
+    const results = props.map(p => {
+      const hitSmi = pickSmiles(p);
+      let localTanimoto = null;
+      try { if (hitSmi) localTanimoto = compareMolecules(queryMol, hitSmi).tanimoto; } catch {}
+      return {
+        cid: p.CID,
+        iupacName: p.IUPACName || null,
+        formula: p.MolecularFormula || null,
+        molecularWeight: p.MolecularWeight != null ? +p.MolecularWeight : null,
+        smiles: hitSmi,
+        xlogp: p.XLogP ?? null,
+        tpsa: p.TPSA ?? null,
+        localTanimoto,
+        pubchemUrl: `https://pubchem.ncbi.nlm.nih.gov/compound/${p.CID}`,
+      };
+    });
+    return ok(cacheSet(key, { query: smiles, threshold: thr, count: results.length, results }));
+  },
   analyze_molecule: a => ok(analyze(strArg(a, 'smiles', LIMITS.smiles))),
   render_structure: a => {
     const smiles = strArg(a, 'smiles', LIMITS.smiles);
@@ -581,6 +981,39 @@ function closePool() {
 }
 
 function promptMessages(name, a = {}) {
+  if (name === 'spectroscopy_and_structure') {
+    const target = a.target || '（未给出）';
+    return {
+      description: '综合结构、官能团、红外光谱与酸碱性质分析',
+      messages: [{
+        role: 'user',
+        content: {
+          type: 'text',
+          text: `请对化合物「${target}」做系统的结构与波谱/酸碱性质分析：
+1. 若输入是名称，先调用 name_to_smiles（优先 OPSIN，回退 PubChem）获取规范 SMILES，并用 lookup_compound 读取 PubChem XLogP 与别名。
+2. 调用 analyze_molecule 核对分子式、不饱和度与电子账；调用 analyze_functional_groups 提取官能团、Ertl TPSA、杂化、潜在立体中心，以及教学参考红外吸收带（IR）与参考 pKa 区间。
+3. 调用 render_structure 画出骨架式 SVG。
+4. 区分说明哪些数值来自本库精确图论/电子账计算（分子式、不饱和度、Ertl TPSA），哪些属于教学参考范围（IR 波数区间、Evans/Bordwell pKa），哪些来自 PubChem 实验/文献索引。`,
+        },
+      }],
+    };
+  }
+  if (name === 'lab_safety_prep') {
+    const reaction = a.reaction || '（未给出）';
+    return {
+      description: '实验化学计量核对与 GHS 安全预习单',
+      messages: [{
+        role: 'user',
+        content: {
+          type: 'text',
+          text: `请为以下有机实验准备预习计量与安全检查表：「${reaction}」：
+1. 用 name_to_smiles 与 lookup_compound 解析各反应物、溶剂与产物的 SMILES 和分子量。
+2. 用 check_reaction 核对化学反应式左右两端的元素、电荷与电子守恒（标出需要补充的副产物或催化剂）。
+3. 对每个试剂调用 get_compound_safety 获取 PubChem GHS 信号词、象形图、H 危险说明与 P 防范代码，汇总成实验安全注意事项表（不要编造未查到的 SDS 数据）。`,
+        },
+      }],
+    };
+  }
   if (name !== 'draw_mechanism') throw new UserError('未知 prompt：' + name);
   return {
     description: '按 Organic Chemistry Graph 规则画机理',
@@ -649,7 +1082,7 @@ async function handle(msg) {
           protocolVersion: v,
           capabilities: { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false, subscribe: false }, logging: {} },
           serverInfo: { name: NAME, title: 'Organic Chemistry Graph｜有机化学图解', version: VERSION },
-          instructions: '有机化学机理图解与核验。写结构前用 analyze_molecule 核对 SMILES；画机理先读 get_style_guide（弯箭头 from = 电子现在的位置，to = 去处；键 [A, B] 的电子去与别的原子 X 成键写 to: [B, X]），再写规格 → verify_mechanism 改到全部通过 → build_mechanism_page。查已有专题用 list_topics / search / fetch。',
+          instructions: '有机化学机理图解、化学信息学分析与开源化学查询。写结构前用 analyze_molecule 核对 SMILES、analyze_functional_groups 查官能团/TPSA/IR/pKa、compare_molecules 对比两个结构；名称/文献物化/GHS 安全可用 name_to_smiles（OPSIN+PubChem）、lookup_compound、get_compound_safety、search_similar_compounds（OCG_OFFLINE=1 时禁用联网）。画机理先读 get_style_guide（弯箭头 from = 电子现在的位置，to = 去处；键 [A, B] 的电子去与别的原子 X 成键写 to: [B, X]），再写规格 → verify_mechanism 改到全部通过 → build_mechanism_page。查已有专题用 list_topics / search / fetch。',
         };
         break;
       }

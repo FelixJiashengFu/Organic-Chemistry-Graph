@@ -12,6 +12,10 @@
 | [`birch-anisic-acid-animation`](./topics/birch-anisic-acid-animation/) | 同一路线的 13 幕 2D 机理动画，每个原子全程可追踪 | 关键帧插值、弯箭头逐笔画出、逐幕守恒核验 |
 | [`ruo4-phenyl-to-cooh`](./topics/ruo4-phenyl-to-cooh/) | 环己基苯 → 环己甲酸（RuCl₃ / NaIO₄）：11 帧分步机理 + 9 幕 3D 球棍动画，Ru 价态与 28 个电子记账 | RuO₄ 催化氧化、[3+2] 环加成、钌酸酯碎裂、芳环降解、氧化脱羧、Sharpless 条件 |
 | [`fischer-esterification`](./topics/fischer-esterification/) | 乙酸 + 乙醇 → 乙酸乙酯：7 帧 PADPED 机理，12 根弯箭头的键级变化逐帧与结构对照；首个由机理引擎从 JSON 规格生成的专题 | 酸催化酯化、四面体中间体、质子转移、原子映射追踪 |
+| [`aldol-condensation`](./topics/aldol-condensation/) | 乙醛 → 巴豆醛：6 帧碱催化羟醛加成–E1cb 脱水机理，14 根弯箭头，核验 39/39 | 烯醇负离子、C–C 成键、E1cb 消除、共轭烯醛 |
+| [`eas-bromination`](./topics/eas-bromination/) | 苯 + Br₂ / FeBr₃ → 溴苯：4 帧亲电芳香取代机理，5 根弯箭头，核验 21/21 | Lewis 酸活化、Wheland σ-络合物、芳构化恢复、凯库勒式 |
+| [`diels-alder`](./topics/diels-alder/) | 1,3-丁二烯 + 丙烯醛 → 环己-3-烯甲醛：3 帧协同 [4+2] 环加成，核验 11/11 | s-trans / s-cis 构象、协同闭环、Woodward–Hoffmann、FMO |
+| [`alkene-hbr-addition`](./topics/alkene-hbr-addition/) | 丙烯 + HBr → 2-溴丙烷：3 帧亲电加成机理，3 根弯箭头，核验 12/12 | Markovnikov 区域选择性、仲碳正离子、超共轭 |
 
 ## 机理引擎 · Agent Skill · MCP 服务器
 
@@ -19,25 +23,29 @@
 
 | 形式 | 位置 | 用途 |
 |---|---|---|
-| 结构式工作台 | [`playground/`](./playground/)（[在线](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)） | 浏览器里输入 SMILES：画骨架式、算分子式 / 分子量 / 不饱和度 / 逐原子电子账、查反应守恒 |
-| Agent Skill | [`skills/organic-chemistry-graph/`](./skills/organic-chemistry-graph/) | 给 Claude Code、Codex 等支持 `SKILL.md` 的智能体：命令行 `ochem` + 绘图规则 + 规格格式 |
-| MCP 服务器 | [`mcp/`](./mcp/) | 给几乎所有支持 MCP 的 AI 客户端（stdio / Streamable HTTP / SSE），接入方法见 [`docs/platforms.md`](./docs/platforms.md) |
+| 结构式工作台 | [`playground/`](./playground/)（[在线](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)） | 浏览器里输入 SMILES：画骨架式、导出 SVG、算分子式/分子量/不饱和度/Ertl TPSA/官能团/IR 与 pKa 参考、查反应守恒、双分子相似度对比、在线核验与导出机理页 |
+| Agent Skill | [`skills/organic-chemistry-graph/`](./skills/organic-chemistry-graph/) | 给 Claude Code、Codex 等支持 `SKILL.md` 的智能体：命令行 `ochem`（含 `groups` / `compare`）+ 绘图规则 + 规格格式 |
+| MCP 服务器 | [`mcp/`](./mcp/)（[专页](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/)） | 给几乎所有支持 MCP 的 AI 客户端（stdio / Streamable HTTP / SSE）：共 16 个工具，新增官能团/IR/pKa/TPSA、Morgan 对比与免 Key 开源 OPSIN / PubChem 检索；接入方法见 [`docs/platforms.md`](./docs/platforms.md) |
 
 引擎能做的事：
 
-- **分析分子**：SMILES（含电荷、映射号、同位素标记 `[13C]` / `[2H]`、芳香小写自动凯库勒化）→ 分子式、分子量、单同位素质量、不饱和度、电子总数；逐原子算非键电子（价电子 − 形式电荷 − 键级和），抓出超八隅体、负的非键电子、未声明的自由基。**不饱和度与共振式写法无关**：同一个分子换一种共振式、把形式电荷画在别的原子上，结果不变（DMSO 写成 `CS(C)=O` 或 `C[S+](C)[O-]` 都是 0）；对普通的中性分子它就是 环数 + π 键数；有扩展价层的高价原子（S、P 等）时，再减去超出八隅体的电子对数（所以 DMSO 是 0、SF₆ 是 −2）。离子、自由基、同位素等用到特殊约定时，结果的 `notes` 会写明；图上直接数的 环 + π 键另在 `ringsPlusPi`（随画法变）；
+- **分析分子与开源化学信息学描述符**：SMILES（含电荷、映射号、同位素标记 `[13C]` / `[2H]`、芳香小写自动凯库勒化）→ 分子式、分子量、单同位素质量、不饱和度、电子总数；逐原子算非键电子（价电子 − 形式电荷 − 键级和），抓出超八隅体、负的非键电子、未声明的自由基；**`core/descriptors.js` 新增** Hückel 芳香环检测、30+ 有机官能团无歧义识别、Ertl TPSA、Lipinski 规则、逐原子杂化、潜在立体中心、教学参考 IR 吸收峰与参考 pKa 区间、Morgan 圆形指纹 Tanimoto 相似度与结构对比。**不饱和度与共振式写法无关**：同一个分子换一种共振式、把形式电荷画在别的原子上，结果不变（DMSO 写成 `CS(C)=O` 或 `C[S+](C)[O-]` 都是 0）；对普通的中性分子它就是 环数 + π 键数；有扩展价层的高价原子（S、P 等）时，再减去超出八隅体的电子对数（所以 DMSO 是 0、SF₆ 是 −2）。离子、自由基、同位素等用到特殊约定时，结果的 `notes` 会写明；图上直接数的 环 + π 键另在 `ringsPlusPi`（随画法变）；
+- **开源公共化学服务（MCP 内置）**：免 Key 接入 EMBL-EBI OPSIN（系统 IUPAC 名 → SMILES）与 NCBI PubChem PUG REST / PUG View（物化属性、XLogP、GHS 安全象形图与 H/P 语句、2D 相似结构检索），并经本地引擎复算核验；
 - **画结构式**：本库画风的骨架式 SVG（⊕ / ⊖、成对小点孤对、单点自由基、紫 / 青追踪圈），颜色跟随浅色 / 深色主题；
 - **核验机理**：一份 JSON 规格（每帧的物种 + 弯箭头）→ 逐帧电子账、箭头出发点是否真有电子、相邻帧元素 / 电荷 / 电子守恒，并 **按弯箭头推算下一帧每个映射原子的键级增减和非键电子增减（每对电子最后落在哪个原子上），与实际画出的结构逐一对照**——异裂箭头指反、成对箭头画出两个自由基、没画箭头的 H 迁移都会被抓出；结论只由箭头的 `from` / `to` 决定，与版面无关；
 - **生成页面**：核验通过后输出单文件、离线可开的交互机理页（遵守下面的本库规则）。
 
 ```bash
 node skills/organic-chemistry-graph/scripts/ochem.mjs analyze "COc1ccccc1C(=O)O"
+node skills/organic-chemistry-graph/scripts/ochem.mjs groups  "CC(=O)Oc1ccccc1C(=O)O"
+node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
 node mcp/server.mjs            # MCP（stdio）
 node mcp/server.mjs --http     # MCP（http://127.0.0.1:8848/mcp，SSE：/sse）
 node tools/install.mjs         # 安装 skill，并打印各平台的 MCP 配置（先加 --dry-run 看会做什么）
-npm test                       # 引擎、机理、渲染、MCP、工具脚本的测试
+npm run build:topics           # 核验并生成全部 spec 驱动专题
+npm test                       # 引擎、描述符、机理、渲染、MCP、工具脚本的测试
 ```
 
 改了 `core/` 之后运行 `node tools/sync.mjs`，把引擎复制进 `mcp/lib/` 与 `skills/…/scripts/lib/`（两者都要能单独分发），并重新生成专题目录 `catalog.json`；`npm test` 会检查是否同步。`.gitattributes` 把源文件固定为 LF；在 Windows 上即使检出成了 CRLF，`sync.mjs` 与 `build-playground.mjs` 也按统一换行后的内容比较与生成。
@@ -57,13 +65,13 @@ Organic-Chemistry-Graph/
 ├── .nojekyll
 ├── package.json                                 npm test / sync / build 脚本（零运行时依赖）
 ├── .gitattributes                               源文件一律 LF
-├── core/                                        机理引擎：elements smiles chem layout svg mechanism page
+├── core/                                        机理引擎：elements smiles chem layout svg descriptors mechanism page
 ├── playground/index.html                        结构式工作台（由 tools/build-playground.mjs 生成）
 ├── skills/organic-chemistry-graph/              Agent Skill：SKILL.md、scripts/ochem.mjs、references/、assets/
-├── mcp/                                         MCP 服务器：server.mjs、lib/（引擎副本）、docs/、catalog.json
+├── mcp/                                         MCP 服务器：server.mjs、index.html、lib/（引擎副本）、docs/、catalog.json
 ├── docs/platforms.md                            各家 AI 平台的接入方法
 ├── tools/                                       sync.mjs、build-playground.mjs、pack-skill.mjs、install.mjs
-├── tests/                                       node --test：引擎（含反例）、机理核验、渲染、MCP（stdio / HTTP / SSE）、tools/ 与 ochem 命令行
+├── tests/                                       node --test：引擎（含反例）、描述符、机理核验、渲染、MCP（stdio / HTTP / SSE）、tools/ 与 ochem 命令行
 ├── courses/
 │   └── chmb42/                                  课程原始文件：index.html 目录页 + README.md + course-info/ lectures/ exams/ study-groups/ labs/
 └── topics/
@@ -93,6 +101,10 @@ Organic-Chemistry-Graph/
     │       ├── verify.mjs                       39 个关键帧的价键、守恒、原子去向；全程逐帧渲染
     │       └── qa-browser.mjs
     ├── fischer-esterification/                  spec.json → index.html + verification.json（引擎生成）
+    ├── aldol-condensation/                      spec.json → index.html + verification.json（引擎生成）
+    ├── eas-bromination/                         spec.json → index.html + verification.json（引擎生成）
+    ├── diels-alder/                             spec.json → index.html + verification.json（引擎生成）
+    ├── alkene-hbr-addition/                     spec.json → index.html + verification.json（引擎生成）
     └── ruo4-phenyl-to-cooh/
         ├── index.html                           2D 分步机理 + 3D 动画在同一页
         ├── verification.json / verification-3d.json

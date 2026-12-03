@@ -6,4 +6,8 @@ export { layout, smallRings, sssr } from './layout.js';
 export { renderMolecule, scene, standaloneSVG, prepare } from './svg.js';
 export { verifyMechanism, validateSpec, LAYERS } from './mechanism.js';
 export { buildPage, externalResources } from './page.js';
-export const VERSION = '1.0.0';
+export {
+  aromaticRings, hybridization, ertlTPSA, detectFunctionalGroups, predictIR, estimatePkaSites,
+  stereocenters, descriptors, morganFingerprint, compareMolecules,
+} from './descriptors.js';
+export const VERSION = '1.1.0';

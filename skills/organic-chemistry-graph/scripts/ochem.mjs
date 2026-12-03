@@ -6,12 +6,14 @@
 // 写完立刻 exit 会把超过管道缓冲（64 KiB）的输出截断，智能体拿到的 JSON 就解析不了。
 import fs from 'node:fs';
 import path from 'node:path';
-import { analyze, renderMolecule, standaloneSVG, checkReaction, verifyMechanism, buildPage, externalResources, VERSION } from './lib/index.js';
+import { analyze, renderMolecule, standaloneSVG, checkReaction, verifyMechanism, buildPage, externalResources, descriptors, compareMolecules, VERSION } from './lib/index.js';
 
 const HELP = `ochem ${VERSION} — Organic Chemistry Graph
 
 用法:
   ochem analyze <SMILES>                     分子式、分子量、不饱和度、逐原子电子账
+  ochem groups  <SMILES>                     官能团、Ertl TPSA、Lipinski、杂化、IR 与 pKa 参考
+  ochem compare <SMILES_A> <SMILES_B>        Morgan 指纹 Tanimoto 相似度与结构对比
   ochem render  <SMILES> [-o a.svg] [--hl 1:purple,4:teal] [--maps] [--no-lp]
   ochem check   <反应 SMILES>                元素 / 电荷 / 电子 / 映射号守恒；写成 "反应物>>产物" 或 "反应物>试剂>产物"
                                              例：ochem check "CC(=O)O.OCC>>CC(=O)OCC.O"
@@ -52,6 +54,8 @@ function main() {
   if (cmd === '--version') { out(VERSION); return 0; }
   const arg = argv[1];
   if (cmd === 'analyze') { out(analyze(need(arg, 'SMILES'))); return 0; }
+  if (cmd === 'groups' || cmd === 'describe') { out(descriptors(need(arg, 'SMILES'))); return 0; }
+  if (cmd === 'compare') { out(compareMolecules(need(arg, '第一个 SMILES'), need(argv[2], '第二个 SMILES'))); return 0; }
   if (cmd === 'render') {
     const svg = renderMolecule(need(arg, 'SMILES'), { highlight: hl(flag('--hl')), showMaps: has('--maps'), lonePairs: has('--no-lp') ? false : undefined });
     const o = flag('-o');

@@ -1,0 +1,113 @@
+{
+  "id": "eas-bromination",
+  "title": "亲电芳香取代（EAS）：苯的 FeBr₃ 催化溴代",
+  "title_en": "Electrophilic aromatic substitution: FeBr₃-catalysed bromination of benzene",
+  "summary": "苯环的 π 电子亲和力较弱，常温下不与 Br₂ 直接发生取代；加入 Lewis 酸 **FeBr₃** 极化 Br–Br 键后，苯环进攻亲电溴形成高能的 **Wheland σ-络合物**（芳鎓离子），随后 [FeBr₄]⁻ 夺取同一碳上的质子恢复芳香性，生成溴苯与 HBr。苯环全程写成凯库勒式以逐键核验 5 根弯箭头。",
+  "highlight": {
+    "1": "purple",
+    "7": "teal",
+    "10": "amber"
+  },
+  "frames": [
+    {
+      "title": "Lewis 酸活化 Br₂",
+      "layer": "literature",
+      "caption": "FeBr₃ 中铁中心具有空轨道（Lewis 酸），接受 Br₂ 中溴原子 Br8 的一对孤对电子配位，形成极化配合物 Br7–Br8⁺–Fe⁻Br₃。配位把电子拉向 Br8，显著增强末端 Br7 的亲电性。",
+      "species": [
+        {
+          "id": "bz",
+          "smiles": "[H:10][C:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1",
+          "label": "苯 benzene（凯库勒式）"
+        },
+        {
+          "id": "br2",
+          "smiles": "[Br:7][Br:8]",
+          "label": "溴 Br₂"
+        },
+        {
+          "id": "cat",
+          "smiles": "Br[Fe:9](Br)Br",
+          "label": "FeBr₃ 催化剂"
+        }
+      ],
+      "arrows": [
+        { "from": "br2:8", "to": "cat:9" }
+      ]
+    },
+    {
+      "title": "苯环 π 键进攻活化溴，生成 Wheland σ-络合物",
+      "layer": "literature",
+      "caption": "决速步（破坏芳香性，活化能最高）：苯环 C1=C2 的 π 电子从 C1 端进攻末端溴 Br7（`to: [\"bz:1\", \"cplx:7\"]`），Br7–Br8 键异裂，电子对交给 Br8 形成稳定的 [FeBr₄]⁻。C1 变成 sp³ 杂化，正电荷离域在邻、对位碳上（图中画出 C2⁺ 共振式）。",
+      "species": [
+        {
+          "id": "bz",
+          "smiles": "[H:10][C:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1",
+          "label": "苯 benzene"
+        },
+        {
+          "id": "cplx",
+          "smiles": "[Br:7][Br+:8][Fe-:9](Br)(Br)Br",
+          "label": "极化 Br₂–FeBr₃ 配合物"
+        }
+      ],
+      "arrows": [
+        { "from": ["bz:1", "bz:2"], "to": ["bz:1", "cplx:7"] },
+        { "from": ["cplx:7", "cplx:8"], "to": "cplx:8" }
+      ]
+    },
+    {
+      "title": "σ-络合物去质子化，恢复芳香性",
+      "layer": "literature",
+      "caption": "快步：虽然四溴合铁(III)酸根 [FeBr₄]⁻ 的碱性很弱，但恢复苯环 36 kcal/mol 的芳香稳定能提供了巨大驱动力。Br8–Fe9 配位键电子顺势夺走 C1 上的质子 H10，C1–H10 键电子折回环内重建 C1=C2 π 键。",
+      "species": [
+        {
+          "id": "wheland",
+          "smiles": "[H:10][C:1]([Br:7])1[CH+:2][CH:3]=[CH:4][CH:5]=[CH:6]1",
+          "label": "Wheland σ-络合物（芳鎓离子）"
+        },
+        {
+          "id": "febr4",
+          "smiles": "[Br:8][Fe-:9](Br)(Br)Br",
+          "label": "[FeBr₄]⁻"
+        }
+      ],
+      "arrows": [
+        { "from": ["febr4:8", "febr4:9"], "to": ["febr4:8", "wheland:10"] },
+        { "from": ["wheland:10", "wheland:1"], "to": ["wheland:1", "wheland:2"] }
+      ]
+    },
+    {
+      "title": "产物：溴苯 + HBr（FeBr₃ 再生）",
+      "layer": "exact",
+      "caption": "净反应 C₆H₆ + Br₂ → C₆H₅Br + HBr。为何发生 **取代** 而非如烯烃那样与 Br⁻ **加成**？因为加成得到的环己二烯丢失芳香稳定能，而去质子化则重新封闭 6π 芳香六隅体。",
+      "species": [
+        {
+          "id": "prod",
+          "smiles": "[Br:7][C:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1",
+          "label": "溴苯 bromobenzene"
+        },
+        {
+          "id": "hbr",
+          "smiles": "[H:10][Br:8]",
+          "label": "溴化氢 HBr"
+        },
+        {
+          "id": "cat",
+          "smiles": "Br[Fe:9](Br)Br",
+          "label": "FeBr₃（再生）"
+        }
+      ]
+    }
+  ],
+  "notes": "**凯库勒式写法**：涉及芳环断键/重排的箭头必须将苯环写成显式交替双键（凯库勒式），这样每一步 C1–C2 双键降为单键、再恢复为双键都能被脚本逐键核验。\n**原子账**：4 帧总组成始终为 C₆H₆Br₅Fe（电中性），FeBr₃ 净消耗为 0。",
+  "glossary": [
+    { "zh": "亲电芳香取代", "en": "electrophilic aromatic substitution (EAS)", "note": "芳香环作为亲核体与强亲电体反应，先破坏后恢复芳香性" },
+    { "zh": "Wheland 中间体 / σ-络合物", "en": "Wheland intermediate / σ-complex", "note": "亦称芳鎓离子 arenium ion，正电荷离域在邻对位三个碳上" },
+    { "zh": "Lewis 酸催化", "en": "Lewis acid catalysis", "note": "FeBr₃ 接受孤对极化 Br–Br，降低决速步能垒" },
+    { "zh": "芳香稳定能", "en": "aromatic stabilization energy", "note": "苯比假想环己三烯稳定约 150 kJ/mol，决定反应走取代而非加成" }
+  ],
+  "references": [
+    { "text": "J. Clayden, N. Greeves, S. Warren, Organic Chemistry, 2nd ed., Oxford University Press, 2012, Ch. 21 (Electrophilic aromatic substitution)." },
+    { "text": "G. W. Wheland, A quantum mechanical investigation of the orientation of substituents in aromatic molecules. J. Am. Chem. Soc. 1942, 64, 900–908." }
+  ]
+}
