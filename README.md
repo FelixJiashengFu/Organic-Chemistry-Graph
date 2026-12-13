@@ -35,6 +35,7 @@
 | 你想怎么用 | 入口 | 需要什么 |
 | --- | --- | --- |
 | **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
+| **下载机理矢量图** | [试读 Diels–Alder 第 2 帧](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | 选择 **NVKChem**，点击 **下载本帧 SVG**。5 个专题共 23 帧，离线可用 |
 | **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
 | **接进 AI 智能体协作** | [MCP 服务器（16 工具）](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18（或 Deno / Bun）；可选免 Key 联网查 OPSIN & PubChem |
 | **接进命令行或本地脚本** | `ochem` 命令行（[`core/`](core/) 零依赖引擎） | Node ≥ 18；零第三方 npm 运行时依赖 |
@@ -144,9 +145,27 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
 
-npm run build:topics   # 核验并重新构建全部 5 个 spec 驱动专题页
-npm test               # 运行 120 项引擎、描述符、机理核验、MCP 与脚本测试
+npm test               # 未安装 NVKChem 时跳过实际调用 Python 的可选测试
 ```
+
+### 可选的 NVKChem 绘图与导出
+
+Fischer 酯化、羟醛缩合、苯溴代、Diels–Alder 和丙烯加成的单文件页面已内嵌两套矢量图。读者无需安装 Python。原有手绘动画、工作台和 MCP 使用 OCG 渲染器。
+
+要在本地生成新图，使用 Python 3.10 以上和 [NVKChem 1.0.6](https://github.com/SBP359/NVKChem)（MIT）。在仓库根目录运行以下命令，也可以用 `OCG_NVKCHEM_PYTHON` 指定装好该包的 Python 可执行文件。
+
+```bash
+uv venv .venv --python 3.12
+uv pip install nvkchem==1.0.6
+node skills/organic-chemistry-graph/scripts/ochem.mjs render "CC(=O)O" --nvkchem -o dist/acetic.svg
+node skills/organic-chemistry-graph/scripts/ochem.mjs frame topics/diels-alder/spec.json --frame 2 --nvkchem -o dist/cycloaddition.svg
+node skills/organic-chemistry-graph/scripts/ochem.mjs page topics/fischer-esterification/spec.json --nvkchem -o dist/fischer.html
+npm run build:topics:nvkchem
+```
+
+`frame` 从 1 开始编号。发布双视图请用 `build:topics:nvkchem`，原来的 `build:topics` 和 `build:fischer` 会写出仅含 OCG 的页面。NVKChem 读取 OCG 排好版的同一份分子图，不重复解析 SMILES。立体标记 `@`、`/`、`\` 仍沿用 OCG 的二维处理，不推断立体构型。
+
+机理先通过 OCG 电子账和守恒检查，再由 NVKChem 校验绘图场景。任一错误都会停止导出，唯一的兼容例外是 **二配位 Br⁺**。NVKChem 1.0.6 对它使用中性 Br 的键级上限 1。苯溴代第 2 帧保留原结构，并在图下和 SVG 描述中标明差异。页面核验计数来自 OCG。
 
 ---
 
@@ -258,7 +277,7 @@ Organic-Chemistry-Graph/
 ├── mcp/                                         MCP 服务器（server.mjs / index.html / lib / docs / catalog.json）
 ├── skills/organic-chemistry-graph/              Agent Skill（SKILL.md / scripts/ochem.mjs / references / assets）
 ├── tools/                                       sync.mjs / build-playground.mjs / pack-skill.mjs / install.mjs
-├── tests/                                       node --test 全量 120 项测试（核心、描述符、机理、渲染、MCP、CLI）
+├── tests/                                       node --test（核心、描述符、机理、渲染、MCP、CLI、NVKChem）
 ├── courses/chmb42/                              UTSC CHMB42 课程原始归档与索引页
 └── topics/                                      8 个完整核验专题（3 个手绘定制页 + 5 个引擎 Spec 驱动专题）
     ├── birch-anisic-acid-steps/                 11 帧分步机理（92/92，含 preview*.png 与 source/）
@@ -281,7 +300,7 @@ Organic-Chemistry-Graph/
 ```bash
 node tools/sync.mjs          # 同步 core/ 副本到 mcp/lib 与 skill，并重建 catalog.json
 node tools/build-playground.mjs
-npm run build:topics         # 重新核验并生成 5 个 spec 驱动专题的 HTML 与 verification.json
+npm run build:topics:nvkchem # 生成 5 个双视图专题的 HTML 与 verification.json
 npm test
 ```
 

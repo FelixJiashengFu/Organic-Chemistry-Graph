@@ -62,7 +62,7 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
 <header><div class="wrap">
   <p class="brand">ORGANIC CHEMISTRY GRAPH</p>
   <h1>每一根弯箭头，<br>都要对得上原子账。</h1>
-  <p>有机化学的反应机理与合成路线图解。结构式、电荷、单电子和弯箭头都手绘成 SVG；页面画出的每个结构都由脚本重新读取，检查价键、算分子式、核对每一步的元素与电荷守恒。单文件，可离线打开。</p>
+  <p>有机化学的反应机理与合成路线图解。脚本逐帧检查价键、分子式和电荷守恒。标有 NVKChem 的专题可切换两种画法，逐帧下载 SVG。每个专题都能离线打开。</p>
   <ul class="legend">
     <li><span class="sw sw-a"></span>弯箭头：一对电子的流向</li>
     <li><span class="sw sw-p"></span><span class="sw sw-t"></span>紫 / 青圈：被追踪的原子</li>
@@ -116,13 +116,13 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
     <p class="group">03 / 羰基化学：酯化与羟醛缩合</p>
     <div class="cards">
       <a class="card" data-cat="carbonyl" data-kw="fischer 酯化 padped 乙酸 乙醇 乙酸乙酯 四面体中间体 酸催化 18o" href="./topics/fischer-esterification/index.html">
-        <span class="tag">分步机理 · 7 帧 · 引擎生成 · 核验 42/42</span>
+        <span class="tag">分步机理 · 7 帧 · OCG / NVKChem · 核验 42/42</span>
         <h2>PADPED 六步：乙酸 + 乙醇 → 乙酸乙酯</h2>
         <p>质子化、加成、去质子、质子化、消除、去质子。12 根弯箭头逐帧推出键级增减，并由脚本与下一帧的结构对照；青圈追踪乙醇氧，看它怎样留在酯里，而离去的水带走羧基上的氧。</p>
         <span class="open">打开专题 →</span>
       </a>
       <a class="card" data-cat="carbonyl" data-kw="aldol 羟醛 缩合 乙醛 巴豆醛 烯醇负离子 e1cb 脱水 共轭" href="./topics/aldol-condensation/index.html">
-        <span class="tag">分步机理 · 6 帧 · 引擎生成 · 核验 39/39</span>
+        <span class="tag">分步机理 · 6 帧 · OCG / NVKChem · 核验 39/39</span>
         <h2>烯醇负离子与 E1cb 脱水：乙醛 → 巴豆醛</h2>
         <p>碱催化下 α-去质子、C–C 亲核加成得 β-羟基醛，再经 E1cb 消除生成共轭 α,β-不饱和醛。6 帧 14 根弯箭头全部核对电子去向，紫 / 青 / 琥珀圈全程追踪 α-碳、羰基碳与离去羟基氧。</p>
         <span class="open">打开专题 →</span>
@@ -134,13 +134,13 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
     <p class="group">04 / 芳香取代与周环反应</p>
     <div class="cards">
       <a class="card" data-cat="arom" data-kw="eas 亲电芳香取代 苯 溴代 febr3 br2 wheland 芳鎓离子 凯库勒" href="./topics/eas-bromination/index.html">
-        <span class="tag">分步机理 · 4 帧 · 引擎生成 · 核验 21/21</span>
+        <span class="tag">分步机理 · 4 帧 · OCG / NVKChem · 核验 21/21</span>
         <h2>亲电芳香取代（EAS）：苯的 FeBr₃ 催化溴代</h2>
         <p>Lewis 酸极化 Br₂、苯环 π 键进攻形成 Wheland σ-络合物（芳鎓离子）、[FeBr₄]⁻ 夺质子恢复 6π 芳香六隅体。苯环采用凯库勒式逐键核验，5 根弯箭头全部对照通过。</p>
         <span class="open">打开专题 →</span>
       </a>
       <a class="card" data-cat="arom" data-kw="diels alder 环加成 4+2 丁二烯 丙烯醛 s-cis s-trans 协同 fmo woodward hoffmann" href="./topics/diels-alder/index.html">
-        <span class="tag">分步机理 · 3 帧 · 引擎生成 · 核验 11/11</span>
+        <span class="tag">分步机理 · 3 帧 · OCG / NVKChem · 核验 11/11</span>
         <h2>Diels–Alder [4+2] 协同环加成：丁二烯 + 丙烯醛</h2>
         <p>展示二烯体从优势 s-trans 转向活性 s-cis 构象，再经三根闭环弯箭头协同完成 [4πs + 2πs] 环加成生成环己-3-烯甲醛，重点示范成键端点写法 <code>to: [端, X]</code>。</p>
         <span class="open">打开专题 →</span>
@@ -152,7 +152,7 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
     <p class="group">05 / 烯烃亲电加成</p>
     <div class="cards">
       <a class="card" data-cat="alkene" data-kw="烯烃 亲电加成 丙烯 hbr 2-溴丙烷 马氏规则 markovnikov 超共轭 碳正离子" href="./topics/alkene-hbr-addition/index.html">
-        <span class="tag">分步机理 · 3 帧 · 引擎生成 · 核验 12/12</span>
+        <span class="tag">分步机理 · 3 帧 · OCG / NVKChem · 核验 12/12</span>
         <h2>烯烃亲电加成与马氏规则：丙烯 + HBr → 2-溴丙烷</h2>
         <p>对比标准教学示例：π 键质子化必须指明 C1 端成键（<code>to: ["ene:1", "hbr:3"]</code>）形成更稳定的仲碳正离子，再由 Br⁻ 捕获。3 帧 3 根弯箭头 100% 核验通过。</p>
         <span class="open">打开专题 →</span>

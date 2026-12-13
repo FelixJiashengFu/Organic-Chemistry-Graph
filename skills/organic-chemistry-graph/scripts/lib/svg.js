@@ -483,7 +483,7 @@ export function scene(items, arrows = [], opts = {}) {
       }
     }
   });
-  const lookup = {};
+  const lookup = Object.create(null);
   prepared.forEach(({ it, m }, k) => { lookup[it.id ?? String(k)] = m; });
   const resolve = ref => {
     const sref = String(ref);
@@ -495,6 +495,8 @@ export function scene(items, arrows = [], opts = {}) {
     if (!A) throw new ChemError(`原子引用 “${sref}” 找不到原子`);
     return { m, A, species: mm[1] };
   };
+  // 可选的第二种绘图后端复用同一次排版与避让，不从 SVG 反推原子和键。
+  const geometry = opts.includeScene ? { pluses, labels: [], halos: [], curves: [] } : null;
   const pn = pen();
   // 追踪圈
   prepared.forEach(({ it, m }) => {
@@ -502,7 +504,8 @@ export function scene(items, arrows = [], opts = {}) {
     for (const A of m.atoms) {
       const c = A.map != null ? hl[A.map] : null;
       if (!c) continue;
-      const col = COLORS[HALOS.includes(c) ? c : 'purple'];
+      const color = HALOS.includes(c) ? c : 'purple', col = COLORS[color];
+      if (geometry) geometry.halos.push({ x: A.x, y: A.y, r: Math.max(9, L * 0.33), color });
       pn.circle(A, Math.max(9, L * 0.33), `fill:${col[0]};stroke:${col[1]};stroke-width:0.6`);
     }
   });
@@ -515,6 +518,7 @@ export function scene(items, arrows = [], opts = {}) {
     if (!sp.it.label) return;
     const y = (sp.it.at ? sp.box.y1 : rowBottom) + 6 + 0.62 * LABEL_SIZE, w = glyphW(sp.it.label, LABEL_SIZE);
     pn.text(sp.cx, y, esc(sp.it.label), { size: LABEL_SIZE, col: COLORS.faint, cls: 'lab' });
+    if (geometry) geometry.labels.push({ x: sp.cx, y, text: String(sp.it.label), width: w });
     labelBoxes.push({ x0: sp.cx - w / 2, x1: sp.cx + w / 2, y0: y - 0.6 * LABEL_SIZE, y1: y + 0.6 * LABEL_SIZE });
   });
   // 弯箭头
@@ -533,7 +537,9 @@ export function scene(items, arrows = [], opts = {}) {
     ]),
   };
   arrows.forEach((ar, k) => {
-    const g = arrowGeometry(ar, resolve, centroid, obst);
+    const to = arrowTipRef(ar, resolve);
+    const g = arrowGeometry({ ...ar, to }, resolve, centroid, obst);
+    if (geometry) geometry.curves.push({ from: ar.from, to, kind: ar.kind, p0: g.p0, c: g.c, p2: g.p2 });
     const single = ar.kind === 'single';
     pn.quad(g.p0, g.c, g.e, `class="arrow" data-k="${k}"`, `style="fill:none;stroke:${COLORS.arrow};stroke-width:1.4" stroke-linecap="round"${single ? ' stroke-dasharray="4 3"' : ''}`);
     head(pn, g.p2, g.g, COLORS.arrow);
@@ -544,7 +550,12 @@ export function scene(items, arrows = [], opts = {}) {
   const minX = bb.x0 - pad, minY = bb.y0 - pad, w = bb.x1 - bb.x0 + 2 * pad, h = bb.y1 - bb.y0 + 2 * pad;
   const title = opts.title ? `<title>${esc(opts.title)}</title>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${R(minX)} ${R(minY)} ${R(w)} ${R(h)}" width="${R(w * scale)}" height="${R(h * scale)}" role="img" style="font-family:var(--body,'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif);max-width:100%;height:auto">${title}${pn.s}</svg>`;
-  return { svg, width: w, height: h, species: lookup, resolve };
+  if (geometry) for (const a of allAtoms) {
+    if (a.showLabel && a.h) a.hBox = hBox(a);
+    if (a.isotope) a.isoBox = isoBox(a);
+    if (a.mapAngle != null) a.mapPoint = pol(a, a.mapAngle, a.mapR);
+  }
+  return { svg, width: w, height: h, species: lookup, resolve, ...(geometry && { geometry }) };
 }
 
 // ───────── 弯箭头的几何：起点、终点、鼓出量；箭头不压在电荷圈 / 孤对 / “+” 上，默认鼓出方向尽量不穿过键与标签 ─────────
@@ -611,8 +622,24 @@ function bodyCost(cv, obst, ends, own = []) {
   return s;
 }
 
+// 已有键的中点可直接指向。新键的中点可能远离反应中心，甚至落在别的键或 “+” 上。
+// 仅调整绘图落点，电子账仍用完整的 [成键端, 新伙伴]，两端顺序不限。
+function arrowTipRef(ar, resolve) {
+  if (ar.kind === 'single' || !Array.isArray(ar.to) || ar.to.length !== 2) return ar.to;
+  const [a, b] = ar.to.map(resolve);
+  if (a.m === b.m && a.A.nb.some(n => n.j === b.A.i)) return ar.to;
+  const src = (Array.isArray(ar.from) ? ar.from : [ar.from]).map(r => resolve(r).A);
+  if (src.includes(a.A) === src.includes(b.A)) return ar.to;
+  return src.includes(a.A) ? ar.to[1] : ar.to[0];
+}
+
 function arrowGeometry(ar, resolve, centroid, obst) {
   const src = endpoint(ar.from, resolve, 'from'), dst = endpoint(ar.to, resolve, 'to');
+  // 两根单电子箭头汇合在同一个成键位置；若中点正好是分隔符，统一移到它上方。
+  if (ar.kind === 'single' && dst.bond && dst.bond[0].m !== dst.bond[1].m) {
+    const box = obst.pluses.find(b => inBox(dst.p, b, 4));
+    if (box) dst.p = P(dst.p.x, box.y0 - 12);
+  }
   const ends = [...(src.bond ? src.bond.map(x => x.A) : [src.atom]), ...(dst.bond ? dst.bond.map(x => x.A) : [dst.atom])];
   if (src.bond && dst.atom && src.bond.some(x => x.A === dst.atom)) {
     // 键上的电子回到键的一端：箭头贴着键画，落在那个原子外侧；两侧、几种落点都试，避开电荷圈与孤对

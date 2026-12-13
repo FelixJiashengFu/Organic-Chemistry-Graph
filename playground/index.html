@@ -2498,7 +2498,7 @@ function scene(items, arrows = [], opts = {}) {
       }
     }
   });
-  const lookup = {};
+  const lookup = Object.create(null);
   prepared.forEach(({ it, m }, k) => { lookup[it.id ?? String(k)] = m; });
   const resolve = ref => {
     const sref = String(ref);
@@ -2510,6 +2510,8 @@ function scene(items, arrows = [], opts = {}) {
     if (!A) throw new ChemError(`原子引用 “${sref}” 找不到原子`);
     return { m, A, species: mm[1] };
   };
+  // 可选的第二种绘图后端复用同一次排版与避让，不从 SVG 反推原子和键。
+  const geometry = opts.includeScene ? { pluses, labels: [], halos: [], curves: [] } : null;
   const pn = pen();
   // 追踪圈
   prepared.forEach(({ it, m }) => {
@@ -2517,7 +2519,8 @@ function scene(items, arrows = [], opts = {}) {
     for (const A of m.atoms) {
       const c = A.map != null ? hl[A.map] : null;
       if (!c) continue;
-      const col = COLORS[HALOS.includes(c) ? c : 'purple'];
+      const color = HALOS.includes(c) ? c : 'purple', col = COLORS[color];
+      if (geometry) geometry.halos.push({ x: A.x, y: A.y, r: Math.max(9, L * 0.33), color });
       pn.circle(A, Math.max(9, L * 0.33), `fill:${col[0]};stroke:${col[1]};stroke-width:0.6`);
     }
   });
@@ -2530,6 +2533,7 @@ function scene(items, arrows = [], opts = {}) {
     if (!sp.it.label) return;
     const y = (sp.it.at ? sp.box.y1 : rowBottom) + 6 + 0.62 * LABEL_SIZE, w = glyphW(sp.it.label, LABEL_SIZE);
     pn.text(sp.cx, y, esc(sp.it.label), { size: LABEL_SIZE, col: COLORS.faint, cls: 'lab' });
+    if (geometry) geometry.labels.push({ x: sp.cx, y, text: String(sp.it.label), width: w });
     labelBoxes.push({ x0: sp.cx - w / 2, x1: sp.cx + w / 2, y0: y - 0.6 * LABEL_SIZE, y1: y + 0.6 * LABEL_SIZE });
   });
   // 弯箭头
@@ -2548,7 +2552,9 @@ function scene(items, arrows = [], opts = {}) {
     ]),
   };
   arrows.forEach((ar, k) => {
-    const g = arrowGeometry(ar, resolve, centroid, obst);
+    const to = arrowTipRef(ar, resolve);
+    const g = arrowGeometry({ ...ar, to }, resolve, centroid, obst);
+    if (geometry) geometry.curves.push({ from: ar.from, to, kind: ar.kind, p0: g.p0, c: g.c, p2: g.p2 });
     const single = ar.kind === 'single';
     pn.quad(g.p0, g.c, g.e, `class="arrow" data-k="${k}"`, `style="fill:none;stroke:${COLORS.arrow};stroke-width:1.4" stroke-linecap="round"${single ? ' stroke-dasharray="4 3"' : ''}`);
     head(pn, g.p2, g.g, COLORS.arrow);
@@ -2559,7 +2565,12 @@ function scene(items, arrows = [], opts = {}) {
   const minX = bb.x0 - pad, minY = bb.y0 - pad, w = bb.x1 - bb.x0 + 2 * pad, h = bb.y1 - bb.y0 + 2 * pad;
   const title = opts.title ? `<title>${esc(opts.title)}</title>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${R(minX)} ${R(minY)} ${R(w)} ${R(h)}" width="${R(w * scale)}" height="${R(h * scale)}" role="img" style="font-family:var(--body,'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei',sans-serif);max-width:100%;height:auto">${title}${pn.s}</svg>`;
-  return { svg, width: w, height: h, species: lookup, resolve };
+  if (geometry) for (const a of allAtoms) {
+    if (a.showLabel && a.h) a.hBox = hBox(a);
+    if (a.isotope) a.isoBox = isoBox(a);
+    if (a.mapAngle != null) a.mapPoint = pol(a, a.mapAngle, a.mapR);
+  }
+  return { svg, width: w, height: h, species: lookup, resolve, ...(geometry && { geometry }) };
 }
 
 // ───────── 弯箭头的几何：起点、终点、鼓出量；箭头不压在电荷圈 / 孤对 / “+” 上，默认鼓出方向尽量不穿过键与标签 ─────────
@@ -2626,8 +2637,24 @@ function bodyCost(cv, obst, ends, own = []) {
   return s;
 }
 
+// 已有键的中点可直接指向。新键的中点可能远离反应中心，甚至落在别的键或 “+” 上。
+// 仅调整绘图落点，电子账仍用完整的 [成键端, 新伙伴]，两端顺序不限。
+function arrowTipRef(ar, resolve) {
+  if (ar.kind === 'single' || !Array.isArray(ar.to) || ar.to.length !== 2) return ar.to;
+  const [a, b] = ar.to.map(resolve);
+  if (a.m === b.m && a.A.nb.some(n => n.j === b.A.i)) return ar.to;
+  const src = (Array.isArray(ar.from) ? ar.from : [ar.from]).map(r => resolve(r).A);
+  if (src.includes(a.A) === src.includes(b.A)) return ar.to;
+  return src.includes(a.A) ? ar.to[1] : ar.to[0];
+}
+
 function arrowGeometry(ar, resolve, centroid, obst) {
   const src = endpoint(ar.from, resolve, 'from'), dst = endpoint(ar.to, resolve, 'to');
+  // 两根单电子箭头汇合在同一个成键位置；若中点正好是分隔符，统一移到它上方。
+  if (ar.kind === 'single' && dst.bond && dst.bond[0].m !== dst.bond[1].m) {
+    const box = obst.pluses.find(b => inBox(dst.p, b, 4));
+    if (box) dst.p = P(dst.p.x, box.y0 - 12);
+  }
   const ends = [...(src.bond ? src.bond.map(x => x.A) : [src.atom]), ...(dst.bond ? dst.bond.map(x => x.A) : [dst.atom])];
   if (src.bond && dst.atom && src.bond.some(x => x.A === dst.atom)) {
     // 键上的电子回到键的一端：箭头贴着键画，落在那个原子外侧；两侧、几种落点都试，避开电荷圈与孤对
@@ -3968,7 +3995,8 @@ function verifyFrame(spec, f, fi, opts, add) {
   // 引用都找得到的箭头照画（哪怕写法有错，图上也能看到错在哪）；引用不存在的箭头画不出来，只在核验里报错
   const drawable = asList(f.arrows).filter((ar, k) => out.arrowInfo[k].resolved);
   try {
-    const sc = scene(f.species.map(s => ({ ...s, mol: molOf(s) })), drawable, { highlight: f.highlight || spec.highlight, lonePairs: f.lonePairs ?? spec.lonePairs, showMaps: opts.showMaps ?? spec.showMaps, title: f.title, bondLength: +L });
+    const sc = scene(f.species.map(s => ({ ...s, mol: molOf(s) })), drawable, { highlight: f.highlight || spec.highlight, lonePairs: f.lonePairs ?? spec.lonePairs, showMaps: opts.showMaps ?? spec.showMaps, title: f.title, bondLength: +L, includeScene: opts.includeScene });
+    if (opts.includeScene) out.scene = sc;
     if (svgHasBadNumbers(sc.svg)) { out.error = '图形坐标出现 NaN / Infinity（检查 mol 对象的 x / y、at、rotate 是否为数字）'; add('绘制', false, out.error, 'error', fi); }
     else out.svg = sc.svg;
   } catch (e) {
@@ -4189,6 +4217,54 @@ const APP = `
 })();
 `;
 
+// 原生单选框控制全部帧，禁用脚本时也能切换。每幅图只存一次，独立的 <img> 隔离各帧同名的 SVG 箭头标记。
+const NVK_CSS = `
+.view-mode{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.modes{display:inline-flex;align-items:center;margin-right:8px;font-size:13px}
+.modes label{padding:4px 12px;min-height:32px;background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);border-radius:6px 0 0 6px;cursor:pointer}
+.modes label+label{border-radius:0 6px 6px 0;margin-left:-1px}
+#view-ocg:checked~.bar [for=view-ocg],#view-nvkchem:checked~.bar [for=view-nvkchem]{position:relative;color:var(--accent);border-color:currentColor;background:var(--wash);font-weight:600}
+#view-ocg:focus-visible~.bar [for=view-ocg],#view-nvkchem:focus-visible~.bar [for=view-nvkchem]{outline:2px solid var(--link);outline-offset:2px}
+.nvk-fig,#view-nvkchem:checked~.frame .fig>svg{display:none}
+#view-nvkchem:checked~.frame .nvk-fig{display:block}
+.nvk-fig img{display:block;max-width:100%;height:auto;margin:0 auto 6px;border-radius:6px;background:#fff}
+.nvk-fig a,.nvk-fig p{font-size:13px}.nvk-fig p{margin:4px 0 0;color:var(--warn)}
+@media(max-width:580px){
+  .modes{margin:0 auto 0 0}
+  .bar .pills{order:1;flex-basis:100%;margin-top:4px}
+  .bar .sp{display:none}
+  .bar #prev,.bar #next{padding-inline:9px}
+}
+@media print{.nvk-fig a{display:none}}
+`;
+const NVK_INPUTS = `<input class="view-mode" type="radio" name="view" id="view-ocg" checked>
+<input class="view-mode" type="radio" name="view" id="view-nvkchem">
+`;
+const NVK_MODES = '<div class="modes"><label for="view-ocg">OCG</label><label for="view-nvkchem">NVKChem</label></div>';
+const NVK_DOWNLOAD = `
+if (/(?:^\\?|&)view=nvkchem(?:&|$)/.test(location.search)) document.getElementById('view-nvkchem').checked=true;
+document.querySelectorAll('.nvk-fig a').forEach(function(link){
+  link.href=link.previousElementSibling.src;
+  link.hidden=false;
+});
+`;
+
+function nvkFigure(svg, id, i, title, warning) {
+  // 仅接收 NVKChem 的静态矢量图。下载后 SVG 可独立打开，不允许脚本或外部资源。
+  const xml = typeof svg === 'string' ? svg.trim().replace(/^<\?xml\s+[^?]*\?>\s*/, '') : '';
+  const root = /^<svg\b[^>]*\sxmlns=["']http:\/\/www\.w3\.org\/2000\/svg["'][^>]*>[\s\S]+<\/svg>$/;
+  const badTag = /<(?!\/?(?:svg|g|defs|filter|feDropShadow|path|marker|circle|rect|line|ellipse|polygon|polyline|text|tspan|title|desc)(?=[\s/>]))/;
+  const badAttr = /<[^>]*(?:\s(?:on\w+|style|[\w:.-]*href)\s*=|url\((?!#)|\b(?:nan|inf)\b)/i;
+  if (!root.test(xml) || svgHasBadNumbers(xml) || badTag.test(xml) || badAttr.test(xml)) {
+    throw new Error(`第 ${i + 1} 帧的 NVKChem SVG 无效或含非静态内容`);
+  }
+  const name = String(id || '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'mechanism';
+  const width = xml.match(/^<svg\b[^>]*\swidth="([\d.]+)"/);
+  const size = width && Number.isFinite(+width[1]) ? ` width="${Math.round(+width[1] * 1.4)}"` : '';
+  return `<div class="nvk-fig"><img${size} alt="NVKChem · 第 ${i + 1} 帧 · ${escHtml(title)}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">
+<a hidden download="${name}-nvkchem-${i + 1}.svg">下载本帧 SVG</a>${warning ? `<p>${escHtml(warning)}</p>` : ''}</div>`;
+}
+
 // 页面自己再查一遍要嵌进去的图：报告可能是外部传进来的（opts.report），不能只信 report.ok
 function pageProblems(spec, report) {
   const out = [];
@@ -4207,6 +4283,12 @@ function buildPage(spec, opts = {}) {
   const s = report.summary;
   const problems = pageProblems(spec, report);
   const passed = !!report.ok && !problems.length;
+  const { nvkchem, nvkchemWarnings = [] } = opts;
+  if (nvkchem !== undefined) {
+    if (!passed || !report.frames.length) throw new Error('机理核验通过后才能嵌入 NVKChem 图');
+    if (!Array.isArray(nvkchem) || nvkchem.length !== report.frames.length) throw new Error('NVKChem SVG 数量必须与机理帧数一致');
+    if (!Array.isArray(nvkchemWarnings) || (nvkchemWarnings.length && nvkchemWarnings.length !== nvkchem.length)) throw new Error('NVKChem 提醒数量必须与机理帧数一致');
+  }
   const byFrame = i => report.checks.filter(c => c.frame === i);
   const frames = report.frames.map((fr, i) => {
     const f = (spec.frames && spec.frames[i]) || {}, layer = f.layer || 'schematic';
@@ -4215,7 +4297,7 @@ function buildPage(spec, opts = {}) {
     const cl = byFrame(i).map(c => `<li class="${c.ok ? 'pass' : c.level}"><b>${escHtml(c.name)}</b>：${escHtml(c.detail)}</li>`).join('');
     return `<section class="frame" id="frame-${i + 1}" aria-label="${escHtml(fr.title)}">
 <div class="ft"><h3>${i + 1}. ${escHtml(fr.title)}</h3><span class="tag">${escHtml(LAYERS[layer] || layer)}</span></div>
-<div class="fig">${fr.svg && !fr.error && !svgHasBadNumbers(fr.svg) ? fr.svg : `<p>绘制失败：${escHtml(fr.error || '图形坐标无效')}</p>`}</div>
+<div class="fig">${fr.svg && !fr.error && !svgHasBadNumbers(fr.svg) ? fr.svg : `<p>绘制失败：${escHtml(fr.error || '图形坐标无效')}</p>`}${nvkchem ? nvkFigure(nvkchem[i], spec.id, i, fr.title, nvkchemWarnings[i]) : ''}</div>
 ${f.caption ? `<p class="cap">${rich(f.caption)}</p>` : ''}
 <ul class="chips">${chips}</ul>
 ${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.ok).length} / ${byFrame(i).length}）</summary><ul class="cl">${cl}</ul></details>` : ''}
@@ -4242,7 +4324,7 @@ ${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.
 <meta name="generator" content="organic-chemistry-graph">
 <meta name="description" content="${escHtml(spec.summary || spec.title)}">
 <title>${escHtml(spec.title)}｜有机化学图解</title>
-<style>${CSS}</style>
+<style>${CSS}${nvkchem ? NVK_CSS : ''}</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -4255,7 +4337,7 @@ ${spec.summary ? `<p class="sum">${rich(spec.summary)}</p>` : ''}
 </div></header>
 <main class="wrap">
 <div class="viewer">
-<div class="bar"><button type="button" id="prev" aria-label="上一帧">←</button><div class="pills">${pills}</div><span class="sp"></span><span id="cnt" style="font-family:var(--mono);font-size:12px;color:var(--ink-soft)"></span><button type="button" id="next" aria-label="下一帧">→</button></div>
+${nvkchem ? NVK_INPUTS : ''}<div class="bar">${nvkchem ? NVK_MODES : ''}<button type="button" id="prev" aria-label="上一帧">←</button><div class="pills">${pills}</div><span class="sp"></span><span id="cnt" style="font-family:var(--mono);font-size:12px;color:var(--ink-soft)"></span><button type="button" id="next" aria-label="下一帧">→</button></div>
 ${frames || '<div class="frame"><p>没有可显示的帧：规格未通过格式检查，见下方核验汇总。</p></div>'}
 </div>
 ${spec.notes ? `<h2>要点</h2><p>${rich(spec.notes)}</p>` : ''}
@@ -4265,7 +4347,7 @@ ${refs}
 </main>
 <footer><div class="wrap">由 Organic Chemistry Graph 机理引擎生成 · 单文件，无在线资源 · 分层：${Object.values(LAYERS).join(' / ')}</div></footer>
 <script type="application/json" id="ocg-data">${data}<${'/'}script>
-<script>${APP}<${'/'}script>
+<script>${APP}${nvkchem ? NVK_DOWNLOAD : ''}<${'/'}script>
 </body>
 </html>`;
 }

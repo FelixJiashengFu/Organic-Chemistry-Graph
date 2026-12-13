@@ -238,7 +238,8 @@ function verifyFrame(spec, f, fi, opts, add) {
   // 引用都找得到的箭头照画（哪怕写法有错，图上也能看到错在哪）；引用不存在的箭头画不出来，只在核验里报错
   const drawable = asList(f.arrows).filter((ar, k) => out.arrowInfo[k].resolved);
   try {
-    const sc = scene(f.species.map(s => ({ ...s, mol: molOf(s) })), drawable, { highlight: f.highlight || spec.highlight, lonePairs: f.lonePairs ?? spec.lonePairs, showMaps: opts.showMaps ?? spec.showMaps, title: f.title, bondLength: +L });
+    const sc = scene(f.species.map(s => ({ ...s, mol: molOf(s) })), drawable, { highlight: f.highlight || spec.highlight, lonePairs: f.lonePairs ?? spec.lonePairs, showMaps: opts.showMaps ?? spec.showMaps, title: f.title, bondLength: +L, includeScene: opts.includeScene });
+    if (opts.includeScene) out.scene = sc;
     if (svgHasBadNumbers(sc.svg)) { out.error = '图形坐标出现 NaN / Infinity（检查 mol 对象的 x / y、at、rotate 是否为数字）'; add('绘制', false, out.error, 'error', fi); }
     else out.svg = sc.svg;
   } catch (e) {

@@ -3,6 +3,7 @@
 # Git for Windows 默认 core.autocrlf=true 会把它们检出成 CRLF。两个脚本已能容忍 CRLF，这里再从源头固定为 LF。
 *.js    text eol=lf
 *.mjs   text eol=lf
+*.py    text eol=lf
 *.cjs   text eol=lf
 *.json  text eol=lf
 *.md    text eol=lf

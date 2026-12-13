@@ -83,6 +83,54 @@ const APP = `
 })();
 `;
 
+// 原生单选框控制全部帧，禁用脚本时也能切换。每幅图只存一次，独立的 <img> 隔离各帧同名的 SVG 箭头标记。
+const NVK_CSS = `
+.view-mode{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.modes{display:inline-flex;align-items:center;margin-right:8px;font-size:13px}
+.modes label{padding:4px 12px;min-height:32px;background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);border-radius:6px 0 0 6px;cursor:pointer}
+.modes label+label{border-radius:0 6px 6px 0;margin-left:-1px}
+#view-ocg:checked~.bar [for=view-ocg],#view-nvkchem:checked~.bar [for=view-nvkchem]{position:relative;color:var(--accent);border-color:currentColor;background:var(--wash);font-weight:600}
+#view-ocg:focus-visible~.bar [for=view-ocg],#view-nvkchem:focus-visible~.bar [for=view-nvkchem]{outline:2px solid var(--link);outline-offset:2px}
+.nvk-fig,#view-nvkchem:checked~.frame .fig>svg{display:none}
+#view-nvkchem:checked~.frame .nvk-fig{display:block}
+.nvk-fig img{display:block;max-width:100%;height:auto;margin:0 auto 6px;border-radius:6px;background:#fff}
+.nvk-fig a,.nvk-fig p{font-size:13px}.nvk-fig p{margin:4px 0 0;color:var(--warn)}
+@media(max-width:580px){
+  .modes{margin:0 auto 0 0}
+  .bar .pills{order:1;flex-basis:100%;margin-top:4px}
+  .bar .sp{display:none}
+  .bar #prev,.bar #next{padding-inline:9px}
+}
+@media print{.nvk-fig a{display:none}}
+`;
+const NVK_INPUTS = `<input class="view-mode" type="radio" name="view" id="view-ocg" checked>
+<input class="view-mode" type="radio" name="view" id="view-nvkchem">
+`;
+const NVK_MODES = '<div class="modes"><label for="view-ocg">OCG</label><label for="view-nvkchem">NVKChem</label></div>';
+const NVK_DOWNLOAD = `
+if (/(?:^\\?|&)view=nvkchem(?:&|$)/.test(location.search)) document.getElementById('view-nvkchem').checked=true;
+document.querySelectorAll('.nvk-fig a').forEach(function(link){
+  link.href=link.previousElementSibling.src;
+  link.hidden=false;
+});
+`;
+
+function nvkFigure(svg, id, i, title, warning) {
+  // 仅接收 NVKChem 的静态矢量图。下载后 SVG 可独立打开，不允许脚本或外部资源。
+  const xml = typeof svg === 'string' ? svg.trim().replace(/^<\?xml\s+[^?]*\?>\s*/, '') : '';
+  const root = /^<svg\b[^>]*\sxmlns=["']http:\/\/www\.w3\.org\/2000\/svg["'][^>]*>[\s\S]+<\/svg>$/;
+  const badTag = /<(?!\/?(?:svg|g|defs|filter|feDropShadow|path|marker|circle|rect|line|ellipse|polygon|polyline|text|tspan|title|desc)(?=[\s/>]))/;
+  const badAttr = /<[^>]*(?:\s(?:on\w+|style|[\w:.-]*href)\s*=|url\((?!#)|\b(?:nan|inf)\b)/i;
+  if (!root.test(xml) || svgHasBadNumbers(xml) || badTag.test(xml) || badAttr.test(xml)) {
+    throw new Error(`第 ${i + 1} 帧的 NVKChem SVG 无效或含非静态内容`);
+  }
+  const name = String(id || '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'mechanism';
+  const width = xml.match(/^<svg\b[^>]*\swidth="([\d.]+)"/);
+  const size = width && Number.isFinite(+width[1]) ? ` width="${Math.round(+width[1] * 1.4)}"` : '';
+  return `<div class="nvk-fig"><img${size} alt="NVKChem · 第 ${i + 1} 帧 · ${escHtml(title)}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">
+<a hidden download="${name}-nvkchem-${i + 1}.svg">下载本帧 SVG</a>${warning ? `<p>${escHtml(warning)}</p>` : ''}</div>`;
+}
+
 // 页面自己再查一遍要嵌进去的图：报告可能是外部传进来的（opts.report），不能只信 report.ok
 function pageProblems(spec, report) {
   const out = [];
@@ -101,6 +149,12 @@ export function buildPage(spec, opts = {}) {
   const s = report.summary;
   const problems = pageProblems(spec, report);
   const passed = !!report.ok && !problems.length;
+  const { nvkchem, nvkchemWarnings = [] } = opts;
+  if (nvkchem !== undefined) {
+    if (!passed || !report.frames.length) throw new Error('机理核验通过后才能嵌入 NVKChem 图');
+    if (!Array.isArray(nvkchem) || nvkchem.length !== report.frames.length) throw new Error('NVKChem SVG 数量必须与机理帧数一致');
+    if (!Array.isArray(nvkchemWarnings) || (nvkchemWarnings.length && nvkchemWarnings.length !== nvkchem.length)) throw new Error('NVKChem 提醒数量必须与机理帧数一致');
+  }
   const byFrame = i => report.checks.filter(c => c.frame === i);
   const frames = report.frames.map((fr, i) => {
     const f = (spec.frames && spec.frames[i]) || {}, layer = f.layer || 'schematic';
@@ -109,7 +163,7 @@ export function buildPage(spec, opts = {}) {
     const cl = byFrame(i).map(c => `<li class="${c.ok ? 'pass' : c.level}"><b>${escHtml(c.name)}</b>：${escHtml(c.detail)}</li>`).join('');
     return `<section class="frame" id="frame-${i + 1}" aria-label="${escHtml(fr.title)}">
 <div class="ft"><h3>${i + 1}. ${escHtml(fr.title)}</h3><span class="tag">${escHtml(LAYERS[layer] || layer)}</span></div>
-<div class="fig">${fr.svg && !fr.error && !svgHasBadNumbers(fr.svg) ? fr.svg : `<p>绘制失败：${escHtml(fr.error || '图形坐标无效')}</p>`}</div>
+<div class="fig">${fr.svg && !fr.error && !svgHasBadNumbers(fr.svg) ? fr.svg : `<p>绘制失败：${escHtml(fr.error || '图形坐标无效')}</p>`}${nvkchem ? nvkFigure(nvkchem[i], spec.id, i, fr.title, nvkchemWarnings[i]) : ''}</div>
 ${f.caption ? `<p class="cap">${rich(f.caption)}</p>` : ''}
 <ul class="chips">${chips}</ul>
 ${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.ok).length} / ${byFrame(i).length}）</summary><ul class="cl">${cl}</ul></details>` : ''}
@@ -136,7 +190,7 @@ ${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.
 <meta name="generator" content="organic-chemistry-graph">
 <meta name="description" content="${escHtml(spec.summary || spec.title)}">
 <title>${escHtml(spec.title)}｜有机化学图解</title>
-<style>${CSS}</style>
+<style>${CSS}${nvkchem ? NVK_CSS : ''}</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -149,7 +203,7 @@ ${spec.summary ? `<p class="sum">${rich(spec.summary)}</p>` : ''}
 </div></header>
 <main class="wrap">
 <div class="viewer">
-<div class="bar"><button type="button" id="prev" aria-label="上一帧">←</button><div class="pills">${pills}</div><span class="sp"></span><span id="cnt" style="font-family:var(--mono);font-size:12px;color:var(--ink-soft)"></span><button type="button" id="next" aria-label="下一帧">→</button></div>
+${nvkchem ? NVK_INPUTS : ''}<div class="bar">${nvkchem ? NVK_MODES : ''}<button type="button" id="prev" aria-label="上一帧">←</button><div class="pills">${pills}</div><span class="sp"></span><span id="cnt" style="font-family:var(--mono);font-size:12px;color:var(--ink-soft)"></span><button type="button" id="next" aria-label="下一帧">→</button></div>
 ${frames || '<div class="frame"><p>没有可显示的帧：规格未通过格式检查，见下方核验汇总。</p></div>'}
 </div>
 ${spec.notes ? `<h2>要点</h2><p>${rich(spec.notes)}</p>` : ''}
@@ -159,7 +213,7 @@ ${refs}
 </main>
 <footer><div class="wrap">由 Organic Chemistry Graph 机理引擎生成 · 单文件，无在线资源 · 分层：${Object.values(LAYERS).join(' / ')}</div></footer>
 <script type="application/json" id="ocg-data">${data}<${'/'}script>
-<script>${APP}<${'/'}script>
+<script>${APP}${nvkchem ? NVK_DOWNLOAD : ''}<${'/'}script>
 </body>
 </html>`;
 }

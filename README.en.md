@@ -38,6 +38,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 | **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
 | **Connect to an AI coding agent** | [MCP Server (16 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
 | **Run from CLI or scripts** | `ochem` CLI powered by [`core/`](core/) | Node ≥ 18; zero external npm runtime dependencies |
+| **Download a mechanism figure** | [Try Diels–Alder, frame 2](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | Select **NVKChem**, then **下载本帧 SVG** to save the current frame. All 23 frames work offline |
 
 Three non-negotiable engineering principles:
 
@@ -138,9 +139,27 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
 
-npm run build:topics   # Verify and regenerate all 5 spec-driven HTML pages
-npm test               # Run all 120 automated checks across core, descriptors, mechanism, MCP, and CLI
+npm test               # Python rendering tests skip when NVKChem is absent
 ```
+
+### Optional NVKChem rendering
+
+The five spec-driven topics ship with two sets of embedded diagrams. Readers can switch views and download SVGs offline. Hand-authored animations, the Playground and MCP use the built-in OCG renderer.
+
+To generate new figures, install [NVKChem 1.0.6](https://github.com/SBP359/NVKChem) (MIT) with Python 3.10 or later. Run these commands from the repository root, or set `OCG_NVKCHEM_PYTHON` to a Python executable with the package installed.
+
+```bash
+uv venv .venv --python 3.12
+uv pip install nvkchem==1.0.6
+node skills/organic-chemistry-graph/scripts/ochem.mjs render "CC(=O)O" --nvkchem -o dist/acetic.svg
+node skills/organic-chemistry-graph/scripts/ochem.mjs frame topics/diels-alder/spec.json --frame 2 --nvkchem -o dist/cycloaddition.svg
+node skills/organic-chemistry-graph/scripts/ochem.mjs page topics/fischer-esterification/spec.json --nvkchem -o dist/fischer.html
+npm run build:topics:nvkchem
+```
+
+Frame numbers start at 1. Use `build:topics:nvkchem` for publication. The original `build:topics` and `build:fischer` commands produce OCG-only pages. Both renderers use the same OCG molecular graph and 2D layout. OCG does not preserve stereochemical markers such as `@`, `/` or `\`.
+
+OCG checks the full mechanism before NVKChem validates each requested scene. Both checks block export on errors, with one documented exception for two-coordinate Br⁺. NVKChem 1.0.6 applies the neutral Br bond-order limit of 1. The second bromination frame preserves the OCG-verified structure and flags the discrepancy on the page and in the SVG description. The displayed check counts come from OCG.
 
 ---
 
@@ -252,7 +271,7 @@ Organic-Chemistry-Graph/
 ├── mcp/                                         MCP server (server.mjs, index.html, synced lib/, docs/, catalog.json)
 ├── skills/organic-chemistry-graph/              Agent Skill (SKILL.md, scripts/ochem.mjs, references/, assets/)
 ├── tools/                                       sync.mjs, build-playground.mjs, pack-skill.mjs, install.mjs
-├── tests/                                       node --test suite (120 tests: core, descriptors, mechanism, render, MCP, CLI)
+├── tests/                                       node --test suite (core, descriptors, mechanism, render, MCP, CLI, NVKChem)
 ├── courses/chmb42/                              UTSC CHMB42 course materials archive
 └── topics/                                      8 verified interactive mechanism topics
     ├── birch-anisic-acid-steps/                 11 frames, hand-crafted SVG (92/92)

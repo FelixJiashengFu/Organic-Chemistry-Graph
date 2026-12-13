@@ -16,6 +16,7 @@
       "species": [
         {
           "id": "ene",
+          "flipX": true,
           "smiles": "[CH2:1]=[CH:2]C",
           "label": "丙烯 propene"
         },
