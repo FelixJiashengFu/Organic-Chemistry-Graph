@@ -26,8 +26,23 @@ Windows PowerShell 里把 `--` 写成带引号的 `'--'`：npm 装的 `claude.ps
 
 仓库根目录的 `node tools/install.mjs --mcp-only` 会按本机绝对路径打印各家客户端的配置（路径已加好引号；Windows 上默认按 PowerShell 打印，`--shell posix|powershell` 可指定）。
 
+## 可选的 NVKChem 绘图
+
+本地 stdio 客户端可以给 `render_structure` 或 `build_mechanism_page` 传 `"renderer": "nvkchem"`。默认的 `ocg` 无需 Python。HTTP 和 SSE 只支持 `ocg`，包括启用远程写文件时。
+
+使用 Python ≥ 3.10 安装 [NVKChem](https://github.com/SBP359/NVKChem)（`python -m pip install nvkchem==1.0.6`）。客户端可在服务的环境变量中指定解释器。下面的示例参数可传给 `render_structure`。结果中的 `rendererWarnings` 会列出绘图校验提醒，空数组表示没有提醒。
+
+```json
+{"smiles":"CC(=O)O","renderer":"nvkchem","save_path":"acetic.svg"}
+```
+
+`build_mechanism_page` 保留原有规格参数，选择同一渲染器即可获得双视图离线 HTML。整份规格必须通过核验，不能搭配 `force`。返回的 `summary` 是 OCG 检查结果，`rendererWarnings` 单独列出 NVKChem 提醒和帧号，例如二配位 Br⁺ 的价态规则差异。未安装依赖时工具会明确报错。
+
+## 环境变量
+
 | 环境变量 | 作用 |
 |---|---|
+| `OCG_NVKCHEM_PYTHON` | 装有 `nvkchem==1.0.6` 的 Python 可执行文件绝对路径。未设置时优先使用仓库根目录的 `.venv`，再查找 `python`（Windows）或 `python3`（其他系统）。仅本地 stdio 选择 NVKChem 时使用 |
 | `OCG_OUTPUT_DIR` | 生成的 HTML / SVG 写到哪里（默认 `~/OrganicChemistryGraph`）。`output_path` / `save_path` 必须落在这个目录里（相对路径以它为基准），指到目录外的路径、`..`、经符号链接逃出去的写法都会被拒绝 |
 | `OCG_ALLOW_ANY_PATH` | `1` 时允许 `output_path` / `save_path` 指向 `OCG_OUTPUT_DIR` 以外（只建议本机 stdio 使用） |
 | `OCG_TOKEN` | HTTP 模式的令牌：请求头 `Authorization: Bearer <令牌>`，或地址里的 `?token=<令牌>`（claude.ai、ChatGPT 这类不能自定义请求头的平台用后者；SSE 会把它带进返回的 `/messages` 地址）。除健康检查 `/`、`/health` 外都要过令牌（设了令牌时，不带令牌访问健康检查只回 `{"ok":true}`，不回版本与工具列表）。公网暴露时必须设置 |

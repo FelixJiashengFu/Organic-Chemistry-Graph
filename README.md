@@ -150,7 +150,9 @@ npm test               # 未安装 NVKChem 时跳过实际调用 Python 的可�
 
 ### 可选的 NVKChem 绘图与导出
 
-Fischer 酯化、羟醛缩合、苯溴代、Diels–Alder 和丙烯加成的单文件页面已内嵌两套矢量图。读者无需安装 Python。原有手绘动画、工作台和 MCP 使用 OCG 渲染器。
+Fischer 酯化、羟醛缩合、苯溴代、Diels–Alder 和丙烯加成的单文件页面已内嵌两套矢量图。读者无需安装 Python。原有手绘动画和工作台使用 OCG 渲染器。
+
+本地 [MCP](mcp/README.md) 的 `render_structure` 和 `build_mechanism_page` 支持传 `"renderer": "nvkchem"`，分别生成 NVKChem SVG 和双视图 HTML。默认使用 `ocg`，HTTP / SSE 只支持 `ocg`。
 
 要在本地生成新图，使用 Python 3.10 以上和 [NVKChem 1.0.6](https://github.com/SBP359/NVKChem)（MIT）。在仓库根目录运行以下命令，也可以用 `OCG_NVKCHEM_PYTHON` 指定装好该包的 Python 可执行文件。
 

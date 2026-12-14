@@ -1,4 +1,4 @@
-// 可选的本地导出器。浏览器、MCP 和默认 CLI 均不启动 Python。
+// 可选的本地导出器。只有显式选择 NVKChem 的 CLI 或 stdio MCP 才会启动 Python。
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +11,10 @@ const install = '请用 Python ≥ 3.10 安装 nvkchem==1.0.6，或用 OCG_NVKCH
 export function nvkPython() {
   if (process.env.OCG_NVKCHEM_PYTHON) return process.env.OCG_NVKCHEM_PYTHON;
   const win = process.platform === 'win32';
-  const venv = fileURLToPath(new URL('../../../.venv/' + (win ? 'Scripts/python.exe' : 'bin/python'), import.meta.url));
-  if (existsSync(new URL('../../../package.json', import.meta.url)) && existsSync(venv)) return venv;
+  // 同一文件分别在 skills/organic-chemistry-graph/scripts/ 与 mcp/ 中独立分发。
+  const root = new URL(import.meta.url.endsWith('/scripts/nvkchem.mjs') ? '../../../' : '../', import.meta.url);
+  const venv = fileURLToPath(new URL('.venv/' + (win ? 'Scripts/python.exe' : 'bin/python'), root));
+  if (existsSync(new URL('tools/sync.mjs', root)) && existsSync(venv)) return venv;
   return win ? 'python' : 'python3';
 }
 
@@ -62,11 +64,15 @@ function drawing(sc) {
   };
 }
 
-function render(frames) {
+function render(frames, deadline) {
+  const input = JSON.stringify(frames.map(f => drawing(f.scene)));
+  // MCP 的时限包含排版与核验。即使计算线程被终止，子进程也不能继续跑满 CLI 的 30 秒。
+  const timeout = deadline == null ? 30000 : deadline - Date.now();
+  if (timeout <= 0) throw new Error('NVKChem 绘图超时');
   const result = spawnSync(nvkPython(), ['-I', '-X', 'utf8', script], {
-    input: JSON.stringify(frames.map(f => drawing(f.scene))),
-    encoding: 'utf8', timeout: 30000, maxBuffer: 32 * 1024 * 1024, windowsHide: true,
+    input, encoding: 'utf8', timeout, killSignal: 'SIGKILL', maxBuffer: 32 * 1024 * 1024, windowsHide: true,
   });
+  if (result.error?.code === 'ETIMEDOUT') throw new Error('NVKChem 绘图超时');
   if (result.error) throw new Error(`无法运行 NVKChem（${result.error.message}）。${install}`);
   if (result.status !== 0) {
     const detail = result.stderr.trim();
@@ -77,26 +83,27 @@ function render(frames) {
   return output.map(({ svg, warning }, i) => {
     if (warning) {
       frames[i].nvkchemWarning = warning;
+      frames[i].onWarning?.(warning);
       process.stderr.write(`NVKChem · ${frames[i].title}：${warning}\n`);
     }
     return svg;
   });
 }
 
-export function renderNVKMolecule(smiles, opts = {}) {
-  const mol = toMol(smiles);
+export function renderNVKMolecule(input, opts = {}, deadline) {
+  const mol = input?.atoms?.[0]?.idx === 0 ? input : toMol(input);
   const analysis = analyze(mol);
   if (!analysis.ok) throw new Error(analysis.issues.filter(x => x.level === 'error').map(x => x.msg).join('；'));
   const sc = scene([{ id: 'm', mol }], [], { ...opts, bondLength: 38, includeScene: true });
-  return render([{ scene: sc, title: analysis.display }])[0];
+  return render([{ scene: sc, title: analysis.display, onWarning: opts.onWarning }], deadline)[0];
 }
 
-export function renderNVKFrames(spec, report, indices = report.frames.map((_, i) => i)) {
+export function renderNVKFrames(spec, report, indices = report.frames.map((_, i) => i), deadline) {
   if (!report.ok || report.frames.length !== spec.frames.length) throw new Error('NVKChem 需要通过核验的完整机理');
   const frames = indices.map(i => {
     const frame = report.frames[i];
     if (!frame?.scene) throw new Error('缺少已排版的帧，请用 verifyMechanism(spec, { includeScene: true })');
     return frame;
   });
-  return render(frames);
+  return render(frames, deadline);
 }

@@ -6,7 +6,7 @@
   "license": "MIT",
   "bin": { "organic-chemistry-graph-mcp": "server.mjs" },
   "main": "server.mjs",
-  "files": ["server.mjs", "lib/", "docs/", "catalog.json", "README.md", "LICENSE"],
+  "files": ["server.mjs", "nvkchem.mjs", "nvkchem_render.py", "lib/", "docs/", "catalog.json", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "scripts": { "start": "node server.mjs", "http": "node server.mjs --http" },
   "keywords": ["mcp", "model-context-protocol", "chemistry", "organic-chemistry", "smiles", "reaction-mechanism", "education"],

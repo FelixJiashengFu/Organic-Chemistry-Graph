@@ -8,6 +8,7 @@
 //       GET  /                 健康检查
 //
 // 环境变量：
+//   OCG_NVKCHEM_PYTHON  可选 NVKChem 1.0.6 导出器的 Python 解释器路径，仅 stdio
 //   OCG_OUTPUT_DIR       写 HTML / SVG 的目录（默认 ~/OrganicChemistryGraph）。output_path / save_path 必须落在这个目录里
 //   OCG_ALLOW_ANY_PATH   =1 时允许 output_path / save_path 指向 OCG_OUTPUT_DIR 以外（只建议本机 stdio 使用）
 //   OCG_TOKEN            设了以后 /mcp、/sse、/messages 都必须带 Authorization: Bearer <OCG_TOKEN>（或 ?token=）；公网暴露时务必设置
@@ -89,6 +90,11 @@ const specProps = {
   spec_path: { type: 'string', description: '本机上的规格 JSON 文件路径（仅本地 stdio 模式）。' },
 };
 const overwriteProp = { type: 'boolean', description: '目标文件已存在时覆盖它。默认 false：文件已存在就报错，原文件不动。' };
+const rendererProp = {
+  type: 'string', enum: HTTP_MODE ? ['ocg'] : ['ocg', 'nvkchem'],
+  description: HTTP_MODE ? 'HTTP / SSE 仅支持默认的 ocg。' :
+    '默认 ocg。选 nvkchem 可导出 NVKChem SVG 或双视图机理页（需本机 Python 和 nvkchem==1.0.6，不支持 force）。',
+};
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 // 会写文件的工具：传 overwrite: true 会替换已有文件，所以 destructiveHint 为 true；HTTP 只读模式下根本不写文件，按只读标注
 const WRITES = WRITABLE ? { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false } : RO;
@@ -108,6 +114,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         smiles: { type: 'string', description: 'SMILES' },
+        renderer: rendererProp,
         highlight: { type: 'string', description: '追踪圈，格式 "映射号:颜色,..."，颜色 purple / teal / amber / blue，如 "1:purple,4:teal"。' },
         show_maps: { type: 'boolean', description: '是否在原子旁标映射号。' },
         lone_pairs: { type: 'boolean', description: '是否画杂原子的孤对电子（默认 true）。' },
@@ -140,6 +147,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         ...specProps,
+        renderer: rendererProp,
         output_path: { type: 'string', description: '可选：输出 .html 路径。相对路径以 OCG_OUTPUT_DIR 为基准，结果必须落在 OCG_OUTPUT_DIR 之内；指向目录（如 "." 或以 / 结尾）时写成该目录下的 <spec.id>.html。默认 <spec.id>.html。' },
         overwrite: overwriteProp,
         return_html: { type: 'boolean', description: '是否在结果里附上完整 HTML（远程模式默认 true）。' },
@@ -293,6 +301,13 @@ const PROMPTS = [
 
 // ───────── 实现 ─────────
 class UserError extends Error {}
+function useNVKChem(renderer = 'ocg') {
+  if (renderer === 'ocg') return false;
+  if (renderer !== 'nvkchem') throw new UserError('renderer 只能是 ocg 或 nvkchem');
+  if (HTTP_MODE) throw new UserError('NVKChem 只支持本机 stdio 模式，HTTP / SSE 请使用 ocg');
+  return true;
+}
+
 const json = o => JSON.stringify(o, null, 2);
 const ok = (obj, extra = []) => ({ content: [{ type: 'text', text: typeof obj === 'string' ? obj : json(obj) }, ...extra], ...(typeof obj === 'object' ? { structuredContent: obj } : {}) });
 const fail = msg => ({ content: [{ type: 'text', text: msg }], isError: true });
@@ -749,7 +764,8 @@ const HANDLERS = {
     return ok(cacheSet(key, { query: smiles, threshold: thr, count: results.length, results }));
   },
   analyze_molecule: a => ok(analyze(strArg(a, 'smiles', LIMITS.smiles))),
-  render_structure: a => {
+  render_structure: async (a, deadline) => {
+    const nvk = useNVKChem(a.renderer);
     const smiles = strArg(a, 'smiles', LIMITS.smiles);
     let out = null;
     if (a.save_path) {
@@ -762,14 +778,20 @@ const HANDLERS = {
     if (mol.atoms.length > LIMITS.atoms) throw new UserError(`smiles：有 ${mol.atoms.length} 个原子，超过单个分子上限 ${LIMITS.atoms}`);
     const { display, molecularWeight, ok: valid, issues } = analyze(mol);
     const highlight = a.highlight ? Object.fromEntries(String(a.highlight).split(',').map(s => s.trim().split(':')).filter(x => x[0]).map(([k, v]) => [+k, v || 'purple'])) : undefined;
-    const svg = renderMolecule(mol, { highlight, showMaps: !!a.show_maps, lonePairs: a.lone_pairs === false ? false : undefined });
-    const res = { svg: standaloneSVG(svg), analysis: { display, molecularWeight, ok: valid, issues } };
+    const opts = { highlight, showMaps: !!a.show_maps, lonePairs: a.lone_pairs === false ? false : undefined };
+    const rendererWarnings = [];
+    if (nvk) opts.onWarning = message => rendererWarnings.push({ message });
+    const svg = nvk ? (await import('./nvkchem.mjs')).renderNVKMolecule(mol, opts, deadline) : standaloneSVG(renderMolecule(mol, opts));
+    const res = { svg, analysis: { display, molecularWeight, ok: valid, issues } };
+    if (nvk) Object.assign(res, { renderer: 'nvkchem', rendererWarnings });
     if (out) { writeOut(out, res.svg, a.overwrite === true); res.saved = out; }
     return ok(res);
   },
   check_reaction: a => ok(checkReaction(strArg(a, 'reaction', LIMITS.reaction))),
   verify_mechanism: a => ok(slimReport(verifyMechanism(loadSpec(a)))),
-  build_mechanism_page: a => {
+  build_mechanism_page: async (a, deadline) => {
+    const nvk = useNVKChem(a.renderer);
+    if (nvk && a.force) throw new UserError('NVKChem 机理页必须通过核验，不能使用 force');
     const spec = loadSpec(a);
     let out = null;
     if (WRITABLE) {
@@ -778,12 +800,18 @@ const HANDLERS = {
       out = resolveOut(a.output_path, name, '.html', /\.html?$/i);
       assertWritable(out, a.overwrite === true);
     }
-    const report = verifyMechanism(spec);
-    if (!report.ok && !a.force) return { ...ok({ built: false, reason: '核验未通过，先修正规格（或传 force: true）', ...slimReport(report) }), isError: true };
-    const html = buildPage(spec, { report });
+    const report = verifyMechanism(spec, { includeScene: nvk });
+    if (!report.ok && !a.force) return { ...ok({ built: false, reason: nvk ? '核验未通过，先修正规格' : '核验未通过，先修正规格（或传 force: true）', ...slimReport(report) }), isError: true };
+    const nvkchem = nvk ? (await import('./nvkchem.mjs')).renderNVKFrames(spec, report, undefined, deadline) : undefined;
+    const nvkchemWarnings = nvk ? report.frames.map(f => f.nvkchemWarning || '') : undefined;
+    const html = buildPage(spec, { report, nvkchem, nvkchemWarnings });
     const ext = externalResources(html);
     if (ext.length) throw new UserError('页面引用了在线资源：' + ext.join(', '));
     const res = { built: true, ok: report.ok, summary: report.summary, bytes: Buffer.byteLength(html) };
+    if (nvk) {
+      res.renderer = 'nvkchem';
+      res.rendererWarnings = nvkchemWarnings.flatMap((message, i) => message ? [{ frame: i + 1, message }] : []);
+    }
     if (out) {
       writeOut(out, html, a.overwrite === true);
       res.path = out;
@@ -814,8 +842,8 @@ const HANDLERS = {
 
 // 跑一个工具：任何异常都变成 isError 结果（UserError / ChemError 的说明原样交给用户）
 const errText = e => (e && e.name === 'ChemError' ? '化学错误：' : e instanceof SyntaxError ? 'JSON 解析失败：' : '') + (e && e.message != null ? e.message : String(e));
-async function runTool(name, a) {
-  try { return await HANDLERS[name](a); }
+async function runTool(name, a, deadline = Date.now() + TOOL_TIMEOUT_MS) {
+  try { return await HANDLERS[name](a, deadline); }
   catch (e) { return fail(errText(e)); }
 }
 
@@ -829,7 +857,7 @@ function workerMain() {
       return;
     }
     deferredWrites = [];
-    const result = await runTool(msg.name, isObj(msg.args) ? msg.args : {});
+    const result = await runTool(msg.name, isObj(msg.args) ? msg.args : {}, msg.deadline);
     const writes = result && result.isError ? [] : deferredWrites;
     deferredWrites = null;
     try { parentPort.postMessage({ id, result, writes }); }
@@ -943,7 +971,7 @@ function dispatch(st, job) {
     if (!pool.off && pool.all.size < pool.max) { const fresh = spawnWorker(); if (fresh) pool.idle.unshift(fresh); }
     pump();
   }, TOOL_TIMEOUT_MS);
-  try { st.w.postMessage({ id: job.id, name: job.name, args: job.args }); }
+  try { st.w.postMessage({ id: job.id, name: job.name, args: job.args, deadline: Date.now() + TOOL_TIMEOUT_MS }); }
   catch (e) {
     clearTimeout(job.timer);
     st.job = null;

@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import net from 'node:net';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nvkPython } from '../mcp/nvkchem.mjs';
 
 const server = fileURLToPath(new URL('../mcp/server.mjs', import.meta.url));
 const fischer = fs.readFileSync(fileURLToPath(new URL('../topics/fischer-esterification/spec.json', import.meta.url)), 'utf8');
@@ -162,6 +163,85 @@ test('stdio：握手、列工具、调用', { timeout: 30000 }, async () => {
   } finally { c.close(); }
 });
 
+test('NVKChem：stdio 支持可选渲染器，保留核验、输入和写入限制', { timeout: 30000 }, async () => {
+  const out = mkdir('nvk-limits');
+  const c = stdioClient({ OCG_OUTPUT_DIR: out, OCG_NVKCHEM_PYTHON: path.join(out, 'missing-python') });
+  try {
+    const tools = (await c.call('tools/list', {})).result.tools;
+    for (const name of ['render_structure', 'build_mechanism_page']) {
+      assert.deepEqual(tools.find(t => t.name === name).inputSchema.properties.renderer.enum, ['ocg', 'nvkchem']);
+    }
+    const plain = await c.tool('render_structure', { smiles: 'CCO', renderer: 'ocg' });
+    assert.match(plain.structuredContent.svg, /<svg/);
+    const render = args => c.tool('render_structure', { smiles: 'CCO', renderer: 'nvkchem', save_path: 'mol.svg', ...args });
+    assert.match((await render({ renderer: 'unknown' })).content[0].text, /renderer/);
+    assert.match((await render({ smiles: 'C'.repeat(151) })).content[0].text, /超过单个分子上限/);
+    assert.match((await render({ save_path: '../escape.svg' })).content[0].text, /OCG_OUTPUT_DIR/);
+    const build = args => c.tool('build_mechanism_page', { renderer: 'nvkchem', spec_json: fischer, ...args });
+    assert.match((await build({ force: true })).content[0].text, /不能使用 force/);
+    const invalid = await build({ spec: { title: 'bad', frames: [] } });
+    assert.equal(invalid.structuredContent.built, false);
+    for (const result of [await render({}), await build({})]) {
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, /OCG_NVKCHEM_PYTHON/);
+    }
+    assert.deepEqual(fs.readdirSync(out), []);
+  } finally { c.close(); }
+});
+
+test('NVKChem：stdio 实际导出 SVG 与双视图页面并报告 Br⁺ 差异', { timeout: 30000 }, async t => {
+  const python = nvkPython();
+  if (!process.env.OCG_NVKCHEM_PYTHON && spawnSync(python, ['-I', '-c', 'import nvkchem'], { windowsHide: true }).status !== 0) {
+    return t.skip('可选测试需要 nvkchem==1.0.6');
+  }
+  const out = mkdir('nvk');
+  const c = stdioClient({ OCG_OUTPUT_DIR: out, OCG_OFFLINE: '1', OCG_NVKCHEM_PYTHON: python });
+  try {
+    const args = { renderer: 'nvkchem', smiles: '[CH3:1][OH:2]', show_maps: true, highlight: '2:teal', save_path: 'methanol' };
+    const r = await c.tool('render_structure', args);
+    assert.equal(r.isError, undefined, r.content[0].text);
+    const { svg, analysis, saved, renderer } = r.structuredContent;
+    assert.equal(renderer, 'nvkchem');
+    assert.equal(analysis.display, 'CH4O');
+    assert.match(svg, /class="md-molecule"/);
+    assert.match(svg, /#0f6e56/);
+    assert.equal(fs.readFileSync(saved, 'utf8'), svg);
+    assert.deepEqual(r.structuredContent.rendererWarnings, []);
+    const bridged = await c.tool('render_structure', { smiles: 'C[Br+]C', renderer: 'nvkchem' });
+    assert.match(bridged.structuredContent.rendererWarnings[0].message, /Br⁺/);
+    assert.equal((await c.tool('render_structure', args)).isError, true);
+    const spec_path = fileURLToPath(new URL('../topics/eas-bromination/spec.json', import.meta.url));
+    const result = await c.tool('build_mechanism_page', { spec_path, renderer: 'nvkchem', return_html: true });
+    assert.equal(result.isError, undefined, result.content[0].text);
+    const page = result.structuredContent;
+    assert.equal(page.renderer, 'nvkchem');
+    assert.equal(page.built, true);
+    assert.equal(page.summary.errors, 0);
+    assert.deepEqual(page.rendererWarnings.map(w => w.frame), [2]);
+    assert.match(page.rendererWarnings[0].message, /二配位 Br⁺/);
+    const html = fs.readFileSync(page.path, 'utf8');
+    assert.equal(result.content.at(-1).text, html);
+    assert.equal(html.match(/data:image\/svg\+xml/g).length, 4);
+    assert.match(html, /id="view-nvkchem"/);
+  } finally { c.close(); }
+});
+
+test('NVKChem：HTTP / SSE 即使允许写文件也不能启动 Python', { timeout: 30000 }, async () => {
+  const out = mkdir('nvk-http');
+  const s = await startHttp({ OCG_OUTPUT_DIR: out, OCG_HTTP_WRITE: '1', OCG_NVKCHEM_PYTHON: path.join(out, 'missing-python') });
+  try {
+    const tools = (await rpc(s.port, { jsonrpc: '2.0', id: 1, method: 'tools/list' })).json().result.tools;
+    for (const [name, args] of [['render_structure', { smiles: 'CCO', save_path: 'blocked.svg' }], ['build_mechanism_page', { spec_json: fischer }]]) {
+      assert.deepEqual(tools.find(t => t.name === name).inputSchema.properties.renderer.enum, ['ocg']);
+      const params = { name, arguments: { ...args, renderer: 'nvkchem' } };
+      const result = (await rpc(s.port, { jsonrpc: '2.0', id: 2, method: 'tools/call', params })).json().result;
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, /只支持本机 stdio/);
+    }
+    assert.deepEqual(fs.readdirSync(out), []);
+  } finally { await s.stop(); }
+});
+
 test('HTTP：Streamable HTTP、SSE、令牌', { timeout: 30000 }, async () => {
   const s = await startHttp({ OCG_TOKEN: 'secret-token' });
   const H = { Accept: 'application/json, text/event-stream', Authorization: 'Bearer secret-token' };
@@ -310,7 +390,7 @@ test('HTTP：校验 Host 与 Origin，CORS 只回显放行的来源', { timeout:
 });
 
 // ═════════ 写文件 ═════════
-test('写文件：限制在 OCG_OUTPUT_DIR 之内，默认不覆盖', { timeout: 60000 }, async () => {
+test('写文件：限制在 OCG_OUTPUT_DIR 之内，默认不覆盖', { timeout: 60000 }, async t => {
   const base = mkdir('confine/out'), outside = mkdir('confine/outside');
   const c = stdioClient({ OCG_OUTPUT_DIR: base });
   const build = args => c.tool('build_mechanism_page', { spec_json: fischer, return_html: false, ...args });
@@ -349,7 +429,7 @@ test('写文件：限制在 OCG_OUTPUT_DIR 之内，默认不覆盖', { timeout:
     assert.equal((await build({})).isError, undefined);
     assert.equal((await build({})).isError, true);
     // 目录里的符号链接指向外面：不能借道写出去
-    fs.symlinkSync(outside, path.join(base, 'link'));
+    fs.symlinkSync(outside, path.join(base, 'link'), process.platform === 'win32' ? 'junction' : 'dir');
     const viaLink = await build({ output_path: 'link/x.html' });
     assert.equal(viaLink.isError, true);
     assert.match(viaLink.content[0].text, /符号链接/);
@@ -357,10 +437,18 @@ test('写文件：限制在 OCG_OUTPUT_DIR 之内，默认不覆盖', { timeout:
     // 目标本身是指向外面文件的符号链接：不覆盖时报已存在；覆盖时只替换链接，外面的文件不动
     const target = path.join(outside, 'target.html');
     fs.writeFileSync(target, 'OUTSIDE');
-    fs.symlinkSync(target, path.join(base, 'ln.html'));
+    const link = path.join(base, 'ln.html');
+    try { fs.symlinkSync(target, link, 'file'); }
+    catch (e) {
+      if (process.platform !== 'win32' || e.code !== 'EPERM') throw e;
+      // Windows 未开启开发者模式时普通用户不能创建文件符号链接。用同卷硬链接验证原子替换。
+      fs.linkSync(target, link);
+      t.diagnostic('无 Windows 文件符号链接权限，使用硬链接检查覆盖保护');
+    }
     assert.equal((await build({ output_path: 'ln.html' })).isError, true);
     assert.equal((await build({ output_path: 'ln.html', overwrite: true })).isError, undefined);
     assert.equal(fs.readFileSync(target, 'utf8'), 'OUTSIDE');
+    assert.match(fs.readFileSync(link, 'utf8'), /^<!doctype html>/);
     assert.equal(fs.lstatSync(path.join(base, 'ln.html')).isSymbolicLink(), false);
     // 不留临时文件
     assert.deepEqual(fs.readdirSync(base).filter(f => f.endsWith('.tmp')), []);
@@ -463,19 +551,24 @@ test('输入上限：超大 SMILES / 规格立即报错，不卡住事件循环'
 // ═════════ stdio 退出 ═════════
 test('stdio：stdin 关闭后先把输出写完再退出（管道读得慢也不截断）', { timeout: 60000 }, async () => {
   const dir = mkdir('drain');
-  const reqFile = path.join(dir, 'req.jsonl');
-  fs.writeFileSync(reqFile, [
+  const input = [
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '0' } } },
     { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'build_mechanism_page', arguments: { spec_json: fischer, return_html: true } } },
     { jsonrpc: '2.0', id: 3, method: 'ping' },
-  ].map(m => JSON.stringify(m)).join('\n')); // 最后一行没有换行符：也要处理
-  const q = s => `'${s.replace(/'/g, `'\\''`)}'`;
-  // 读端先睡 1 秒：服务器的输出超过管道缓冲（64 KiB），只能排队异步写
-  const sh = spawn('/bin/sh', ['-c', `${q(process.execPath)} ${q(server)} < ${q(reqFile)} 2>/dev/null | (sleep 1; cat)`], { env: { ...baseEnv, OCG_OUTPUT_DIR: path.join(dir, 'out') } });
+  ].map(m => JSON.stringify(m)).join('\n'); // 最后一行没有换行符：也要处理
+  const child = spawn(process.execPath, [server], {
+    env: { ...baseEnv, OCG_OUTPUT_DIR: path.join(dir, 'out') }, stdio: ['pipe', 'pipe', 'ignore'],
+  });
+  const closed = new Promise((resolve, reject) => child.once('error', reject).once('close', resolve));
+  child.stdin.end(input);
+  // 暂停消费 stdout，模拟使用管道且读取缓慢的 MCP 客户端，Windows 上不依赖 /bin/sh。
   let out = '';
-  sh.stdout.setEncoding('utf8');
-  sh.stdout.on('data', d => { out += d; });
-  const code = await new Promise(r => sh.on('close', r));
+  child.stdout.setEncoding('utf8');
+  for await (const chunk of child.stdout) {
+    if (!out) await sleep(1000);
+    out += chunk;
+  }
+  const code = await closed;
   assert.equal(code, 0);
   const lines = out.trim().split('\n').map(l => JSON.parse(l));
   assert.deepEqual(lines.map(m => m.id), [1, 2, 3]);

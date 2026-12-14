@@ -33,6 +33,7 @@ node tools/install.mjs            # 安装 skill，并打印本机绝对路径�
 | 变量 | 作用 |
 |---|---|
 | `OCG_OUTPUT_DIR` | 生成的 HTML / SVG 写到哪里（默认 `~/OrganicChemistryGraph`）。工具参数 `output_path` / `save_path` 必须落在这个目录里：相对路径以它为基准；指到目录外的绝对路径、`..`、经符号链接逃出去的写法都会被拒绝 |
+| `OCG_NVKCHEM_PYTHON` | 可选。指向装有 `nvkchem==1.0.6` 的 Python ≥ 3.10 可执行文件。本地 stdio 的 `render_structure` 和 `build_mechanism_page` 支持传 `"renderer": "nvkchem"`。默认 `ocg` 无需 Python，HTTP / SSE 只支持 `ocg` |
 | `OCG_ALLOW_ANY_PATH` | `1` 时允许 `output_path` / `save_path` 指向 `OCG_OUTPUT_DIR` 以外（只建议本机 stdio 使用） |
 | `OCG_TOKEN` | HTTP 模式的访问令牌：请求头 `Authorization: Bearer <令牌>`，或者地址里带 `?token=<令牌>`（给不能自定义请求头的平台用，见第 4 节）。除健康检查 `/`、`/health` 外，`/mcp`、`/sse`、`/messages` 都要过令牌（设了令牌时，不带令牌访问健康检查只回 `{"ok":true}`）。**暴露到公网时必须设置** |
 | `OCG_HTTP_WRITE` | `1` 时 HTTP 模式也写文件（默认远程模式只把 HTML / SVG 放在返回结果里） |

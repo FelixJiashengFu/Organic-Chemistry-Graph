@@ -33,6 +33,11 @@ for (const t of targets) {
   if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !f.startsWith('._') && !coreFiles.includes(f)) { if (check) drift.push(`${t}/${f}（多余）`); else fs.unlinkSync(path.join(dir, f)); }
 }
 
+// MCP 包也能单独绘制 NVKChem 图；两个入口共用同一份导出器。
+for (const file of ['nvkchem.mjs', 'nvkchem_render.py']) {
+  write('mcp/' + file, read(path.join(root, 'skills/organic-chemistry-graph/scripts', file)));
+}
+
 // ───────── 专题目录 ─────────
 const topics = [];
 for (const id of fs.readdirSync(path.join(root, 'topics')).sort()) {

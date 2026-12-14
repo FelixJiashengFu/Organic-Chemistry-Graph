@@ -144,7 +144,9 @@ npm test               # Python rendering tests skip when NVKChem is absent
 
 ### Optional NVKChem rendering
 
-The five spec-driven topics ship with two sets of embedded diagrams. Readers can switch views and download SVGs offline. Hand-authored animations, the Playground and MCP use the built-in OCG renderer.
+The five spec-driven topics ship with two sets of embedded diagrams. Readers can switch views and download SVGs offline. Hand-authored animations and the Playground use the built-in OCG renderer.
+
+Local [MCP](mcp/README.md) clients using stdio can pass `"renderer": "nvkchem"` to `render_structure` for an SVG or `build_mechanism_page` for a dual-view HTML page. Both tools default to `ocg`. HTTP and SSE support only `ocg`.
 
 To generate new figures, install [NVKChem 1.0.6](https://github.com/SBP359/NVKChem) (MIT) with Python 3.10 or later. Run these commands from the repository root, or set `OCG_NVKCHEM_PYTHON` to a Python executable with the package installed.
 

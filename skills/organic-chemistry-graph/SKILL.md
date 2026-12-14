@@ -26,7 +26,9 @@ metadata:
 
 路径相对于本 skill 目录。Deno：`deno run -A scripts/ochem.mjs …`。所有命令输出 JSON（`render` 和 `frame` 不带 `-o` 时输出 SVG 文本）；`-o` 的上级目录不存在时会自动创建，输出里的 `bytes` 是实际写入文件的字节数。退出码：0 成功，1 用法或输入错误，2 核验未通过 / 反应不守恒（此时 stdout 仍是完整的 JSON 报告）。
 
-需要 NVKChem 图时，在本地 CLI 的 `render`、`frame` 或 `page` 后追加 `--nvkchem`。用 Python ≥ 3.10 安装 `nvkchem==1.0.6`，可用 `OCG_NVKCHEM_PYTHON` 指定解释器。`frame` 从 1 开始编号。`page --nvkchem` 内嵌可切换的 OCG 和 NVKChem 图，支持离线下载每帧 SVG。机理核验失败时不可用 `--force` 跳过。二配位 Br⁺ 的上游校验差异会单独提示。MCP 仍使用默认 OCG 绘图。
+需要 NVKChem 图时，在本地 CLI 的 `render`、`frame` 或 `page` 后追加 `--nvkchem`。用 Python ≥ 3.10 安装 `nvkchem==1.0.6`，可用 `OCG_NVKCHEM_PYTHON` 指定解释器。`frame` 从 1 开始编号。`page --nvkchem` 内嵌可切换的 OCG 和 NVKChem 图，支持离线下载每帧 SVG。机理核验失败时不可用 `--force` 跳过。二配位 Br⁺ 的上游校验差异会单独提示。
+
+本地 stdio MCP 的 `render_structure`、`build_mechanism_page` 支持 `"renderer": "nvkchem"`。生成双视图时不传 `force`，检查返回的 `rendererWarnings`。默认使用 `ocg`，HTTP 和 SSE 只支持 `ocg`。
 
 ## 画机理的流程
 
