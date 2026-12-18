@@ -192,6 +192,19 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml   topics/fischer-est
 npm test               # Python rendering tests skip when NVKChem is absent
 ```
 
+### 4. Install with pip (PyPI)
+
+```bash
+pip install organic-chemistry-reaction            # Node >= 18 already installed
+pip install "organic-chemistry-reaction[node]"    # also installs Node from PyPI
+
+ochem analyze "COc1ccccc1C(=O)O"                  # the same CLI as node .../ochem.mjs
+organic-chemistry-reaction-mcp                    # MCP server (stdio; --http for remote mode)
+python -m organic_chemistry_reaction              # version, the Node in use, the skill directory
+```
+
+From Python, `from organic_chemistry_reaction import ochem` and call `ochem("analyze", "CCO")` to get the parsed JSON. The package ships the same `mcp/` and skill files as this repository; see [docs/PYPI.md](docs/PYPI.md).
+
 ### Optional NVKChem rendering
 
 The five spec-driven topics ship with two sets of embedded diagrams. Readers can switch views and download SVGs offline. Hand-authored animations and the Playground use the built-in OCG renderer.

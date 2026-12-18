@@ -198,6 +198,19 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml   topics/fischer-est
 npm test               # 未安装 NVKChem 时跳过实际调用 Python 的可选测试
 ```
 
+### 方式四：用 pip 安装（PyPI）
+
+```bash
+pip install organic-chemistry-reaction            # 电脑上已有 Node ≥ 18
+pip install "organic-chemistry-reaction[node]"    # 连同 Node 一起装
+
+ochem analyze "COc1ccccc1C(=O)O"                  # 与 node …/ochem.mjs 完全相同的命令行
+organic-chemistry-reaction-mcp                    # MCP 服务器（stdio；--http 为远程模式）
+python -m organic_chemistry_reaction              # 版本、所用的 Node、skill 目录
+```
+
+Python 里可以 `from organic_chemistry_reaction import ochem` 后调用 `ochem("analyze", "CCO")`，得到解析好的 JSON。包里带的是与本仓库相同的 `mcp/` 与 skill 文件，说明见 [docs/PYPI.md](docs/PYPI.md)。
+
 ### 可选的 NVKChem 绘图与导出
 
 Fischer 酯化、羟醛缩合、苯溴代、Diels–Alder 和丙烯加成的单文件页面已内嵌两套矢量图。读者无需安装 Python。原有手绘动画和工作台使用 OCG 渲染器。

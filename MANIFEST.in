@@ -1,0 +1,13 @@
+# sdist: only what the Python package is built from (the full repository stays on GitHub).
+include pyproject.toml MANIFEST.in LICENSE LICENSE-CC-BY-SA-4.0.txt LICENSING docs/PYPI.md package.json
+recursive-include python *.py py.typed
+include mcp/server.mjs mcp/nvkchem.mjs mcp/chemdraw.mjs mcp/nvkchem_render.py mcp/cdxml_check.py
+include mcp/catalog.json mcp/package.json mcp/README.md mcp/LICENSE mcp/LICENSE-CC-BY-SA-4.0.txt mcp/LICENSING
+recursive-include mcp/lib *.js
+recursive-include mcp/docs *.md *.json
+include skills/organic-chemistry-graph/SKILL.md skills/organic-chemistry-graph/LICENSE
+include skills/organic-chemistry-graph/LICENSE-CC-BY-SA-4.0.txt skills/organic-chemistry-graph/LICENSING
+recursive-include skills/organic-chemistry-graph/references *.md *.json
+recursive-include skills/organic-chemistry-graph/assets *.json
+recursive-include skills/organic-chemistry-graph/scripts *.mjs *.py *.js package.json
+global-exclude ._* .DS_Store __pycache__ *.py[cod]
