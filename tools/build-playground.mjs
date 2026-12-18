@@ -133,7 +133,7 @@ footer{border-top:1px solid var(--rule);margin-top:44px;padding-block:20px 44px;
 </div>
 <div class="card" id="mecho"></div>
 </main>
-<footer><div class="wrap">Organic Chemistry Graph 机理引擎 v1.1.0 · 与 MCP 服务器、Agent Skill 共用同一份代码（core/）</div></footer>
+<footer><div class="wrap">Organic Chemistry Graph 机理引擎 v2.0.0 · 与 MCP 服务器、Agent Skill 共用同一份代码（core/）</div></footer>
 <script>
 ${lib}
 (function(){

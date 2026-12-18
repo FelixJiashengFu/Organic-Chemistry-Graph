@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- macOS App 图标：按 Apple 图标网格把 docs/assets/logo.svg 的圆角方块缩到 824×824，留出投影 -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.15" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#D04A34"/>
+      <stop offset="100%" stop-color="#8E2213"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.74" cy="0.22" r="0.7">
+      <stop offset="0%" stop-color="#FFB29E" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#8E2213" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#2A0A04" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)" filter="url(#shadow)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sheen)"/>
+  <rect x="103" y="103" width="818" height="818" rx="182" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4"/>
+  <g transform="translate(100 100) scale(0.887931) translate(-48 -48)">
+    <g fill="none" stroke="#F6F5F1" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="442,312 646,430 646,666 442,784 238,666 238,430" stroke-width="42"/>
+      <line x1="465" y1="385" x2="572" y2="447" stroke-width="28"/>
+      <line x1="572" y1="649" x2="465" y2="711" stroke-width="28"/>
+      <line x1="290" y1="610" x2="290" y2="486" stroke-width="28"/>
+    </g>
+    <circle cx="776" cy="304" r="64" fill="#EEEDFE" fill-opacity="0.18" stroke="#F6F5F1" stroke-opacity="0.54" stroke-width="14"/>
+    <circle cx="776" cy="304" r="28" fill="#F6F5F1"/>
+    <path d="M552 316 C580 214, 638 188, 690 223" fill="none" stroke="#FFF4E6" stroke-width="32" stroke-linecap="round"/>
+    <polygon points="722,248 660,244 702,190" fill="#FFF4E6"/>
+  </g>
+</svg>

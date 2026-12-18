@@ -631,3 +631,11 @@ test('弯箭头：箭身不穿过任何文字（含起点原子自己的 H 标�
   assert.ok(arrows > 1500, `只查了 ${arrows} 根箭头`);
   assert.equal(bad.length, 0, `${bad.length} 根箭头穿过文字：\n` + bad.slice(0, 10).join('\n'));
 });
+
+test('氢数下标：每个 <tspan> 都自带 dominant-baseline（WebKit 不从 <text> 继承，否则下标画成上标）', () => {
+  for (const smi of ['O', 'CN', '[NH4+]', 'CC(=O)[OH2+]']) {
+    const spans = renderMolecule(smi).match(/<tspan\b[^>]*>/g) || [];
+    assert.ok(spans.length > 0, smi);
+    for (const t of spans) assert.match(t, /dominant-baseline="central"/, `${smi}: ${t}`);
+  }
+});

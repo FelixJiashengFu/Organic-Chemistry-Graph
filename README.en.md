@@ -10,7 +10,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 
 [简体中文](README.md) · **English**
 
-[![Engine](https://img.shields.io/badge/engine-v1.1.0-9e2f1f)](package.json)
+[![Engine](https://img.shields.io/badge/engine-v2.0.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
@@ -19,7 +19,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 ![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
 
-[Live Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [Topic Gallery](#topic-gallery) · [Quick Start](#quick-start) · [Core Capabilities](#core-capabilities) · [How It Works](#how-it-works) · [ChemDraw Skill](#chemdraw-skill) · [MCP Ecosystem](#mcp-and-open-source-ecosystem) · [Course Archive](#course-materials) · [Project Rules](#project-rules)
+[Live Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [Desktop App](#desktop-app) · [Topic Gallery](#topic-gallery) · [Quick Start](#quick-start) · [Core Capabilities](#core-capabilities) · [How It Works](#how-it-works) · [ChemDraw Skill](#chemdraw-skill) · [MCP Ecosystem](#mcp-and-open-source-ecosystem) · [Course Archive](#course-materials) · [Project Rules](#project-rules)
 
 <img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph showcase: offline single-file mechanism page with automated ledger verification on the left, and the Playground + MCP server on the right">
 
@@ -35,6 +35,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 
 | How you want to use it | Entry point | Requirements |
 | --- | --- | --- |
+| **Install a desktop app** | [Download v2.0.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest): macOS `.dmg` or single-file `.html` | macOS 13+ (Apple silicon and Intel); the single-file app opens in any modern browser |
 | **Explore interactive mechanisms** | [Online Topic Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) ([local `index.html`](index.html)) | Any modern browser; single HTML files work completely offline |
 | **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
 | **Connect to an AI coding agent** | [MCP Server (18 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
@@ -90,6 +91,36 @@ Currently includes **8 fully verified interactive topics**:
 | **Electrophilic Aromatic Substitution** | Benzene + Br₂ / FeBr₃ → bromobenzene; Lewis acid polarization, Wheland σ-complex formation, and [FeBr₄]⁻ rearomatization | Engine Spec · 4 frames · **21/21** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
 | **Diels–Alder [4+2] Cycloaddition** | 1,3-Butadiene + acrolein → cyclohex-3-ene-1-carbaldehyde; s-trans → s-cis rotation & concerted pericyclic closure (`to: [end, X]` bond targeting) | Engine Spec · 3 frames · **11/11** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
 | **Alkene HBr Addition (Markovnikov)** | Propene + HBr → 2-bromopropane; regioselective π-protonation via secondary carbocation intermediate and bromide capture | Engine Spec · 3 frames · **12/12** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
+
+---
+
+## Desktop App
+
+Starting with v2.0.0 there is a standalone app. The 8 mechanism topics, the molecule workbench, reactions and similarity, the mechanism studio and ChemDraw export share one interface, and everything runs offline. It comes in two forms with the same interface:
+
+<p align="center"><img src="docs/assets/app-home.png" width="860" alt="App overview: translucent sidebar and a frame-by-frame Fischer esterification"></p>
+
+<table><tr>
+<td width="50%"><img src="docs/assets/app-library.png" alt="Mechanism library: 8 topic cards with curved-arrow covers"></td>
+<td width="50%"><img src="docs/assets/app-studio.png" alt="Mechanism studio: edit the JSON spec on the left, verify and export on the right"></td>
+</tr></table>
+
+| Form | Download from [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest) | Notes |
+| --- | --- | --- |
+| **macOS app** | `Organic-Chemistry-Graph-2.0.0-macOS.dmg` (or `.zip`) | Native window with a translucent sidebar that follows the system light or dark mode. Menus and shortcuts: ⌘1–⌘6 switch pages, ⌘K search, ⌘O open a mechanism spec, ⌘+/⌘− zoom; downloads use the system save panel. Universal binary, macOS 13 or later |
+| **Single-file HTML** | `Organic-Chemistry-Graph-2.0.0.html` | Opens in any modern browser on Windows, Linux or iPad; easy to send to classmates |
+
+What the app does:
+
+- **Overview**: a frame-by-frame Fischer esterification and quick SMILES analysis.
+- **Mechanism library**: filter the 8 topics by category or keyword, read them in the app, and download the HTML page or the ChemDraw `.cdxml`.
+- **Molecule workbench**: skeletal formula, formula, unsaturation, per-atom electron ledger, functional groups, TPSA, reference IR and pKa; export SVG or ChemDraw.
+- **Reactions and similarity**: balance checks (elements, isotopes, charge, electrons, atom maps) and Morgan similarity between two molecules.
+- **Mechanism studio**: edit a mechanism spec in JSON and verify it frame by frame; once it passes, export an offline page, per-frame SVG and CDXML. It ships with the 5 topic specs and a "reversed arrow" example that fails on purpose.
+
+> **First launch on macOS**: the app is not signed with an Apple Developer ID, so macOS blocks it. Open **System Settings › Privacy & Security** and click **Open Anyway** near the bottom, or run `xattr -dr com.apple.quarantine "/Applications/Organic Chemistry Graph.app"` in Terminal.
+
+Build from source: `npm run build:app` makes the single-file app, and `npm run build:app:mac` also makes the macOS app, `.zip` and `.dmg` (needs the Xcode command line tools). Output goes to `dist/`. The interface source is in [`app/`](app/).
 
 ---
 

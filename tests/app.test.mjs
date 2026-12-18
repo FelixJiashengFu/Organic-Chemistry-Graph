@@ -1,0 +1,60 @@
+// 独立 App：单文件页面的打包、离线约束、引擎一致性与 macOS 外壳的编译检查。
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { bundleCore, buildAppHTML } from '../tools/build-app.mjs';
+import * as core from '../core/index.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const readJSON = p => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
+
+test('版本号：package.json、mcp/package.json、core VERSION 与 SKILL.md 一致', () => {
+  const v = readJSON('package.json').version;
+  assert.equal(readJSON('mcp/package.json').version, v);
+  assert.equal(core.VERSION, v);
+  assert.match(fs.readFileSync(path.join(root, 'skills/organic-chemistry-graph/SKILL.md'), 'utf8'), new RegExp(`^\\s+version: ${v.replace(/\./g, '\\.')}$`, 'm'));
+});
+
+test('bundleCore：打包后的引擎在无模块环境里运行，结果与 core/ 逐字相同', () => {
+  const ctx = vm.createContext({ console, TextEncoder, btoa: s => Buffer.from(s, 'binary').toString('base64') });
+  vm.runInContext(bundleCore() + '\n;globalThis.OCGLib = OCGLib;', ctx);
+  const L = ctx.OCGLib;
+  for (const fn of ['analyze', 'descriptors', 'renderMolecule', 'checkReaction', 'compareMolecules', 'verifyMechanism', 'buildPage', 'mechanismToCDXML', 'moleculeToCDXML']) assert.equal(typeof L[fn], 'function', fn);
+  assert.equal(L.analyze('CC(=O)O').display, core.analyze('CC(=O)O').display);
+  assert.equal(L.renderMolecule('c1ccccc1O'), core.renderMolecule('c1ccccc1O'));
+  const spec = readJSON('topics/fischer-esterification/spec.json');
+  assert.equal(L.mechanismToCDXML(spec).cdxml, core.mechanismToCDXML(spec).cdxml);
+  assert.equal(L.VERSION, core.VERSION);
+});
+
+test('buildAppHTML：单文件、零外链、8 个专题齐全，占位符全部替换，脚本都能编译', async () => {
+  const { html, topics, version } = await buildAppHTML();
+  assert.equal(topics, 8);
+  assert.equal(version, core.VERSION);
+  assert.doesNotMatch(html, /__(?:CSS|DATA|LIB|APP|FAVICON|LOGO|VERSION|BUILD|I_[A-Z]+)__/);
+  assert.equal(core.externalResources(html).length, 0);
+  const scripts = [...html.matchAll(/<script(?: type="([^"]+)")?[^>]*>([\s\S]*?)<\/script>/g)];
+  // 内嵌的专题页与引擎里的 </script 都已转义：整页只剩 4 个真正的结束标签
+  assert.equal((html.match(/<\/script>/gi) || []).length, 4, '只有 4 个真正的 </script>');
+  assert.equal(scripts.length, 4);
+  const data = JSON.parse(scripts.find(m => m[1] === 'application/json')[2]);
+  assert.equal(data.topics.length, 8);
+  for (const t of data.topics) {
+    assert.match(t.html, /^<!doctype html>/i, t.id);
+    assert.doesNotMatch(t.html, /src="\.\//, `${t.id} 的相对图片已内联`);
+    assert.match(t.checks, /^\d+\/\d+/);
+    assert.ok(t.cover.includes('<svg'), `${t.id} 有封面`);
+  }
+  assert.ok(data.topics.filter(t => t.cdxml).length >= 5);
+  for (const m of scripts.filter(m => !m[1])) new vm.Script(m[2]);
+});
+
+test('macOS 外壳：main.swift 能通过类型检查', { skip: process.platform !== 'darwin' || spawnSync('xcrun', ['--find', 'swiftc']).status !== 0 }, () => {
+  execFileSync('xcrun', ['swiftc', '-typecheck', '-swift-version', '5', '-parse-as-library', '-target', `${process.arch === 'arm64' ? 'arm64' : 'x86_64'}-apple-macos13.0`, path.join(root, 'app/macos/main.swift')], { stdio: 'pipe' });
+  const plist = fs.readFileSync(path.join(root, 'app/macos/Info.plist'), 'utf8');
+  assert.match(plist, /<key>CFBundleShortVersionString<\/key><string>__VERSION__<\/string>/);
+});
