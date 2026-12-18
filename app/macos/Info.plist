@@ -17,6 +17,11 @@
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <!-- 只为本机模型服务（如 Ollama 的 http://localhost:11434）放开 http；其余一律 https -->
+    <key>NSAllowsLocalNetworking</key><true/>
+  </dict>
   <key>NSHumanReadableCopyright</key><string>Organic Chemistry Graph contributors · AGPL-3.0-only</string>
   <key>CFBundleDocumentTypes</key>
   <array>

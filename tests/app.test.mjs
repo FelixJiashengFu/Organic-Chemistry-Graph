@@ -51,10 +51,24 @@ test('buildAppHTML：单文件、零外链、8 个专题齐全，占位符全部
   }
   assert.ok(data.topics.filter(t => t.cdxml).length >= 5);
   for (const m of scripts.filter(m => !m[1])) new vm.Script(m[2]);
+  // 联网功能：模块与设置页都在，开关默认关；模型起草用的格式说明来自 Skill 的 references
+  assert.match(html, /root\.OCGOnline = \{/);
+  assert.match(html, /id="view-settings"/);
+  assert.match(html, /<input type="checkbox" id="set-lk" aria-label="[^"]+">/, '联网查询默认关闭');
+  assert.match(html, /<input type="checkbox" id="set-ai" aria-label="[^"]+">/, '模型 API 默认关闭');
+  assert.match(data.aiGuide, /# 机理规格（spec）格式/);
+  assert.match(data.aiGuide, /弯箭头约定/);
 });
 
 test('macOS 外壳：main.swift 能通过类型检查', { skip: process.platform !== 'darwin' || spawnSync('xcrun', ['--find', 'swiftc']).status !== 0 }, () => {
   execFileSync('xcrun', ['swiftc', '-typecheck', '-swift-version', '5', '-parse-as-library', '-target', `${process.arch === 'arm64' ? 'arm64' : 'x86_64'}-apple-macos13.0`, path.join(root, 'app/macos/main.swift')], { stdio: 'pipe' });
   const plist = fs.readFileSync(path.join(root, 'app/macos/Info.plist'), 'utf8');
   assert.match(plist, /<key>CFBundleShortVersionString<\/key><string>__VERSION__<\/string>/);
+  // 只为本机放开 http；不许任意加载
+  assert.match(plist, /<key>NSAllowsLocalNetworking<\/key><true\/>/);
+  assert.doesNotMatch(plist, /NSAllowsArbitraryLoads/);
+  // 数据库查询的白名单只有 OPSIN 与 PubChem
+  const swift = fs.readFileSync(path.join(root, 'app/macos/main.swift'), 'utf8');
+  const hosts = [...swift.matchAll(/if host == "([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(hosts, ['www.ebi.ac.uk', 'pubchem.ncbi.nlm.nih.gov']);
 });

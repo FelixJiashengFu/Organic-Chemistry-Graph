@@ -36,6 +36,7 @@
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -296,6 +297,92 @@ table.data code{font:12px var(--mono);background:var(--sunk);padding:1px 6px;bor
 .credits li{display:flex;gap:10px;padding:10px 14px;border-radius:var(--r-sm);background:var(--panel-2)}
 .credits b{min-width:150px}
 
+/* ── 联网与模型（默认关闭；打开后才出现的入口也在这里）── */
+.btn.sm{height:28px;padding:0 11px;font-size:12px;border-radius:7px}
+.btn.sm svg{width:14px;height:14px}
+.grow{flex:1}
+.net-dot{position:absolute;right:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+.pulse.online{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+.set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.set-card{padding:22px 24px;display:flex;flex-direction:column;gap:16px;transition:box-shadow .25s var(--ease)}
+.set-card.on{box-shadow:0 0 0 1.5px var(--accent-line),var(--shadow-2)}
+.set-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start}
+.set-head h3{margin:1px 0 4px;font:600 17px var(--display)}
+.set-head p{margin:0;font-size:13px;color:var(--ink-2)}
+.set-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sunk);color:var(--ink-3);transition:background .25s,color .25s,box-shadow .25s}
+.set-ic svg{width:20px;height:20px}
+.set-card.on .set-ic,.ai-mark,.lookup-ic{background:linear-gradient(140deg,var(--accent) 10%,#e58a3c);color:#fff;box-shadow:0 6px 16px -7px var(--accent)}
+.switch.big input{width:42px;height:24px;margin-top:6px}
+.switch.big input::after{width:20px;height:20px}
+.switch.big input:checked::after{transform:translateX(18px)}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.srcs li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-radius:var(--r-sm);background:var(--panel-2);font-size:13px}
+.srcs span{color:var(--ink-2)}
+.srcs code{font:11px var(--mono);color:var(--ink-3)}
+.set-body{display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--line);transition:opacity .25s}
+.set-card:not(.on) .set-body{opacity:.6}
+.seg{display:inline-flex;align-self:flex-start;gap:2px;padding:3px;border-radius:10px;background:var(--sunk)}
+.seg button{height:30px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--ink-2);font-size:13px;font-weight:500;transition:background .15s,color .15s}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px var(--line)}
+.set-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}
+.set-fields .wide{grid-column:1/-1}
+.set-fields .input.sm{height:34px;font-size:12.5px}
+.key-row{display:flex;gap:6px;align-items:center}
+.key-row .input{flex:1;min-width:0}
+.set-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:28px}
+.key-st{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-3)}
+.key-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.key-st.ok{color:var(--ok)}
+.key-st.warn{color:var(--warn)}
+.set-web{padding:14px 16px;border-radius:var(--r-md);background:var(--panel-2);font-size:13px;color:var(--ink-2)}
+.tiny.ok{color:var(--ok)}
+.tiny.bad{color:var(--bad)}
+/* 分子工作台：按名称查找 + PubChem 核对 */
+.lookup{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;border-radius:var(--r-md);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line-2)}
+.lookup:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 4px var(--accent-soft)}
+.lookup-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+.lookup-ic svg{width:16px;height:16px}
+.lookup input{flex:1;min-width:0;height:32px;border:0;background:transparent;outline:0;font-size:14px}
+.lookup .btn{height:32px}
+.pc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pc-name{margin:12px 0 10px;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.pc-name a{font-weight:600;text-decoration:none}
+.pc table{width:100%;border-collapse:collapse;font-size:12.5px}
+.pc td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}
+.pc td:first-child{color:var(--ink-3);width:84px}
+.pc td code{font:12px var(--mono)}
+.pc .m{font:600 11px var(--body);margin-left:6px;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pc .m.ok{background:var(--ok-soft);color:var(--ok)}
+.pc .m.bad{background:var(--accent-soft);color:var(--bad)}
+.pc .m.neutral{background:var(--sunk);color:var(--ink-3)}
+/* 机理工作室：AI 起草与讲解 */
+.ai-bar{display:flex;align-items:center;gap:10px;margin:-6px 0 16px;padding:8px 8px 8px 10px;border-radius:var(--r-lg);background:var(--panel);box-shadow:var(--shadow-2)}
+.ai-bar:focus-within{box-shadow:0 0 0 1.5px var(--accent),var(--shadow-2)}
+.ai-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ai-mark svg{width:17px;height:17px}
+.ai-bar input{flex:1;min-width:0;height:36px;border:0;background:transparent;outline:0;font-size:14px}
+.ai-model{font:11px var(--mono);color:var(--ink-3);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.ai-run{margin:-4px 0 18px;padding:14px 18px;border-radius:var(--r-lg);background:var(--panel-2);box-shadow:var(--shadow-1)}
+.ai-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.ai-log li{display:flex;align-items:center;gap:10px}
+.ai-log li>i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--body);font-style:normal}
+.ai-log li.ok>i{background:var(--ok-soft);color:var(--ok)}
+.ai-log li.bad>i{background:var(--accent-soft);color:var(--bad)}
+.ai-log li.warn>i{background:var(--warn-soft);color:var(--warn)}
+.ai-log li.run>i{border:2px solid var(--line-2);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.ai-log li.meta{font:11.5px var(--mono);color:var(--ink-3);padding-left:28px}
+.ai-log b{font-weight:600}
+.ai-log span{color:var(--ink-2)}
+.ai-think{margin:10px 0 0 28px;font-size:12px;line-height:1.55;color:var(--ink-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-think:empty{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.explain{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.explain .btn svg{color:var(--accent)}
+.explain-body{align-self:stretch;padding:14px 18px;border-radius:var(--r-md);background:var(--panel);box-shadow:var(--shadow-1);font-size:13.5px;line-height:1.75}
+.explain-body p{margin:0 0 8px}.explain-body p:last-child{margin:0}
+.explain-body code{font:12px var(--mono);background:var(--sunk);padding:1px 5px;border-radius:4px}
+.explain-body .tiny{display:block;margin-top:8px}
+
 /* ── 命令面板与提示 ── */
 .palette{position:fixed;inset:0;z-index:50;display:grid;justify-items:center;align-items:start;padding-top:14vh;background:rgba(20,16,12,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fadein .15s ease}
 .palette[hidden]{display:none}
@@ -319,7 +406,7 @@ table.data code{font:12px var(--mono);background:var(--sunk);padding:1px 6px;bor
 
 @media (max-width:1100px){
   .hero{grid-template-columns:1fr}.hero-stage{border-left:0;border-top:1px solid var(--line)}
-  .split,.studio{grid-template-columns:1fr}.editor{position:static}
+  .split,.studio,.set-grid{grid-template-columns:1fr}.editor{position:static}
   .tools-grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:760px){
@@ -332,6 +419,7 @@ table.data code{font:12px var(--mono);background:var(--sunk);padding:1px 6px;bor
   .main{overflow:visible}
   .view{padding:26px 18px 60px}
   .stats,.tools-grid,.cols,.cmp,.input-row{grid-template-columns:1fr 1fr}
+  .set-fields{grid-template-columns:1fr}.ai-model{display:none}
   .hero-copy{padding:30px 24px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

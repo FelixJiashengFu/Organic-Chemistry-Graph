@@ -10,7 +10,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 
 [简体中文](README.md) · **English**
 
-[![Engine](https://img.shields.io/badge/engine-v2.0.0-9e2f1f)](package.json)
+[![Engine](https://img.shields.io/badge/engine-v2.1.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
@@ -35,7 +35,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 
 | How you want to use it | Entry point | Requirements |
 | --- | --- | --- |
-| **Install a desktop app** | [Download v2.0.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest): macOS `.dmg` or single-file `.html` | macOS 13+ (Apple silicon and Intel); the single-file app opens in any modern browser |
+| **Install a desktop app** | [Download v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest): macOS `.dmg` or single-file `.html` | macOS 13+ (Apple silicon and Intel); the single-file app opens in any modern browser |
 | **Explore interactive mechanisms** | [Online Topic Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) ([local `index.html`](index.html)) | Any modern browser; single HTML files work completely offline |
 | **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
 | **Connect to an AI coding agent** | [MCP Server (18 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
@@ -96,7 +96,7 @@ Currently includes **8 fully verified interactive topics**:
 
 ## Desktop App
 
-Starting with v2.0.0 there is a standalone app. The 8 mechanism topics, the molecule workbench, reactions and similarity, the mechanism studio and ChemDraw export share one interface, and everything runs offline. It comes in two forms with the same interface:
+Starting with v2.0.0 there is a standalone app. The 8 mechanism topics, the molecule workbench, reactions and similarity, the mechanism studio and ChemDraw export share one interface, and by default everything runs offline; database lookups and a model API are two optional features you turn on yourself (see below). It comes in two forms with the same interface:
 
 <p align="center"><img src="docs/assets/app-home.png" width="860" alt="App overview: translucent sidebar and a frame-by-frame Fischer esterification"></p>
 
@@ -107,8 +107,8 @@ Starting with v2.0.0 there is a standalone app. The 8 mechanism topics, the mole
 
 | Form | Download from [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest) | Notes |
 | --- | --- | --- |
-| **macOS app** | `Organic-Chemistry-Graph-2.0.0-macOS.dmg` (or `.zip`) | Native window with a translucent sidebar that follows the system light or dark mode. Menus and shortcuts: ⌘1–⌘6 switch pages, ⌘K search, ⌘O open a mechanism spec, ⌘+/⌘− zoom; downloads use the system save panel. Universal binary, macOS 13 or later |
-| **Single-file HTML** | `Organic-Chemistry-Graph-2.0.0.html` | Opens in any modern browser on Windows, Linux or iPad; easy to send to classmates |
+| **macOS app** | `Organic-Chemistry-Graph-2.1.0-macOS.dmg` (or `.zip`) | Native window with a translucent sidebar that follows the system light or dark mode. Menus and shortcuts: ⌘1–⌘7 switch pages, ⌘, opens the online and model settings, ⌘K search, ⌘O open a mechanism spec, ⌘+/⌘− zoom; downloads use the system save panel. Universal binary, macOS 13 or later |
+| **Single-file HTML** | `Organic-Chemistry-Graph-2.1.0.html` | Opens in any modern browser on Windows, Linux or iPad; easy to send to classmates |
 
 What the app does:
 
@@ -117,6 +117,22 @@ What the app does:
 - **Molecule workbench**: skeletal formula, formula, unsaturation, per-atom electron ledger, functional groups, TPSA, reference IR and pKa; export SVG or ChemDraw.
 - **Reactions and similarity**: balance checks (elements, isotopes, charge, electrons, atom maps) and Morgan similarity between two molecules.
 - **Mechanism studio**: edit a mechanism spec in JSON and verify it frame by frame; once it passes, export an offline page, per-frame SVG and CDXML. It ships with the 5 topic specs and a "reversed arrow" example that fails on purpose.
+
+### Online lookups and models (optional, off by default)
+
+Both features are turned on by hand on the **联网与模型** (Online & models) page. While they are off the app makes no network requests at all; the overview shows how many requests this session has made.
+
+| Feature | What it does | What gets sent | Available in |
+| --- | --- | --- | --- |
+| **Chemistry database lookups** | The molecule workbench can look up a structure by name ([OPSIN](https://www.ebi.ac.uk/opsin/) parses IUPAC names first, then [PubChem](https://pubchem.ncbi.nlm.nih.gov/) is asked) and check the formula, molecular weight, TPSA and H-bond donor/acceptor counts against the PubChem record | Only the name or SMILES you typed; no account needed | macOS app and single-file HTML |
+| **Model API** | In the mechanism studio, describe a reaction and the model drafts a mechanism spec; the engine verifies it frame by frame, and if it fails, the report goes back to the model for a fix, up to 3 rounds. The model can also explain the current step | The reaction description, the spec and the verification report, sent to the service you set up | macOS app only |
+
+There are two kinds of model source:
+
+- **Claude**: paste an API key from the [Claude Console](https://platform.claude.com/); the default model is `claude-opus-5-5`. On the official API, server-side fallbacks are on (`fallbacks: "default"`): if a safety classifier declines a request on the main model, a fallback model finishes it, and the result says so.
+- **OpenAI-compatible API**: enter a base URL, model name and key to use DeepSeek, Qwen (DashScope), Kimi, Doubao, Zhipu GLM, OpenAI and similar services; the settings page has presets for their URLs. Local services such as Ollama need no key.
+
+Keys are stored only in the macOS Keychain and are bound to the base URL, so changing the URL means saving the key again. Requests are made by the app's native code, and once saved the key cannot be read back by the interface. Base URLs must use https; http is allowed only for this Mac (localhost, 127.0.0.1). Because the app is not signed with a Developer ID, macOS may ask once after an update before the app can read the Keychain item; choose **Always Allow**. Model APIs are billed by usage by your provider.
 
 > **First launch on macOS**: the app is not signed with an Apple Developer ID, so macOS blocks it. Open **System Settings › Privacy & Security** and click **Open Anyway** near the bottom, or run `xattr -dr com.apple.quarantine "/Applications/Organic Chemistry Graph.app"` in Terminal.
 

@@ -10,7 +10,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Engine](https://img.shields.io/badge/engine-v2.0.0-9e2f1f)](package.json)
+[![Engine](https://img.shields.io/badge/engine-v2.1.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
@@ -35,7 +35,7 @@
 
 | 你想怎么用 | 入口 | 需要什么 |
 | --- | --- | --- |
-| **装成桌面 App** | [下载 v2.0.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest)：macOS `.dmg` 或单文件 `.html` | macOS 13+（Apple 芯片与 Intel）；单文件版任何现代浏览器都能开 |
+| **装成桌面 App** | [下载 v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest)：macOS `.dmg` 或单文件 `.html` | macOS 13+（Apple 芯片与 Intel）；单文件版任何现代浏览器都能开 |
 | **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
 | **下载机理矢量图** | [试读 Diels–Alder 第 2 帧](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | 选择 **NVKChem**，点击 **下载本帧 SVG**。5 个专题共 23 帧，离线可用 |
 | **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
@@ -96,7 +96,7 @@
 
 ## 独立 App
 
-v2.0.0 起有独立 App：8 个机理专题、分子工作台、反应与对比、机理工作室和 ChemDraw 导出放在同一个界面里，全程离线。两种形式，界面相同：
+v2.0.0 起有独立 App：8 个机理专题、分子工作台、反应与对比、机理工作室和 ChemDraw 导出放在同一个界面里，默认全程离线；数据库查询和模型 API 是两个需要手动打开的可选功能（见下文）。两种形式，界面相同：
 
 <p align="center"><img src="docs/assets/app-home.png" width="860" alt="独立 App 概览页：左侧毛玻璃侧栏，右侧逐帧轮播 Fischer 酯化机理"></p>
 
@@ -107,8 +107,8 @@ v2.0.0 起有独立 App：8 个机理专题、分子工作台、反应与对比�
 
 | 形式 | 在 [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest) 下载 | 说明 |
 | --- | --- | --- |
-| **macOS App** | `Organic-Chemistry-Graph-2.0.0-macOS.dmg`（或 `.zip`） | 原生窗口，侧栏透出系统毛玻璃，跟随系统深浅色。菜单与快捷键：⌘1–⌘6 切换页面、⌘K 搜索、⌘O 打开机理规格、⌘+/⌘− 缩放；下载走系统保存面板。通用二进制，macOS 13 及以上 |
-| **单文件 HTML** | `Organic-Chemistry-Graph-2.0.0.html` | 双击用浏览器打开，Windows、Linux、iPad 都能用；可以直接发给同学 |
+| **macOS App** | `Organic-Chemistry-Graph-2.1.0-macOS.dmg`（或 `.zip`） | 原生窗口，侧栏透出系统毛玻璃，跟随系统深浅色。菜单与快捷键：⌘1–⌘7 切换页面、⌘, 打开联网与模型设置、⌘K 搜索、⌘O 打开机理规格、⌘+/⌘− 缩放；下载走系统保存面板。通用二进制，macOS 13 及以上 |
+| **单文件 HTML** | `Organic-Chemistry-Graph-2.1.0.html` | 双击用浏览器打开，Windows、Linux、iPad 都能用；可以直接发给同学 |
 
 App 里能做的事：
 
@@ -117,6 +117,22 @@ App 里能做的事：
 - **分子工作台**：骨架式、分子式、不饱和度、逐原子电子账、官能团、TPSA、参考 IR 与 pKa；导出 SVG 或 ChemDraw。
 - **反应与对比**：反应式守恒核对（元素、同位素、电荷、电子、映射号），双分子 Morgan 相似度。
 - **机理工作室**：编辑机理规格 JSON，逐帧核验；通过后导出离线页面、每帧 SVG 和 CDXML。内置 5 个专题规格和一个“箭头画反”的错误示范。
+
+### 联网与模型（可选，默认关闭）
+
+两项功能都在 **联网与模型** 页手动打开；关着的时候 App 不发出任何网络请求，概览页会显示本次会话一共发了多少个请求。
+
+| 功能 | 做什么 | 发出去的内容 | 哪个版本有 |
+| --- | --- | --- | --- |
+| **化学数据库查询** | 分子工作台可以按名称查结构（先用 [OPSIN](https://www.ebi.ac.uk/opsin/) 解析 IUPAC 系统命名，查不到再问 [PubChem](https://pubchem.ncbi.nlm.nih.gov/)），并用 PubChem 的记录核对分子式、分子量、TPSA 和氢键供体/受体数 | 只有你输入的名称或 SMILES；不需要账号 | macOS App 与单文件 HTML |
+| **模型 API** | 机理工作室里描述一个反应，模型起草机理规格，引擎逐帧核验；没通过就把核验报告交回模型修改，最多 3 轮。也可以让模型讲解当前这一步 | 反应描述、机理规格和核验报告，发给你自己设置的服务 | 只有 macOS App |
+
+模型来源有两种：
+
+- **Claude**：填 [Claude Console](https://platform.claude.com/) 的 API 密钥，默认模型 `claude-opus-5-5`。用官方接口时会打开服务端后备（`fallbacks: "default"`）：主模型因安全分类拒答时，由后备模型接着完成，结果里会注明。
+- **OpenAI 兼容接口**：填接口地址、模型名和密钥，可接 DeepSeek、通义千问、Kimi、豆包、智谱 GLM、OpenAI 等，设置页有这些服务的地址预设。本机的 Ollama 这类服务不需要密钥。
+
+密钥只存在 macOS 钥匙串里，并和接口地址绑定：换了地址要重新保存。请求由 App 的原生代码发出，密钥保存后界面读不回来；接口地址必须是 https，http 只允许本机（localhost、127.0.0.1）。App 没有开发者签名，更新 App 后第一次读钥匙串时系统可能弹窗询问，点 **始终允许** 即可。模型 API 按用量计费，费用由你的服务商收取。
 
 > **第一次打开 macOS App**：App 没有 Apple 开发者签名，系统会拦下。到 **系统设置 › 隐私与安全性**，在页面底部点 **仍要打开**；或在终端运行 `xattr -dr com.apple.quarantine "/Applications/Organic Chemistry Graph.app"`。
 
