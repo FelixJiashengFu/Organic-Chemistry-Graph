@@ -10,7 +10,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[![Engine](https://img.shields.io/badge/engine-v1.1.0-9e2f1f)](package.json)
+[![Engine](https://img.shields.io/badge/engine-v2.0.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
@@ -19,7 +19,7 @@
 ![Zero Dependencies](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
 
-[在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [专题图库](#专题图库) · [快速开始](#快速开始) · [核心能力](#核心能力) · [工作原理](#工作原理) · [ChemDraw Skill](#chemdraw-skill) · [MCP 与开源生态](#mcp-与开源生态) · [课程资料](#课程资料) · [本库规则](#本库规则)
+[在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [下载 App](#独立-app) · [专题图库](#专题图库) · [快速开始](#快速开始) · [核心能力](#核心能力) · [工作原理](#工作原理) · [ChemDraw Skill](#chemdraw-skill) · [MCP 与开源生态](#mcp-与开源生态) · [课程资料](#课程资料) · [本库规则](#本库规则)
 
 <img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph 界面示意：左侧为单文件离线机理页与逐帧电子账核验，右侧为结构式工作台与 MCP 服务器">
 
@@ -35,6 +35,7 @@
 
 | 你想怎么用 | 入口 | 需要什么 |
 | --- | --- | --- |
+| **装成桌面 App** | [下载 v2.0.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest)：macOS `.dmg` 或单文件 `.html` | macOS 13+（Apple 芯片与 Intel）；单文件版任何现代浏览器都能开 |
 | **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
 | **下载机理矢量图** | [试读 Diels–Alder 第 2 帧](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | 选择 **NVKChem**，点击 **下载本帧 SVG**。5 个专题共 23 帧，离线可用 |
 | **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
@@ -90,6 +91,36 @@
 | **亲电芳香取代：苯的溴代** | 苯 + Br₂ / FeBr₃ → 溴苯；Lewis 酸活化 Br₂、Wheland σ-络合物形成、[FeBr₄]⁻ 夺质子恢复 6π 芳香性 | 引擎生成 · 4 帧 · **21/21** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
 | **Diels–Alder [4+2] 环加成** | 1,3-丁二烯 + 丙烯醛 → 环己-3-烯甲醛；s-trans 到 s-cis 构象翻转与协同闭环，示范成键端点 `to: [端, X]` 写法 | 引擎生成 · 3 帧 · **11/11** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
 | **烯烃亲电加成与马氏规则** | 丙烯 + HBr → 2-溴丙烷；对比演示 π 键质子化指向仲碳正离子中间体形成与 Br⁻ 捕获，3 根弯箭头全对照 | 引擎生成 · 3 帧 · **12/12** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
+
+---
+
+## 独立 App
+
+v2.0.0 起有独立 App：8 个机理专题、分子工作台、反应与对比、机理工作室和 ChemDraw 导出放在同一个界面里，全程离线。两种形式，界面相同：
+
+<p align="center"><img src="docs/assets/app-home.png" width="860" alt="独立 App 概览页：左侧毛玻璃侧栏，右侧逐帧轮播 Fischer 酯化机理"></p>
+
+<table><tr>
+<td width="50%"><img src="docs/assets/app-library.png" alt="机理专题页：8 个专题卡片，封面是带弯箭头的机理帧"></td>
+<td width="50%"><img src="docs/assets/app-studio.png" alt="机理工作室：左侧编辑机理规格 JSON，右侧逐帧核验并导出"></td>
+</tr></table>
+
+| 形式 | 在 [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest) 下载 | 说明 |
+| --- | --- | --- |
+| **macOS App** | `Organic-Chemistry-Graph-2.0.0-macOS.dmg`（或 `.zip`） | 原生窗口，侧栏透出系统毛玻璃，跟随系统深浅色。菜单与快捷键：⌘1–⌘6 切换页面、⌘K 搜索、⌘O 打开机理规格、⌘+/⌘− 缩放；下载走系统保存面板。通用二进制，macOS 13 及以上 |
+| **单文件 HTML** | `Organic-Chemistry-Graph-2.0.0.html` | 双击用浏览器打开，Windows、Linux、iPad 都能用；可以直接发给同学 |
+
+App 里能做的事：
+
+- **概览**：逐帧轮播 Fischer 酯化，快速分析一个 SMILES。
+- **机理专题**：按类别和关键词筛选 8 个专题，在 App 内阅读，下载 HTML 或 ChemDraw `.cdxml`。
+- **分子工作台**：骨架式、分子式、不饱和度、逐原子电子账、官能团、TPSA、参考 IR 与 pKa；导出 SVG 或 ChemDraw。
+- **反应与对比**：反应式守恒核对（元素、同位素、电荷、电子、映射号），双分子 Morgan 相似度。
+- **机理工作室**：编辑机理规格 JSON，逐帧核验；通过后导出离线页面、每帧 SVG 和 CDXML。内置 5 个专题规格和一个“箭头画反”的错误示范。
+
+> **第一次打开 macOS App**：App 没有 Apple 开发者签名，系统会拦下。到 **系统设置 › 隐私与安全性**，在页面底部点 **仍要打开**；或在终端运行 `xattr -dr com.apple.quarantine "/Applications/Organic Chemistry Graph.app"`。
+
+从源码构建：`npm run build:app` 生成单文件版，`npm run build:app:mac` 另出 macOS App、`.zip` 与 `.dmg`（需要 Xcode 命令行工具）。产物都在 `dist/`。界面源码在 [`app/`](app/)。
 
 ---
 
