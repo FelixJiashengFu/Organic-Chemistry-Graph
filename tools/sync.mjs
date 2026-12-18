@@ -33,9 +33,16 @@ for (const t of targets) {
   if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !f.startsWith('._') && !coreFiles.includes(f)) { if (check) drift.push(`${t}/${f}（多余）`); else fs.unlinkSync(path.join(dir, f)); }
 }
 
-// MCP 包也能单独绘制 NVKChem 图；两个入口共用同一份导出器。
-for (const file of ['nvkchem.mjs', 'nvkchem_render.py']) {
+// MCP 包也能单独绘制 NVKChem 图、调用 ChemDraw Skill；两个入口共用同一份导出器与桥接脚本。
+for (const file of ['nvkchem.mjs', 'nvkchem_render.py', 'chemdraw.mjs', 'cdxml_check.py']) {
   write('mcp/' + file, read(path.join(root, 'skills/organic-chemistry-graph/scripts', file)));
+}
+
+// MCP 包与 skill 都单独分发，各自带一份与仓库根目录相同的许可文件。
+for (const t of ['mcp', 'skills/organic-chemistry-graph']) {
+  for (const file of ['LICENSE', 'LICENSE-CC-BY-SA-4.0.txt', 'LICENSING']) {
+    if (fs.existsSync(path.join(root, file))) write(`${t}/${file}`, read(path.join(root, file)));
+  }
 }
 
 // ───────── 专题目录 ─────────
@@ -59,6 +66,7 @@ for (const id of fs.readdirSync(path.join(root, 'topics')).sort()) {
     id, title, summary: para.replace(/\s+/g, ' ').slice(0, 400),
     url: `${SITE}topics/${id}/`, source: `https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/tree/main/topics/${id}`,
     verification: ver, hasSpec: !!spec, readme,
+    ...(fs.existsSync(path.join(dir, `${id}.cdxml`)) ? { cdxml: `${SITE}topics/${id}/${id}.cdxml` } : {}),
   });
 }
 const catalog = JSON.stringify({ site: SITE, generated: 'tools/sync.mjs', topics }, null, 2) + '\n';

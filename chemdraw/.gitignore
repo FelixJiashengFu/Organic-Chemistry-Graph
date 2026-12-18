@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+.local/
+artifacts/
+output/
+*.bak
+*.tmp
+*.log
+
+# Written per installation by scripts/install.py
+skill/chemdraw/manifest.json
+skill/chemdraw/runtime.local.json
+
+# Built VS Code VSIX packages and staged webview bundles
+vscode/dist/
+vscode/media/generated/
+vscode/node_modules/
+.chemdraw/

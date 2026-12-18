@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Organic Chemistry Graph MCP 服务器与开源化学工具集成：16 个零依赖与免 Key 化学工具、3 个内置工作流、各平台配置及开源化学 MCP 生态。">
+<meta name="description" content="Organic Chemistry Graph MCP 服务器与开源化学工具集成：18 个零依赖与免 Key 化学工具（含 ChemDraw CDXML 导出与读回）、3 个内置工作流、各平台配置及开源化学 MCP 生态。">
 <title>MCP 服务器与开源化学集成｜Organic Chemistry Graph</title>
 <style>
 :root{
@@ -56,9 +56,9 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
 <header><div class="wrap">
   <p class="nav"><a href="../index.html">← ORGANIC CHEMISTRY GRAPH</a><a href="../playground/index.html">打开结构式工作台 →</a></p>
   <h1>MCP 服务器与<br>开源化学工具集成</h1>
-  <p>零运行时依赖的 Node ≥ 18 MCP 服务器（<code>mcp/server.mjs</code>），提供 16 个工具、3 个提示词模板与专题知识资源：既能离线核验分子价键、弯箭头电子账与单文件机理页，也能免 API Key 接入开源 EMBL-EBI OPSIN 与 NCBI PubChem。</p>
+  <p>零运行时依赖的 Node ≥ 18 MCP 服务器（<code>mcp/server.mjs</code>），提供 18 个工具、3 个提示词模板与专题知识资源：既能离线核验分子价键、弯箭头电子账与单文件机理页，把机理导出成 ChemDraw 可编辑的 CDXML，也能免 API Key 接入开源 EMBL-EBI OPSIN 与 NCBI PubChem。</p>
   <div class="badges">
-    <span class="badge">v1.1.0 · 16 Tools · 3 Prompts</span>
+    <span class="badge">v1.1.0 · 18 Tools · 3 Prompts</span>
     <span class="badge">stdio / Streamable HTTP / SSE</span>
     <span class="badge">零 npm / Python 运行时依赖</span>
     <span class="badge">OCG_OFFLINE=1 可完全离线</span>
@@ -73,6 +73,8 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding-block:22px 48px;
     <div class="card"><span class="tag">只读</span><h3>check_reaction</h3><p>核对反应 SMILES 两侧的元素、同位素示踪（如 ¹⁸O）、电荷、电子总数与原子映射号守恒。</p></div>
     <div class="card"><span class="tag">只读</span><h3>verify_mechanism</h3><p>逐帧核验机理规格 JSON：按弯箭头推算键级增减与每对电子去向，与下一帧结构逐原子对照。</p></div>
     <div class="card"><span class="tag">可写/只读</span><h3>build_mechanism_page</h3><p>核验通过后生成单文件离线机理页。本地 stdio 可传 <code>"renderer": "nvkchem"</code> 切换两种画法并下载每帧 SVG。</p></div>
+    <div class="card"><span class="tag">可写/只读</span><h3>export_cdxml</h3><p>把核验通过的机理（可选某几帧）或单个 SMILES 导出为 ChemDraw 可编辑 CDXML：弯箭头、孤对电子、⊕/⊖ 与追踪圈原位保留。本地 stdio 可传 <code>"check": true</code>，用合并进来的 ChemDraw Skill 逐结构读回比对 InChIKey。</p></div>
+    <div class="card"><span class="tag">只读 · 仅本地</span><h3>read_structure_file</h3><p>读出 <code>.cdxml</code> / <code>.cdx</code> / <code>.mol</code> / <code>.sdf</code> 与 Office 文件里的结构，每个结构给出 SMILES 与本地电子账核对。需要 ChemDraw Skill 运行环境。</p></div>
     <div class="card"><span class="tag">只读</span><h3>get_style_guide</h3><p>返回弯箭头书写规范（<code>to: [端, X]</code>）、分层标注与完整 JSON 规格示例。</p></div>
   </div>
 

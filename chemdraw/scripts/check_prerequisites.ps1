@@ -1,0 +1,21 @@
+[CmdletBinding()]
+param(
+    [string]$Python,
+    # Validated (and comma-split) by the deployable checker.
+    [string[]]$Capabilities = @('core'),
+    [switch]$Json,
+    [switch]$SkipChemDraw,
+    [switch]$SkipPythonPackages
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$checker = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot `
+    '..\skill\chemdraw\scripts\check_prerequisites.ps1'))
+if (-not (Test-Path -LiteralPath $checker -PathType Leaf)) {
+    throw "Deployable prerequisite checker not found: $checker"
+}
+
+& $checker @PSBoundParameters
+exit $LASTEXITCODE

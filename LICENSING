@@ -1,0 +1,59 @@
+Organic Chemistry Graph · 有机化学图解 —— 许可说明 / Licensing
+Copyright (c) 2026 Jiasheng Fu
+chemdraw/ 部分 Copyright (c) 2026 ZiChenWang114514
+
+本仓库与 ChemDraw Skill（https://github.com/ZiChenWang114514/chemdraw-skill）
+合并发布，整体采用与上游相同的两种 copyleft 许可：
+This repository is released together with ChemDraw Skill under the same two
+copyleft licenses as that project:
+
+===============================================================================
+第一部分 · Part I —— 代码 Code：AGPL-3.0-only（全文见 LICENSE）
+===============================================================================
+
+  - core/、mcp/ 中的 .mjs / .js / .py、mcp/lib/
+  - skills/organic-chemistry-graph/scripts/
+  - tools/、tests/
+  - playground/ 与 topics/ 各页面中内嵌的脚本
+  - chemdraw/ 中按 chemdraw/LICENSING 第一部分列出的代码
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 of the License only. It is distributed WITHOUT
+ANY WARRANTY; see the GNU Affero General Public License for more details.
+把修改后的版本作为网络服务提供给他人使用时，须向这些用户提供对应源码。
+
+===============================================================================
+第二部分 · Part II —— 文字与图示 Prose, prompts and figures：CC BY-SA 4.0
+（全文见 LICENSE-CC-BY-SA-4.0.txt）
+===============================================================================
+
+  - README.md、README.en.md、LICENSING 以外的 Markdown 文档、docs/
+  - skills/organic-chemistry-graph/SKILL.md、references/、assets/
+  - mcp/README.md、mcp/docs/、mcp/catalog.json
+  - topics/ 中的机理规格（spec.json）、说明、核验报告与页面中的文字和图示
+  - index.html、mcp/index.html、playground/index.html 的文字与样式
+  - chemdraw/ 中按 chemdraw/LICENSING 第二部分列出的内容
+
+===============================================================================
+第三部分 · Part III —— 不在上述许可范围内 Excluded material
+===============================================================================
+
+  - courses/ 下的课程资料（教学大纲、讲义、往年试题、模板等）版权归原作者与
+    所在学校所有；本仓库作者自己的实验报告按第二部分发布。
+    Course files under courses/ belong to their original authors and
+    institutions; the repository author's own lab reports follow Part II.
+  - chemdraw/LICENSING 第三部分列出的上游与第三方材料（如 chemdraw/toolkit/
+    中 Hiu Fung Kevin Lee 的 cdxml-toolkit 原始代码保留 MIT 许可、论文图片摘录、
+    字体子集等）保留各自的许可。
+  - NVKChem、RDKit、ChemDraw、OPSIN、PubChem 等外部软件与服务适用其自身条款。
+
+===============================================================================
+此前版本 Earlier releases
+===============================================================================
+
+合并之前发布的版本（v1.0.0 及更早的提交）已按 MIT 许可发布，这些已发布的副本
+仍可按 MIT 使用；之后的版本按本文件发布。
+Releases made before the merge (v1.0.0 and earlier commits) were published
+under the MIT License and remain available under it; later versions follow
+this file.

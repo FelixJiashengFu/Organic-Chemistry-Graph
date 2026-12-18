@@ -6,6 +6,7 @@ export { layout, smallRings, sssr } from './layout.js';
 export { renderMolecule, scene, standaloneSVG, prepare } from './svg.js';
 export { verifyMechanism, validateSpec, LAYERS } from './mechanism.js';
 export { buildPage, externalResources } from './page.js';
+export { scenesToCDXML, moleculeToCDXML, mechanismToCDXML, writeSmiles } from './cdxml.js';
 export {
   aromaticRings, hybridization, ertlTPSA, detectFunctionalGroups, predictIR, estimatePkaSites,
   stereocenters, descriptors, morganFingerprint, compareMolecules,

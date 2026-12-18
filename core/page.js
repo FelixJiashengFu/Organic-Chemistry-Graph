@@ -25,6 +25,7 @@ h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5.5vw,42px);l
 header p.sum{color:var(--ink-soft);max-width:66ch;margin:0}
 .badge{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:3px 12px;margin-top:18px}
 .badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}
+.cdx{display:inline-flex;margin:18px 0 0 8px;font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:3px 12px;color:var(--ink);text-decoration:none}.cdx:hover{border-color:var(--ink-soft)}
 main{padding-block:26px 10px}
 h2{font-family:var(--display);font-weight:600;font-size:22px;margin:40px 0 12px}
 .viewer{background:var(--surface);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
@@ -144,6 +145,14 @@ function pageProblems(spec, report) {
   return out;
 }
 
+// 文本 → base64（浏览器与 Node 都有 btoa；先按 UTF-8 编成字节）
+function b64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
 export function buildPage(spec, opts = {}) {
   const report = opts.report || verifyMechanism(spec);
   const s = report.summary;
@@ -198,7 +207,7 @@ ${cl ? `<details class="chk"><summary>本帧核验（${byFrame(i).filter(c => c.
 <h1>${escHtml(spec.title)}</h1>
 ${spec.title_en ? `<p class="en">${escHtml(spec.title_en)}</p>` : ''}
 ${spec.summary ? `<p class="sum">${rich(spec.summary)}</p>` : ''}
-<span class="badge ${passed ? 'ok' : 'bad'}">${passed ? '✓ 核验通过' : '✗ 核验未通过'} · ${s.passed}/${s.total}</span>
+<span class="badge ${passed ? 'ok' : 'bad'}">${passed ? '✓ 核验通过' : '✗ 核验未通过'} · ${s.passed}/${s.total}</span>${typeof opts.cdxml === 'string' && passed ? `<a class="cdx" download="${escHtml(String(spec.id || 'mechanism').replace(/[^\w.-]+/g, '-'))}.cdxml" href="data:chemical/x-cdxml;base64,${b64(opts.cdxml)}" title="全部帧的结构、弯箭头、孤对与电荷，可在 ChemDraw 中继续编辑">⬇ ChemDraw (.cdxml)</a>` : ''}
 <ul class="legend"><li><span class="sa"></span>弯箭头：一对电子的流向</li><li><span class="sw"></span>彩色圈：被追踪的原子（原子映射号）</li><li>⊕ ⊖ 形式电荷 · 成对小点 = 孤对电子 · 单点 = 单电子</li></ul>
 </div></header>
 <main class="wrap">

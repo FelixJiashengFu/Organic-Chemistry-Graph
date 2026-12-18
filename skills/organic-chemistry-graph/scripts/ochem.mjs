@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Organic Chemistry Graph 命令行：分析分子、画结构式、查反应守恒、核验机理、生成单文件机理页。
-// 默认零依赖；Node ≥ 18 或 Deno（deno run -A ochem.mjs …）。--nvkchem 另需 Python 与 NVKChem。
+// 默认零依赖；Node ≥ 18 或 Deno（deno run -A ochem.mjs …）。--nvkchem 另需 Python 与 NVKChem；
+// cdxml --check、read、chemdraw 调用仓库 chemdraw/ 里的 ChemDraw Skill（需其 Python 运行环境）。
 //
 // 退出码一律用 process.exitCode 设置、不调用 process.exit()：macOS 上 stdout 接管道时是异步写，
 // 写完立刻 exit 会把超过管道缓冲（64 KiB）的输出截断，智能体拿到的 JSON 就解析不了。
 import fs from 'node:fs';
 import path from 'node:path';
-import { analyze, renderMolecule, standaloneSVG, checkReaction, verifyMechanism, buildPage, externalResources, descriptors, compareMolecules, VERSION } from './lib/index.js';
+import { analyze, renderMolecule, standaloneSVG, checkReaction, verifyMechanism, buildPage, externalResources, descriptors, compareMolecules, mechanismToCDXML, moleculeToCDXML, VERSION } from './lib/index.js';
 
 const HELP = `ochem ${VERSION} — Organic Chemistry Graph
 
@@ -20,11 +21,17 @@ const HELP = `ochem ${VERSION} — Organic Chemistry Graph
   ochem verify  <spec.json> [-o report.json] 逐帧核验机理规格
   ochem frame   <spec.json> --frame N [-o step.svg] [--nvkchem]  核验整条机理并导出第 N 帧（从 1 开始）
   ochem page    <spec.json> [-o out.html] [--home URL] [--nvkchem | --force]  生成单文件离线机理页
+  ochem cdxml   <spec.json | SMILES> [-o out.cdxml] [--frame 1,3] [--no-lp] [--check]
+                                             导出 ChemDraw 可编辑的 CDXML（弯箭头、孤对、⊕/⊖、追踪圈原位保留）；
+                                             --check 用 ChemDraw Skill 把每个结构读回，按 InChIKey 与规格比对
+  ochem read    <file.cdxml|.cdx|.mol|.sdf|.docx|.pptx>  读出文件里每个结构的 SMILES，并逐个做电子账核对
+  ochem chemdraw <cdx.py 的参数…>            直接调用合并进来的 ChemDraw Skill，如 ochem chemdraw doctor --text
 
   --nvkchem 使用 NVKChem 绘制 SVG，page 会内嵌两套可切换的图。需要 Python ≥ 3.10 与 nvkchem==1.0.6。
   核验失败时 frame 和 page 不输出文件。仅原生 page 支持 --force 强制输出。
 
   未给 -o 时：page 写到 $OCG_OUTPUT_DIR（或当前目录）/<spec.id>.html；-o 的上级目录不存在时自动创建。
+  cdxml 的规格未给 -o 时写到 $OCG_OUTPUT_DIR（或当前目录）/<spec.id>.cdxml；SMILES 未给 -o 时输出 CDXML 文本。
   所有命令输出 JSON（render、frame 不带 -o 时输出 SVG 文本）。
   退出码：0 成功；1 用法或输入错误；2 核验未通过 / 反应不守恒。`;
 
@@ -65,6 +72,7 @@ function checkDrawingOptions() {
     render: ['--hl', '--maps', '--no-lp'],
     frame: ['--frame'],
     page: ['--force', '--home'],
+    cdxml: ['--frame', '--no-lp', '--check'],
   };
   if (!Object.hasOwn(options, cmd)) {
     if (nvk || has('--frame')) throw new UsageError(`${cmd} 不支持 ${nvk ? '--nvkchem' : '--frame'}`);
@@ -72,7 +80,8 @@ function checkDrawingOptions() {
   }
   if (nvk && has('--force')) throw new UsageError('--nvkchem 不能与 --force 同时使用');
   const allowed = new Set(['-o', '--nvkchem', ...options[cmd]]);
-  if (argv[1]?.startsWith('--') || argv[1] === '-o') throw new UsageError(`${cmd} 需要先写${cmd === 'render' ? ' SMILES' : ' spec.json 路径'}`);
+  if (cmd === 'cdxml' && nvk) throw new UsageError('cdxml 不支持 --nvkchem');
+  if (argv[1]?.startsWith('--') || argv[1] === '-o') throw new UsageError(`${cmd} 需要先写${cmd === 'render' ? ' SMILES' : cmd === 'cdxml' ? ' spec.json 路径或 SMILES' : ' spec.json 路径'}`);
   for (let i = 2; i < argv.length; i++) {
     const name = argv[i];
     if (!allowed.delete(name)) throw new UsageError(`${cmd} 的参数无效或重复：${name}`);
@@ -83,6 +92,16 @@ function checkDrawingOptions() {
 async function main() {
   if (!cmd || cmd === '-h' || cmd === '--help') { out(HELP); return 0; }
   if (cmd === '--version') { out(VERSION); return 0; }
+  if (cmd === 'chemdraw') {
+    // 原样转给 cdx.py，输出与退出码也原样返回
+    const { cdxScript, INSTALL_HINT } = await import('./chemdraw.mjs');
+    const script = cdxScript();
+    if (!script) throw new Error('找不到 ChemDraw Skill 的 cdx.py。' + INSTALL_HINT);
+    const { spawnSync } = await import('node:child_process');
+    const r = spawnSync(process.env.OCG_CHEMDRAW_PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), [script, ...argv.slice(1)], { stdio: 'inherit' });
+    if (r.error) throw new Error(`无法运行 cdx.py（${r.error.message}）。${INSTALL_HINT}`);
+    return r.status ?? 1;
+  }
   checkDrawingOptions();
   const backend = nvk ? await import('./nvkchem.mjs') : null;
   const arg = argv[1];
@@ -102,7 +121,7 @@ async function main() {
     return r.ok ? 0 : 2;
   }
   if (cmd === 'page' || cmd === 'frame') {
-    const spec = readSpec(need(arg, 'spec.json 路径')), report = verifyMechanism(spec, { includeScene: nvk });
+    const spec = readSpec(need(arg, 'spec.json 路径')), report = verifyMechanism(spec, { includeScene: nvk || cmd === 'page' });
     if (!report.ok && !has('--force')) {
       out({ ok: false, summary: report.summary, errors: report.checks.filter(c => !c.ok && c.level === 'error') });
       return 2;
@@ -115,11 +134,64 @@ async function main() {
     }
     const nvkchem = backend?.renderNVKFrames(spec, report);
     const nvkchemWarnings = nvk ? report.frames.map(f => f.nvkchemWarning || '') : undefined;
-    const html = buildPage(spec, { report, nvkchem, nvkchemWarnings, homeUrl: flag('--home') || undefined });
+    // 核验通过的页面内嵌一份 CDXML，读者可直接下载到 ChemDraw 里改
+    const cdxml = report.ok ? mechanismToCDXML(spec, { report }).cdxml : undefined;
+    const html = buildPage(spec, { report, nvkchem, nvkchemWarnings, cdxml, homeUrl: flag('--home') || undefined });
     const ext = externalResources(html);
     if (ext.length) throw new Error('页面引用了在线资源：' + ext.join(', '));
     const o = flag('-o') || path.join(process.env.OCG_OUTPUT_DIR || process.cwd(), (spec.id || 'mechanism') + '.html');
     out({ ...writeOut(o, html), ok: report.ok, summary: report.summary });
+    return 0;
+  }
+  if (cmd === 'cdxml') {
+    const src = need(arg, 'spec.json 路径或 SMILES');
+    const isSpec = /\.json$/i.test(src) && fs.existsSync(src);
+    const frames = flag('--frame') ? flag('--frame').split(',').map(x => {
+      if (!/^[1-9]\d*$/.test(x.trim())) throw new UsageError('--frame 写成 1 或 1,3,5 这样的帧号');
+      return Number(x);
+    }) : undefined;
+    const opts = { frames, lonePairs: has('--no-lp') ? false : undefined };
+    let cdxml, spec = null, res = {};
+    if (isSpec) {
+      spec = readSpec(src);
+      const report = verifyMechanism(spec, { includeScene: true });
+      if (!report.ok) { out({ ok: false, summary: report.summary, errors: report.checks.filter(c => !c.ok && c.level === 'error') }); return 2; }
+      const r = mechanismToCDXML(spec, { ...opts, report });
+      cdxml = r.cdxml; res = { ok: true, frames: r.frames, summary: report.summary };
+    } else {
+      if (frames) throw new UsageError('--frame 只用于机理规格');
+      cdxml = moleculeToCDXML(src, opts);
+    }
+    const o = flag('-o') || (spec ? path.join(process.env.OCG_OUTPUT_DIR || process.cwd(), (spec.id || 'mechanism') + '.cdxml') : null);
+    if (has('--check')) {
+      const bridge = await import('./chemdraw.mjs');
+      const os = await import('node:os');
+      const target = o ? path.resolve(o) : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ocg-cdxml-')), 'check.cdxml');
+      if (o) Object.assign(res, writeOut(o, cdxml)); else fs.writeFileSync(target, cdxml);
+      const expected = spec ? bridge.expectedSpecies(spec, res.frames) : [{ frame: 1, id: 'm', smiles: src }];
+      res.check = bridge.checkCDXML(target, expected);
+      if (!o) fs.rmSync(path.dirname(target), { recursive: true, force: true });
+      if (!o) res.cdxml = cdxml;
+      out(res);
+      return res.check.ok ? 0 : 2;
+    }
+    if (o) out({ ...writeOut(o, cdxml), ...res }); else out(cdxml);
+    return 0;
+  }
+  if (cmd === 'read') {
+    const file = need(arg, '文件路径');
+    if (!fs.existsSync(file)) throw new UsageError('文件不存在：' + file);
+    const { inspectFile } = await import('./chemdraw.mjs');
+    const r = inspectFile(file);
+    const structures = (r.structures || []).map(s => {
+      let ocg = null;
+      if (s.smiles) {
+        try { const x = analyze(s.smiles); ocg = { display: x.display, ok: x.ok, unsaturation: x.unsaturation, issues: x.issues.filter(i => i.level === 'error') }; }
+        catch (e) { ocg = { error: e.message }; }
+      }
+      return { ...s, ocg };
+    });
+    out({ file: path.resolve(file), count: structures.length, structures, warnings: r.warnings || [] });
     return 0;
   }
   process.stderr.write(`未知命令：${cmd}\n\n`);

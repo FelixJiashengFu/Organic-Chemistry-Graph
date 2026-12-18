@@ -1,0 +1,142 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cdxml-toolkit-community"
+version = "0.8.0"
+description = "Python toolkit and MCP server for editable ChemDraw CDXML structures, reaction schemes and Office figures."
+readme = "README.md"
+license = "MIT AND AGPL-3.0-only"
+license-files = ["LICENSE", "LICENSE-AGPL-3.0.txt", "NOTICE.md"]
+requires-python = ">=3.10,<3.14"
+keywords = ["cdxml", "chemdraw", "chemistry", "rdkit", "cheminformatics", "mcp", "reaction-scheme", "ocsr"]
+authors = [
+    {name = "Hiu Fung Kevin Lee"},
+]
+maintainers = [
+    {name = "ZiChenWang114514"},
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+    "lxml>=4.6",
+    "rdkit>=2025.03",
+    "Pillow>=9.0",
+    "pyyaml>=5.4",
+    "mcp>=1.0,<3",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+publication = [
+    "openpyxl>=3.1",
+]
+scientific = [
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+    "nmrglue>=0.10",
+]
+windows = [
+    "pywin32>=300; platform_system == 'Windows'",
+]
+office = [
+    "cdxml-toolkit-community[windows]",
+    "python-pptx>=0.6",
+    "python-docx>=0.8",
+    "olefile>=0.46",
+]
+chemscript = [
+    "pythonnet>=3.0; platform_system == 'Windows'",
+    "py2opsin>=1.0; platform_system == 'Darwin'",
+]
+analysis = [
+    "pdfplumber>=0.7",
+    "pymupdf>=1.20",
+]
+image = [
+    "opencv-python>=4.5",
+    "pytesseract>=0.3",
+]
+decimer = [
+    "cdxml-toolkit-community[image]",
+    "pymupdf>=1.20",
+    "tensorflow>=2.16",
+    "decimer>=2.6",
+    "requests>=2.31",
+]
+http = [
+    "uvicorn>=0.30",
+    "starlette>=0.37",
+]
+opsin = [
+    "cdxml-toolkit-community[http]",
+    "py2opsin>=1.0",
+    "requests>=2.31",
+]
+all = [
+    "cdxml-toolkit-community[publication,scientific,office,chemscript,analysis,decimer,opsin]",
+]
+dev = [
+    "build>=1.2",
+    "pytest>=7.0,<10",
+    "requests>=2.31",
+    "twine>=5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ZiChenWang114514/chemdraw-skill"
+Repository = "https://github.com/ZiChenWang114514/chemdraw-skill"
+Documentation = "https://zichenwang114514.github.io/chemdraw-skill/en/"
+Issues = "https://github.com/ZiChenWang114514/chemdraw-skill/issues"
+Upstream = "https://github.com/leehiufung911/cdxml-toolkit"
+
+[project.scripts]
+cdxml-publication = "cdxml_toolkit.mcp_runtime.publication_figure:main"
+cdxml-render = "cdxml_toolkit.render.render_scheme:main"
+cdxml-layout = "cdxml_toolkit.layout.reaction_cleanup:main"
+cdxml-build = "cdxml_toolkit.cdxml_builder:main"
+cdxml-convert = "cdxml_toolkit.chemdraw.cdx_converter:main"
+cdxml-image = "cdxml_toolkit.chemdraw.cdxml_to_image:main"
+cdxml-polish = "cdxml_toolkit.deterministic_pipeline.legacy.scheme_polisher_v2:main"
+cdxml-parse = "cdxml_toolkit.perception.reaction_parser:main"
+cdxml-merge = "cdxml_toolkit.layout.scheme_merger:main"
+cdxml-ole = "cdxml_toolkit.office.ole_embedder:main"
+cdxml-mcp = "cdxml_toolkit.mcp_runtime.mcp_server:main"
+cdxml-mcp-core = "cdxml_toolkit.mcp_server.server:main"
+cdxml-mcp-docs = "cdxml_toolkit.mcp_runtime.generate_reference:main"
+cdxml-lcms = "cdxml_toolkit.analysis.lcms_analyzer:main"
+cdxml-multi-lcms = "cdxml_toolkit.analysis.deterministic.multi_lcms_analyzer:main"
+cdxml-procedure = "cdxml_toolkit.analysis.deterministic.procedure_writer:main"
+cdxml-discover = "cdxml_toolkit.analysis.deterministic.discover_experiment_files:main"
+cdxml-format-entry = "cdxml_toolkit.analysis.format_procedure_entry:main"
+cdxml-nmr = "cdxml_toolkit.analysis.extract_nmr:main"
+cdxml-doctor = "cdxml_toolkit.doctor:main"
+
+[tool.setuptools.packages.find]
+include = ["cdxml_toolkit*"]
+
+[tool.setuptools.package-data]
+"cdxml_toolkit.resolve" = ["*.json"]
+"cdxml_toolkit.mcp_runtime" = ["tool_manifest.json", "resources/*"]
+"cdxml_toolkit.naming" = ["*.json"]
+"cdxml_toolkit.catalog" = ["data/*.json"]
+"cdxml_toolkit.publication" = ["house_styles/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "network: tests requiring internet access",
+    "engine_live: runs a real installed engine (set CDX_ENGINES_LIVE=1)",
+]

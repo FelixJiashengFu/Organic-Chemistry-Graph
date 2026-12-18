@@ -1,7 +1,7 @@
 ---
 name: organic-chemistry-graph
-description: 把有机反应机理画成逐帧核验过的单文件交互 HTML（骨架式 SVG、红色弯箭头、⊕/⊖、孤对电子、追踪圈），并用脚本核对每个结构的价键与电子账、每一步的元素/电荷/电子守恒、以及弯箭头推出的键级变化是否与下一帧一致。也能单独分析 SMILES（分子式、分子量、不饱和度、自由基）、画结构式 SVG、检查反应式配平。用户说“画机理”“弯箭头”“反应机理图解”“推电子”“这一步电荷守恒吗”“画个结构式”“检查这个反应配平”“arrow pushing”“draw the mechanism”，或给出一道有机机理题、合成路线题时使用。
-license: MIT
+description: 把有机反应机理画成逐帧核验过的单文件交互 HTML（骨架式 SVG、红色弯箭头、⊕/⊖、孤对电子、追踪圈），并用脚本核对每个结构的价键与电子账、每一步的元素/电荷/电子守恒、以及弯箭头推出的键级变化是否与下一帧一致。也能单独分析 SMILES（分子式、分子量、不饱和度、自由基）、画结构式 SVG、检查反应式配平，把核验过的机理导出成 ChemDraw 可编辑的 CDXML 并读回比对，或读出 .cdxml/.cdx/.mol/.sdf 里的结构。用户说“画机理”“弯箭头”“反应机理图解”“推电子”“这一步电荷守恒吗”“画个结构式”“检查这个反应配平”“arrow pushing”“draw the mechanism”“导出 ChemDraw / cdxml”，或给出一道有机机理题、合成路线题时使用。
+license: AGPL-3.0-only（代码）与 CC-BY-SA-4.0（文字），见 LICENSING
 metadata:
   version: 1.1.0
   homepage: https://felixjiashengfu.github.io/Organic-Chemistry-Graph/
@@ -22,13 +22,25 @@ metadata:
 | 核验整条机理并导出第 2 帧 | `node scripts/ochem.mjs frame spec.json --frame 2 -o step.svg` |
 | 检查反应式配平 | `node scripts/ochem.mjs check "反应物>>产物"`（如 `"CC(=O)O.OCC>>CC(=O)OCC.O"`；带试剂写 `"反应物>试剂>产物"`） |
 | 核验整条机理 | `node scripts/ochem.mjs verify spec.json` |
-| 生成机理页 | `node scripts/ochem.mjs page spec.json -o out.html` |
+| 生成机理页 | `node scripts/ochem.mjs page spec.json -o out.html`（核验通过时页内带 `.cdxml` 下载） |
+| 导出 ChemDraw 可编辑文件 | `node scripts/ochem.mjs cdxml spec.json -o out.cdxml [--frame 2,3] [--check]`；单个分子把 spec.json 换成 SMILES |
+| 读 ChemDraw / MOL / SDF 文件里的结构 | `node scripts/ochem.mjs read drawing.cdxml` |
+| 调用 ChemDraw Skill 的其他功能 | `node scripts/ochem.mjs chemdraw <cdx.py 参数>`，如 `chemdraw doctor --text` |
 
 路径相对于本 skill 目录。Deno：`deno run -A scripts/ochem.mjs …`。所有命令输出 JSON（`render` 和 `frame` 不带 `-o` 时输出 SVG 文本）；`-o` 的上级目录不存在时会自动创建，输出里的 `bytes` 是实际写入文件的字节数。退出码：0 成功，1 用法或输入错误，2 核验未通过 / 反应不守恒（此时 stdout 仍是完整的 JSON 报告）。
 
 需要 NVKChem 图时，在本地 CLI 的 `render`、`frame` 或 `page` 后追加 `--nvkchem`。用 Python ≥ 3.10 安装 `nvkchem==1.0.6`，可用 `OCG_NVKCHEM_PYTHON` 指定解释器。`frame` 从 1 开始编号。`page --nvkchem` 内嵌可切换的 OCG 和 NVKChem 图，支持离线下载每帧 SVG。机理核验失败时不可用 `--force` 跳过。二配位 Br⁺ 的上游校验差异会单独提示。
 
 本地 stdio MCP 的 `render_structure`、`build_mechanism_page` 支持 `"renderer": "nvkchem"`。生成双视图时不传 `force`，检查返回的 `rendererWarnings`。默认使用 `ocg`，HTTP 和 SSE 只支持 `ocg`。
+
+## 与 ChemDraw Skill 的分工
+
+仓库 `chemdraw/` 里合并了 ChemDraw Skill（同时提供 `chemdraw`、`chemdraw-figures` 两个 skill）。本 skill 管**机理成不成立**：电子账、弯箭头核验、交互页面；需要**出版级、可在 ChemDraw 里改的图**时交给它：
+
+- 用户要 `.cdxml`、要在 ChemDraw 里改、要交作业 / 投稿用的图：先 `verify` 通过，再 `cdxml … --check`。`--check` 用 ChemDraw Skill 把每个结构读回、按 InChIKey 与规格比对；报告 `matched/expected` 和失败项，不要说“已核对”除非 `ok` 为 true。带 `note` 的项是读回时从二维几何多出的 E/Z（规格没写立体），照实转述。
+- 期刊 / 课题组样式（ACS 1996、JACS、Angew……）、从图片或 PDF 识别结构、Markush、Office 里的 ChemDraw 对象、HRMS / NMR 报告：改用 `chemdraw` skill（或 `ochem chemdraw …`），按它的 SKILL.md 走。
+- 用户给了 ChemDraw 文件、要据此写机理：`read` 拿到每个结构的 SMILES 和电子账，再加映射号写进规格。
+- `--check`、`read`、`chemdraw` 需要 ChemDraw Skill 的 Python 运行环境；缺失时命令会报出安装方法（仓库根目录 `npm run chemdraw:install`），先问用户再装。导出本身不需要。
 
 ## 画机理的流程
 
@@ -59,9 +71,10 @@ metadata:
 
 ## 也有 MCP 服务器
 
-同一引擎还打包成 MCP 服务器（仓库 `mcp/`），共 16 个工具：
+同一引擎还打包成 MCP 服务器（仓库 `mcp/`），本地 stdio 共 18 个工具（HTTP 17 个）：
 - 本地核心：`analyze_molecule`、`analyze_functional_groups`、`compare_molecules`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`
+- ChemDraw：`export_cdxml`（本地可加 `check`）、`read_structure_file`（仅本地 stdio）
 - 专题检索：`list_topics`、`get_topic`、`get_style_guide`、`search`、`fetch`
 - 开源公共服务（OPSIN / PubChem，免 Key）：`name_to_smiles`、`lookup_compound`、`get_compound_safety`、`search_similar_compounds`
 
-如果当前环境已经连上这个 MCP，优先调用 MCP 工具；否则用本 skill 的脚本。MCP 的 `build_mechanism_page` / `render_structure` 只往 `OCG_OUTPUT_DIR` 里写文件（`output_path` / `save_path` 写相对路径），同名文件已存在时报错：先问用户，确认后再传 `overwrite: true`。
+如果当前环境已经连上这个 MCP，优先调用 MCP 工具；否则用本 skill 的脚本。MCP 的 `build_mechanism_page` / `render_structure` / `export_cdxml` 只往 `OCG_OUTPUT_DIR` 里写文件（`output_path` / `save_path` 写相对路径），同名文件已存在时报错：先问用户，确认后再传 `overwrite: true`。

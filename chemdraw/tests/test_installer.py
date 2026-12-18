@@ -1,0 +1,790 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+
+ROOT = Path(__file__).resolve().parents[1]
+INSTALLER = ROOT / "scripts" / "install.py"
+
+
+def run(*args: str, home: Path | None = None) -> subprocess.CompletedProcess:
+    env = dict(os.environ)
+    if home is not None:
+        env.update(HOME=str(home), USERPROFILE=str(home), LOCALAPPDATA=str(home / "data"),
+                   XDG_DATA_HOME=str(home / "data"))
+    return subprocess.run([sys.executable, str(INSTALLER), *args], capture_output=True, text=True,
+                          encoding="utf-8", env=env)
+
+
+class InstallerTests(unittest.TestCase):
+    def test_chemdraw_extras_are_default_where_chemdraw_runs(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("chemdraw_install", INSTALLER)
+        installer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(installer)
+
+        for platform in ("win32", "darwin"):
+            self.assertIn("office", installer.default_extras(platform))
+            self.assertIn("chemscript", installer.default_extras(platform))
+        self.assertNotIn("office", installer.default_extras("linux"))
+
+    def test_jsonc_reader_leaves_commas_inside_strings_alone(self) -> None:
+        installer = self._installer()
+        text = '{"note": "a,]", /* c */ "list": [1, 2, ], // tail\n "url": "http://x/y", }'
+        self.assertEqual(json.loads(installer._strip_jsonc(text)),
+                         {"note": "a,]", "list": [1, 2], "url": "http://x/y"})
+
+    def test_config_is_backed_up_before_it_is_changed(self) -> None:
+        installer = self._installer()
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            config = root / "settings.json"
+            config.write_text('{"mcpServers": {"other": {"command": "x"}}}', encoding="utf-8")
+            spec = {"path": str(config), "format": "json_key", "root_key": "mcpServers",
+                    "entry_key": "cdxml-toolkit", "value": {"command": "python"}}
+            result = installer.apply_mcp_configs([spec], "python", "SKILL.md", backups=root / "backups")[0]
+            self.assertEqual(result["status"], "configured")
+            self.assertEqual(Path(result["backup"]).read_text(encoding="utf-8"),
+                             '{"mcpServers": {"other": {"command": "x"}}}')
+            written = json.loads(config.read_text(encoding="utf-8"))
+            self.assertEqual(set(written["mcpServers"]), {"other", "cdxml-toolkit"})
+
+    def test_a_commented_config_is_not_rewritten(self) -> None:
+        installer = self._installer()
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            config = root / "settings.json"
+            original = '{\n  // my servers\n  "mcpServers": {"other": {"command": "x"}}\n}\n'
+            config.write_text(original, encoding="utf-8")
+            spec = {"path": str(config), "format": "json_key", "root_key": "mcpServers",
+                    "entry_key": "cdxml-toolkit", "value": {"command": "python"}}
+            result = installer.apply_mcp_configs([spec], "python", "SKILL.md", backups=root / "backups")[0]
+            self.assertEqual(result["status"], "manual")
+            self.assertIn("cdxml-toolkit", result["snippet"])
+            self.assertEqual(config.read_text(encoding="utf-8"), original)
+
+    def test_a_venv_interpreter_is_compared_by_its_own_path(self) -> None:
+        installer = self._installer()
+        with tempfile.TemporaryDirectory() as raw:
+            skill = Path(raw) / "skills" / "chemdraw"
+            skill.mkdir(parents=True)
+            shared = installer.venv_python(installer.cdx.default_runtime_dir())
+            other = Path(raw) / "elsewhere" / "python"
+            # A venv's python is often a link to the base interpreter: following links
+            # would make two different environments look like the same one.
+            with mock.patch.object(Path, "resolve", lambda self, *a, **k: Path("/usr/bin/python3")):
+                self.assertFalse(installer.needs_local_config(skill, shared))
+                self.assertTrue(installer.needs_local_config(skill, other))
+
+    def test_a_python_managed_by_uv_is_found(self) -> None:
+        installer = self._installer()
+        with tempfile.TemporaryDirectory() as raw:
+            managed = Path(raw) / "python"
+            managed.write_text("", encoding="utf-8")
+            answer = subprocess.CompletedProcess([], 0, stdout=f"{managed}\n", stderr="")
+
+            def probe(command):
+                return (3, 12, 64) if command == [str(managed)] else (3, 14, 64)
+
+            with mock.patch.object(installer.shutil, "which", lambda name: "uv" if name == "uv" else None):
+                with mock.patch.object(installer.subprocess, "run", return_value=answer):
+                    with mock.patch.object(installer, "probe_python", probe):
+                        command, _rejected = installer.probe_candidates(None)
+            self.assertEqual(command, [str(managed)])
+
+    def _installer(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("chemdraw_install", INSTALLER)
+        installer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(installer)
+        return installer
+
+    def test_venv_creation_has_a_time_limit(self) -> None:
+        installer = self._installer()
+        calls = []
+        with tempfile.TemporaryDirectory() as temp:
+            plan = {"venv": str(Path(temp) / "venv"), "python": "python", "action": "create",
+                    "base_python": ["python"], "extras": [], "toolkit_path": None}
+            with mock.patch.object(installer.subprocess, "run",
+                                   side_effect=lambda command, **kw: calls.append((command, kw))):
+                installer.install_runtime(plan, installer.SOURCE)
+        venv = next(kw for command, kw in calls if command[1:3] == ["-m", "venv"])
+        self.assertGreater(venv["timeout"], 0)
+
+    def test_opsin_download_is_verified_before_it_is_kept(self) -> None:
+        installer = self._installer()
+        payload = b"opsin jar bytes"
+        digest = __import__("hashlib").sha256(payload).hexdigest()
+
+        class Response:
+            def __init__(self, data):
+                self.data = data
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self, size=-1):
+                data, self.data = (self.data, b"") if size < 0 else (self.data[:size], self.data[size:])
+                return data
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "opsin"
+            jar = installer.install_opsin(folder, sha256=digest, opener=lambda url, timeout: Response(payload))
+            self.assertEqual(jar.read_bytes(), payload)
+            self.assertEqual(jar.name, installer.OPSIN_JAR_NAME)
+            jar.unlink()
+            with self.assertRaisesRegex(OSError, "SHA-256"):
+                installer.install_opsin(folder, sha256="0" * 64, opener=lambda url, timeout: Response(payload))
+            self.assertEqual(list(folder.iterdir()), [])
+
+    def test_opsin_proposal_downloads_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run("--opsin", home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            opsin = json.loads(result.stdout)["opsin"]
+            self.assertEqual(opsin["action"], "download")
+            self.assertTrue(opsin["url"].startswith("https://github.com/dan2097/opsin/releases/download/"))
+            self.assertEqual(Path(opsin["path"]).parent, home / "data" / "chemdraw-skill" / "opsin")
+            self.assertFalse((home / "data" / "chemdraw-skill" / "opsin").exists())
+
+    def test_default_proposal_targets_the_claude_skill_folder_and_installs_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run(home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            proposal = json.loads(result.stdout)
+            self.assertEqual(proposal["status"], "proposal")
+            [item] = proposal["installations"]
+            self.assertEqual(Path(item["destination"]).parts[-3:], (".claude", "skills", "chemdraw"))
+            self.assertEqual(proposal["runtime"], {"action": "skip"})
+            self.assertFalse((home / ".claude").exists())
+
+    def test_companion_skill_is_planned_and_installed_beside_chemdraw(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            skills = home / ".claude" / "skills"
+            plan = json.loads(run(home=home).stdout)
+            [companion] = plan["companion_installations"]
+            self.assertEqual(Path(companion["destination"]), skills / "chemdraw-figures")
+            self.assertFalse(companion["existing"])
+            self.assertFalse(skills.exists())
+            result = run("--apply", home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            record = json.loads(result.stdout)
+            figures = ROOT / "skill" / "chemdraw-figures"
+            self.assertTrue((skills / "chemdraw" / "SKILL.md").is_file())
+            self.assertEqual(install.fingerprint(skills / "chemdraw-figures"), install.fingerprint(figures))
+            self.assertEqual(record["companion_installations"][0]["installed_fingerprint"],
+                             install.fingerprint(figures))
+            self.assertEqual(sorted(p.name for p in skills.iterdir()), ["chemdraw", "chemdraw-figures"])
+            self.assertFalse((skills / "chemdraw-figures" / "runtime.local.json").exists())
+
+    def test_the_fingerprint_never_reads_the_files_it_leaves_out(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tests").mkdir()
+            (root / "SKILL.md").write_text("skill", encoding="ascii")
+            (root / "tests" / "test_a.py").write_text("x = 1", encoding="ascii")
+            (root / "runtime.local.json").write_text("{}", encoding="ascii")
+            before = install.fingerprint(root)
+            real = install.check_installation.file_digest
+            read = []
+            with mock.patch.object(install.check_installation, "file_digest",
+                                   side_effect=lambda p: read.append(Path(p).relative_to(root).as_posix()) or real(p)):
+                (root / "tests" / "test_a.py").write_text("x = 2", encoding="ascii")
+                self.assertEqual(install.fingerprint(root), before)
+            self.assertEqual(read, ["SKILL.md"])
+
+    def test_reinstall_backs_up_an_old_companion_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            old = home / ".claude" / "skills" / "chemdraw-figures"
+            old.mkdir(parents=True)
+            (old / "SKILL.md").write_text("old", encoding="ascii")
+            record = json.loads(run("--apply", home=home).stdout)
+            backup = Path(record["companion_installations"][0]["backup"])
+            self.assertEqual((backup / "SKILL.md").read_text(encoding="ascii"), "old")
+            self.assertEqual((backup / "BACKUP_ORIGIN.txt").read_text(encoding="utf-8").strip(), str(old))
+            self.assertNotEqual((old / "SKILL.md").read_text(encoding="utf-8"), "old")
+
+    def test_failed_companion_install_restores_the_previous_copy(self) -> None:
+        install = self._module()
+        source = ROOT / "skill" / "chemdraw-figures"
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            target = home / "skills" / "chemdraw-figures"
+            target.mkdir(parents=True)
+            (target / "SKILL.md").write_text("old", encoding="ascii")
+            real = install.fingerprint(source)
+            with mock.patch.object(install, "fingerprint", side_effect=[real, "corrupted"]):
+                with self.assertRaises(RuntimeError):
+                    install.install_one(target, real, home / "backups", source)
+            self.assertEqual((target / "SKILL.md").read_text(encoding="ascii"), "old")
+            self.assertEqual([p.name for p in target.parent.iterdir()], ["chemdraw-figures"])
+
+    def test_companion_folder_follows_every_destination_and_agent(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            plan = json.loads(run("--agent", "agents", "--agent", "gemini", home=home).stdout)
+            chem = [Path(i["destination"]) for i in plan["installations"]]
+            comp = [Path(i["destination"]) for i in plan["companion_installations"]]
+            self.assertEqual(comp, [p.parent / "chemdraw-figures" for p in chem])
+            custom = home / "custom" / "chemdraw"
+            plan = json.loads(run("--destination", str(custom), home=home).stdout)
+            self.assertEqual(Path(plan["companion_installations"][0]["destination"]),
+                             custom.parent / "chemdraw-figures")
+
+    def test_companion_folder_linked_to_its_source_is_left_alone(self) -> None:
+        install = self._module()
+        source = ROOT / "skill" / "chemdraw-figures"
+        with tempfile.TemporaryDirectory() as tmp:
+            link = Path(tmp).resolve() / "chemdraw-figures"
+            try:
+                os.symlink(source, link, target_is_directory=True)
+            except OSError:
+                if os.name != "nt":
+                    raise
+                made = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(source)],
+                                      capture_output=True, text=True)
+                if made.returncode != 0:
+                    self.skipTest("directory links unavailable")
+            self.assertTrue(install._is_link_to_source(link, source=source))
+            self.assertFalse(install._is_link_to_source(link))
+
+    def test_every_agent_preset_has_user_and_project_folders(self) -> None:
+        agents = [
+            "claude", "agents", "codex", "gemini", "antigravity",
+            "copilot", "cursor", "windsurf", "opencode", "kimi", "pi",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            result = run("--agent", *agents, "--project", tmp)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            folders = {Path(i["destination"]).relative_to(Path(tmp).resolve()).as_posix()
+                       for i in json.loads(result.stdout)["installations"]}
+        self.assertEqual(folders, {f"{d}/skills/chemdraw" for d in
+                                   (".claude", ".agents", ".gemini", ".agent", ".github", ".cursor",
+                                    ".windsurf", ".opencode", ".kimi-code", ".pi")})
+
+    def test_codex_antigravity_and_windsurf_user_and_project_presets(self) -> None:
+        installer = self._installer()
+        self.assertIn(".pytest_cache", installer.IGNORED)
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run("--agent", "codex", "antigravity", "windsurf", home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            user_folders = [
+                Path(i["destination"]).relative_to(home).as_posix()
+                for i in json.loads(result.stdout)["installations"]
+            ]
+            self.assertEqual(
+                user_folders,
+                [
+                    ".agents/skills/chemdraw",
+                    ".gemini/antigravity/skills/chemdraw",
+                    ".codeium/windsurf/skills/chemdraw",
+                ],
+            )
+            # Passing both `agents` and `codex` deduplicates the shared `.agents/skills/chemdraw` target.
+            dedup = run("--agent", "agents", "codex", home=home)
+            self.assertEqual(dedup.returncode, 0, dedup.stderr)
+            self.assertEqual(len(json.loads(dedup.stdout)["installations"]), 1)
+
+    def test_kimi_and_pi_user_folders_are_the_ones_the_agents_read(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run("--agent", "kimi", "pi", home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            folders = {Path(i["destination"]).relative_to(home).as_posix()
+                       for i in json.loads(result.stdout)["installations"]}
+        self.assertEqual(folders, {".kimi-code/skills/chemdraw", ".pi/agent/skills/chemdraw"})
+
+    def test_agent_auto_detects_existing_agent_folders_and_falls_back_when_none_exist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve() / "home"
+            home.mkdir()
+            # Fallback when no agent folders exist yet: claude + agents.
+            empty = run("--agent", "auto", home=home)
+            self.assertEqual(empty.returncode, 0, empty.stderr)
+            empty_folders = [
+                Path(i["destination"]).relative_to(home).as_posix()
+                for i in json.loads(empty.stdout)["installations"]
+            ]
+            self.assertEqual(empty_folders, [".claude/skills/chemdraw", ".agents/skills/chemdraw"])
+
+            # Detect existing user-level agent folders (.claude, .gemini, .codex, .kimi).
+            (home / ".claude").mkdir()
+            (home / ".gemini").mkdir()
+            (home / ".codex").mkdir()
+            (home / ".kimi").mkdir()
+            detected = run("--agent", "auto", home=home)
+            self.assertEqual(detected.returncode, 0, detected.stderr)
+            user_folders = {
+                Path(i["destination"]).relative_to(home).as_posix()
+                for i in json.loads(detected.stdout)["installations"]
+            }
+            self.assertEqual(
+                user_folders,
+                {
+                    ".claude/skills/chemdraw",
+                    ".gemini/skills/chemdraw",
+                    ".agents/skills/chemdraw",
+                    ".kimi-code/skills/chemdraw",
+                },
+            )
+
+            # Detect project-level agent folders (.github and .cursor).
+            project = Path(tmp).resolve() / "workspace"
+            (project / ".github").mkdir(parents=True)
+            (project / ".cursor").mkdir(parents=True)
+            proj_res = run("--agent", "auto", "--project", str(project), home=home)
+            self.assertEqual(proj_res.returncode, 0, proj_res.stderr)
+            proj_folders = {
+                Path(i["destination"]).relative_to(project).as_posix()
+                for i in json.loads(proj_res.stdout)["installations"]
+            }
+            self.assertEqual(proj_folders, {".github/skills/chemdraw", ".cursor/skills/chemdraw"})
+
+    def test_apply_installs_each_agent_copy_with_a_manifest_and_no_caches(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run("--agent", "claude", "agents", "--apply", home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            record = json.loads(result.stdout)
+            for item in record["installations"]:
+                self.assertEqual(item["installed_fingerprint"], record["source_fingerprint"])
+                skill = Path(item["destination"])
+                self.assertEqual(list(skill.rglob("__pycache__")), [])
+                self.assertFalse((skill / "tests").exists())
+                check = subprocess.run([sys.executable, str(skill / "scripts" / "check_installation.py")],
+                                       capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_reinstall_moves_the_old_copy_outside_every_skill_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            skill = home / ".claude" / "skills" / "chemdraw"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("old", encoding="ascii")
+            result = run("--apply", home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            backup = Path(json.loads(result.stdout)["installations"][0]["backup"])
+            self.assertEqual((backup / "SKILL.md").read_text(encoding="ascii"), "old")
+            self.assertEqual((backup / "BACKUP_ORIGIN.txt").read_text(encoding="utf-8").strip(), str(skill))
+            self.assertNotIn("skills", backup.relative_to(home).parts)
+            self.assertNotEqual((skill / "SKILL.md").read_text(encoding="utf-8"), "old")
+
+    def test_failed_install_restores_the_previous_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            skill = home / ".claude" / "skills" / "chemdraw"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("old", encoding="ascii")
+            install = self._module()
+            real = install.fingerprint(install.SOURCE)
+            # The staged copy verifies, the swapped-in copy does not: the old copy must come back.
+            with mock.patch.object(install, "fingerprint", side_effect=[real, "corrupted"]):
+                with self.assertRaises(RuntimeError):
+                    install.install_one(skill, real, home / "backups")
+            self.assertEqual((skill / "SKILL.md").read_text(encoding="ascii"), "old")
+            self.assertEqual([p.name for p in skill.parent.iterdir()], ["chemdraw"])
+
+    def test_runtime_proposal_uses_one_shared_venv(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run("--agent", "claude", "gemini", "--runtime", "--python", sys.executable,
+                         "--extras", "publication", home=home)
+        if not ((3, 10) <= sys.version_info[:2] <= (3, 13)):
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("3.10-3.13", result.stdout + result.stderr)
+            return
+        self.assertEqual(result.returncode, 0, result.stderr)
+        runtime = json.loads(result.stdout)["runtime"]
+        self.assertEqual(runtime["action"], "create")
+        self.assertEqual(Path(runtime["venv"]).parts[-2:], ("chemdraw-skill", "venv"))
+        self.assertEqual(runtime["extras"], ["publication"])
+        # The runtime is built from the toolkit bundled in this checkout, never from elsewhere.
+        self.assertEqual(Path(runtime["toolkit_path"]), (ROOT / "toolkit").resolve())
+
+    def test_runtime_reuses_a_venv_beside_an_existing_skill(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            venv = home / ".claude" / "skills" / "chemdraw-venv"
+            python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            python.parent.mkdir(parents=True)
+            python.write_bytes(b"")
+            result = run("--runtime", home=home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            runtime = json.loads(result.stdout)["runtime"]
+        self.assertEqual(runtime["action"], "reuse")
+        self.assertEqual(Path(runtime["venv"]).name, "chemdraw-venv")
+
+    def _module(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import install
+        finally:
+            sys.path.pop(0)
+        return install
+
+    def test_base_python_path_with_spaces_is_passed_as_one_argument(self) -> None:
+        install = self._module()
+        base = r"C:\Program Files\Python312\python.exe" if os.name == "nt" else "/opt/my python/bin/python3"
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = Path(tmp) / "venv"
+            plan = {"action": "create", "venv": str(venv), "python": str(install.venv_python(venv)),
+                    "base_python": [base], "extras": ["publication"], "toolkit_path": None}
+            with mock.patch.object(install.subprocess, "run") as run:
+                run.return_value.returncode = 0
+                install.install_runtime(plan, install.SOURCE)
+        self.assertEqual(run.call_args_list[0].args[0][:3], [base, "-m", "venv"])
+
+    def test_runtime_proposal_keeps_the_base_command_as_a_list(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run("--runtime", "--python", sys.executable, home=home)
+        if not ((3, 10) <= sys.version_info[:2] <= (3, 13)):
+            self.assertNotEqual(result.returncode, 0)
+            return
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["runtime"]["base_python"], [sys.executable])
+
+    def test_runtime_location_is_recorded_for_installations_and_the_checkout(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            copy, checkout = root / "skills" / "chemdraw", root / "repo" / "skill" / "chemdraw"
+            copy.mkdir(parents=True)
+            checkout.mkdir(parents=True)
+            python = root / "elsewhere" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            written = install.record_runtime([copy, checkout], python)["written"]
+            self.assertEqual(written, [copy / "runtime.local.json", checkout / "runtime.local.json"])
+            self.assertEqual(json.loads((checkout / "runtime.local.json").read_text(encoding="utf-8")),
+                             {"runtime_python": str(python)})
+            # A venv in a searched location needs no record.
+            beside = install.venv_python(copy.parent / "chemdraw-venv")
+            self.assertEqual(install.record_runtime([copy], beside)["written"], [])
+
+    def _shared(self, install, root):
+        shared = root / "shared-venv"
+        return mock.patch.object(install.cdx, "default_runtime_dir", return_value=shared), install.venv_python(shared)
+
+    def test_a_stale_runtime_record_is_removed_when_cdx_finds_the_new_venv_by_default(self) -> None:
+        # The record would otherwise keep cdx.py on the old interpreter after --runtime-only rebuilt the shared venv.
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            checkout = root / "repo" / "skill" / "chemdraw"
+            checkout.mkdir(parents=True)
+            (checkout / "runtime.local.json").write_text(json.dumps({"runtime_python": str(root / "old" / "python")}))
+            patch, shared_python = self._shared(install, root)
+            with patch:
+                result = install.record_runtime([checkout], shared_python)
+            self.assertEqual(result, {"written": [], "removed": [checkout / "runtime.local.json"]})
+            self.assertFalse((checkout / "runtime.local.json").exists())
+
+    def test_a_chemdraw_venv_beside_the_skill_outranks_the_shared_venv(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            skill = root / "skills" / "chemdraw"
+            skill.mkdir(parents=True)
+            beside = install.venv_python(skill.parent / "chemdraw-venv")
+            beside.parent.mkdir(parents=True)
+            beside.write_text("")
+            patch, shared_python = self._shared(install, root)
+            with patch:
+                written = install.record_runtime([skill], shared_python)["written"]
+            self.assertEqual(written, [skill / "runtime.local.json"])
+            self.assertEqual(json.loads((skill / "runtime.local.json").read_text(encoding="utf-8")),
+                             {"runtime_python": str(shared_python)})
+
+    def test_runtime_only_leaves_installed_skill_copies_alone(self) -> None:
+        # Rebuilding the runtime for a checkout must not replace the user's installed Skill.
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            result = run("--runtime-only", "--python", sys.executable, home=home)
+        if not ((3, 10) <= sys.version_info[:2] <= (3, 13)):
+            self.assertNotEqual(result.returncode, 0)
+            return
+        self.assertEqual(result.returncode, 0, result.stderr)
+        record = json.loads(result.stdout)
+        self.assertEqual(record["installations"], [])
+        self.assertNotEqual(record["runtime"]["action"], "skip")
+        with mock.patch.object(install, "install_one") as install_one, \
+                mock.patch.object(install, "install_runtime") as install_runtime, \
+                mock.patch.object(install, "record_runtime", return_value={"written": [], "removed": []}), \
+                mock.patch.object(install, "runtime_plan", return_value={"action": "reuse", "python": "py"}), \
+                mock.patch("builtins.print"):
+            self.assertEqual(install.main(["--runtime-only", "--apply"]), 0)
+        install_one.assert_not_called()
+        self.assertEqual(install_runtime.call_args.args[1], install.SOURCE)
+
+    def _git(self, folder: Path, *args: str) -> str:
+        out = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                             cwd=folder, capture_output=True, text=True, check=True)
+        return out.stdout.strip()
+
+    def _toolkit_checkout_behind_its_remote(self, tmp: Path) -> tuple[Path, str]:
+        """A clone whose toolkit/ is one commit behind origin, as of its last fetch."""
+        upstream, clone = tmp / "upstream", tmp / "clone"
+        (upstream / "toolkit").mkdir(parents=True)
+        (upstream / "toolkit" / "a.py").write_text("a = 1\n", encoding="utf-8")
+        self._git(upstream, "init", "-q", "-b", "main")
+        self._git(upstream, "add", "-A")
+        self._git(upstream, "commit", "-q", "-m", "first")
+        self._git(tmp, "clone", "-q", str(upstream), str(clone))
+        (upstream / "toolkit" / "a.py").write_text("a = 2\n", encoding="utf-8")
+        self._git(upstream, "commit", "-q", "-am", "second")
+        self._git(clone, "fetch", "-q")
+        return clone / "toolkit", self._git(clone, "rev-parse", "HEAD")
+
+    def test_toolkit_source_records_its_commit_and_how_far_it_is_behind(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            toolkit, head = self._toolkit_checkout_behind_its_remote(Path(tmp).resolve())
+            state = install.toolkit_source(toolkit)
+            self.assertEqual(state["commit"], head)
+            self.assertEqual(state["branch"], "main")
+            self.assertEqual(state["behind"], 1)
+            self.assertFalse(state["modified"])
+            warning = install.stale_toolkit_warning(state)
+            self.assertIn("1 commit", warning)
+            self.assertIn(head[:7], warning)
+            (toolkit / "a.py").write_text("a = 3\n", encoding="utf-8")
+            self.assertTrue(install.toolkit_source(toolkit)["modified"])
+
+    def test_toolkit_source_outside_git_has_no_commit_and_no_warning(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": str(Path(tmp).resolve().parent)}):
+                state = install.toolkit_source(Path(tmp))
+        self.assertIsNone(state["commit"])
+        self.assertIsNone(install.stale_toolkit_warning(state))
+
+    def test_runtime_proposal_names_the_toolkit_commit_it_builds_from(self) -> None:
+        install = self._module()
+        ns = install.parse(["--runtime"])
+        with tempfile.TemporaryDirectory() as tmp:
+            ns.runtime_dir = str(Path(tmp) / "venv")
+            with mock.patch.object(install, "probe_candidates", return_value=(["py"], [])):
+                plan = install.runtime_plan(ns, [])
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        self.assertEqual(plan["toolkit_source"]["commit"], head)
+
+    def test_a_venv_that_cannot_start_is_reported_with_the_fix(self) -> None:
+        install = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = {"action": "reuse", "venv": tmp, "python": str(Path(tmp) / "python"), "extras": [],
+                    "toolkit_path": None}
+            with mock.patch.object(install, "probe_python", return_value=None), \
+                    mock.patch.object(install.subprocess, "run") as ran:
+                with self.assertRaises(OSError) as exc:
+                    install.install_runtime(plan, install.SOURCE)
+        ran.assert_not_called()
+        self.assertIn("--rebuild-runtime", str(exc.exception))
+        self.assertIn(tmp, str(exc.exception))
+
+    def test_rebuild_runtime_clears_and_recreates_the_venv(self) -> None:
+        install = self._module()
+        ns = install.parse(["--runtime", "--rebuild-runtime"])
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = Path(tmp) / "venv"
+            python = install.venv_python(venv)
+            python.parent.mkdir(parents=True)
+            python.write_bytes(b"")
+            ns.runtime_dir = str(venv)
+            with mock.patch.object(install, "probe_candidates", return_value=(["py"], [])):
+                plan = install.runtime_plan(ns, [])
+            self.assertEqual(plan["action"], "rebuild")
+            with mock.patch.object(install.subprocess, "run") as ran, \
+                    mock.patch.object(install, "probe_python", return_value=(3, 12, 64)):
+                install.install_runtime(plan, install.SOURCE)
+        self.assertEqual(ran.call_args_list[0].args[0][:4], ["py", "-m", "venv", "--clear"])
+
+    def test_mapping_flag_plans_the_optional_atom_mapping_backends(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            self.assertEqual(json.loads(run("--runtime-only", home=home).stdout)["mapping"], {"backends": []})
+            both = json.loads(run("--runtime-only", "--mapping", home=home).stdout)
+            self.assertEqual(both["mapping"]["backends"], ["rxnmapper", "localmapper"])
+            one = json.loads(run("--mapping", "localmapper", home=home).stdout)
+            self.assertEqual(one["mapping"]["backends"], ["localmapper"])
+            self.assertTrue(one["runtime"], "--mapping needs the runtime, so it is planned too")
+
+    def test_destination_inside_the_source_is_refused(self) -> None:
+        result = run("--destination", str(ROOT / "skill" / "chemdraw" / "nested"))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("outside the repository Skill source", result.stderr)
+
+    def test_unsupported_python_error_names_detected_version_and_remediation(self) -> None:
+        install = self._module()
+        ns = install.parse(["--runtime", "--python", sys.executable])
+        with tempfile.TemporaryDirectory() as tmp:
+            ns.runtime_dir = str(Path(tmp) / "new-venv")
+            with mock.patch.object(install, "probe_python", return_value=(3, 14, 64)):
+                with self.assertRaises(SystemExit) as exc:
+                    install.runtime_plan(ns, [])
+        msg = str(exc.exception)
+        self.assertIn("3.10-3.13", msg)
+        self.assertIn("Python 3.14 (64-bit)", msg)
+        self.assertIn("uv python install 3.12", msg)
+
+    def test_installer_is_runnable_without_third_party_packages(self) -> None:
+        result = subprocess.run([sys.executable, "-I", "-S", str(INSTALLER), "--help"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--agent", result.stdout)
+
+    def test_proposal_includes_detected_agents_and_apply_hint(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            (home / ".codex").mkdir()
+            proposal = json.loads(run(home=home).stdout)
+        self.assertEqual(proposal["status"], "proposal")
+        self.assertIn("codex", proposal["detected_agents"])
+        self.assertIn("--apply", proposal["apply_hint"])
+
+    def test_source_linked_skill_folder_and_legacy_shadow_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            claude_skills = home / ".claude" / "skills"
+            claude_skills.mkdir(parents=True)
+            linked = claude_skills / "chemdraw"
+            source = ROOT / "skill" / "chemdraw"
+            try:
+                os.symlink(source, linked, target_is_directory=True)
+            except OSError:
+                if os.name == "nt":
+                    mk = subprocess.run(
+                        ["cmd", "/c", "mklink", "/J", str(linked), str(source)],
+                        capture_output=True, text=True,
+                    )
+                    if mk.returncode != 0:
+                        self.skipTest(f"directory links unavailable: {mk.stderr or mk.stdout}")
+                else:
+                    raise
+            (home / ".gemini").mkdir()
+            legacy = home / ".codex" / "skills" / "chemdraw"
+            legacy.mkdir(parents=True)
+            (legacy / "SKILL.md").write_text("stale", encoding="utf-8")
+
+            proposal = run("--agent", "auto", home=home)
+            self.assertEqual(proposal.returncode, 0, proposal.stderr)
+            rec = json.loads(proposal.stdout)
+            by_dest = {Path(i["destination"]): i for i in rec["installations"]}
+            self.assertTrue(by_dest[linked].get("linked_to_source"))
+            gemini_dest = home / ".gemini" / "skills" / "chemdraw"
+            self.assertIn(gemini_dest, by_dest)
+            self.assertFalse(by_dest[gemini_dest].get("linked_to_source"))
+            warnings = rec.get("warnings") or []
+            self.assertTrue(any(".codex" in w and "--destination" in w for w in warnings), warnings)
+
+            applied = run("--agent", "auto", "--apply", home=home)
+            self.assertEqual(applied.returncode, 0, applied.stderr)
+            self.assertFalse((source / "manifest.json").exists())
+            self.assertTrue((gemini_dest / "manifest.json").is_file())
+            self.assertEqual(linked.resolve(), source.resolve())
+
+    def test_market_harness_aliases_and_mcp_registration(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            oc_dir = home / ".config" / "opencode"
+            oc_dir.mkdir(parents=True)
+            # Legacy broken entry + JSONC comments should be cleaned cleanly without losing sibling keys.
+            (oc_dir / "opencode.jsonc").write_text(
+                '{\n  // user comment\n  "theme": "dark",\n  "mcp": {"chemdraw": {"type": "local", "command": ["old", "scripts/mcp_server.py"]}}\n}\n',
+                encoding="utf-8",
+            )
+            codex_dir = home / ".codex"
+            codex_dir.mkdir(parents=True)
+            (codex_dir / "config.toml").write_text('model = "gpt-5"\n\n[mcp_servers.other]\ncommand = "node"\n', encoding="utf-8")
+
+            dry = run(
+                "--agent", "cline", "roo", "goose", "trae", "kiro", "aider",
+                "amp", "qwen", "continue", "zed", "openhands", "--mcp", home=home,
+            )
+            self.assertEqual(dry.returncode, 0, dry.stderr)
+            dry_rec = json.loads(dry.stdout)
+            self.assertEqual(len(dry_rec["installations"]), 11)
+            self.assertGreaterEqual(len(dry_rec["mcp"]), 10)
+
+            res = run(
+                "--agent", "codex", "cursor", "opencode", "goose", "qwen",
+                "--mcp", "--apply", home=home,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            rec = json.loads(res.stdout)
+            self.assertEqual(rec["status"], "installed")
+            toml_text = (codex_dir / "config.toml").read_text(encoding="utf-8")
+            self.assertIn("[mcp_servers.cdxml-toolkit]", toml_text)
+            self.assertIn("[mcp_servers.other]", toml_text)
+            if sys.version_info >= (3, 11):
+                import tomllib
+
+                parsed_toml = tomllib.loads(toml_text)
+                self.assertIn("cdxml-toolkit", parsed_toml["mcp_servers"])
+                self.assertIn("other", parsed_toml["mcp_servers"])
+            # The user's commented file is left as it is; they get the entry to add by hand.
+            self.assertIn("// user comment", (oc_dir / "opencode.jsonc").read_text(encoding="utf-8"))
+            manual = [item for item in rec["mcp"] if item["status"] == "manual"]
+            self.assertEqual([Path(item["path"]).name for item in manual], ["opencode.jsonc"])
+            self.assertIn("cdxml-toolkit", manual[0]["snippet"])
+            self.assertIn("cdxml-toolkit:", (home / ".config" / "goose" / "config.yaml").read_text(encoding="utf-8"))
+            self.assertIn("cdxml-toolkit", json.loads((home / ".cursor" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"])
+            self.assertTrue((home / ".qwen" / "skills" / "chemdraw" / "SKILL.md").is_file())
+
+    def test_domestic_harnesses_zcode_dsh_kimi_qoder_and_codebuddy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            (home / ".qoder-cn").mkdir()
+            (home / ".workbuddy").mkdir()
+            zcode_cfg = home / ".zcode" / "cli" / "config.json"
+            zcode_cfg.parent.mkdir(parents=True)
+            zcode_cfg.write_text('{"skills": {"enabled": true}, "mcp": {"servers": {"existing": {"command": "npx"}}}}\n', encoding="utf-8")
+
+            res = run(
+                "--agent", "zcode", "dsh", "kimi", "qoder", "codebuddy", "lingma", "comate", "bailian", "codegeex",
+                "--mcp", "--apply", home=home,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertTrue((home / ".zcode" / "skills" / "chemdraw" / "SKILL.md").is_file())
+            self.assertTrue((home / ".dsh" / "skills" / "chemdraw" / "SKILL.md").is_file())
+            self.assertTrue((home / ".kimi-code" / "skills" / "chemdraw" / "SKILL.md").is_file())
+            self.assertTrue((home / ".qoder" / "skills" / "chemdraw" / "SKILL.md").is_file())
+            self.assertTrue((home / ".qoder-cn" / "skills" / "chemdraw" / "SKILL.md").is_file())
+            self.assertTrue((home / ".codebuddy" / "skills" / "chemdraw" / "SKILL.md").is_file())
+            self.assertTrue((home / ".workbuddy" / "connectors" / "skills" / "chemdraw" / "SKILL.md").is_file())
+
+            zc_parsed = json.loads(zcode_cfg.read_text(encoding="utf-8"))
+            self.assertIn("existing", zc_parsed["mcp"]["servers"])
+            self.assertIn("cdxml-toolkit", zc_parsed["mcp"]["servers"])
+
+            cordis_patch = (home / ".dsh" / "cordis.patch.yml").read_text(encoding="utf-8")
+            self.assertIn("mcp-cdxml-toolkit", cordis_patch)
+            self.assertIn("@deepseek-ai/dsh-mcp-client", cordis_patch)
+
+            self.assertIn("cdxml-toolkit", json.loads((home / ".kimi-code" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"])
+            self.assertIn("cdxml-toolkit", json.loads((home / ".kimi" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"])
+            self.assertIn("cdxml-toolkit", json.loads((home / ".qoder-cn" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"])
+            self.assertIn("cdxml-toolkit", json.loads((home / ".codebuddy" / "mcp.json").read_text(encoding="utf-8"))["mcpServers"])
+
+
+if __name__ == "__main__":
+    unittest.main()

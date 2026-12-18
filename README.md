@@ -6,23 +6,24 @@
 
 **每一根弯箭头，都要对得上原子账**
 
-单文件离线交互机理页 · 逐原子电子账核验 · 16 工具零依赖 MCP 服务器 · Agent Skill
+单文件离线交互机理页 · 逐原子电子账核验 · ChemDraw 可编辑导出 · 18 工具 MCP 服务器 · Agent Skill
 
 **简体中文** · [English](README.en.md)
 
 [![Engine](https://img.shields.io/badge/engine-v1.1.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
-[![License](https://img.shields.io/badge/license-MIT-9e2f1f)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
-[![MCP](https://img.shields.io/badge/MCP-16%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+[![MCP](https://img.shields.io/badge/MCP-18%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+[![ChemDraw](https://img.shields.io/badge/ChemDraw-CDXML%20export%20%2B%20Skill-9e2f1f)](#chemdraw-skill)
 ![Zero Dependencies](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
 
-[在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [专题图库](#专题图库) · [快速开始](#快速开始) · [核心能力](#核心能力) · [工作原理](#工作原理) · [MCP 与开源生态](#mcp-与开源生态) · [课程资料](#课程资料) · [本库规则](#本库规则)
+[在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [专题图库](#专题图库) · [快速开始](#快速开始) · [核心能力](#核心能力) · [工作原理](#工作原理) · [ChemDraw Skill](#chemdraw-skill) · [MCP 与开源生态](#mcp-与开源生态) · [课程资料](#课程资料) · [本库规则](#本库规则)
 
-<img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph 界面示意：左侧为单文件离线机理页与逐帧电子账核验，右侧为结构式工作台与 16 工具零依赖 MCP 服务器">
+<img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph 界面示意：左侧为单文件离线机理页与逐帧电子账核验，右侧为结构式工作台与 MCP 服务器">
 
-<sub>左侧为单文件离线机理页（红弯箭头、紫/青追踪圈与从绘图数据直接复算的守恒核验），右侧为共用同一套引擎的结构式工作台与 16 工具 MCP 服务器。</sub>
+<sub>左侧为单文件离线机理页（红弯箭头、紫/青追踪圈与从绘图数据直接复算的守恒核验），右侧为共用同一套引擎的结构式工作台与 MCP 服务器。</sub>
 
 </div>
 
@@ -37,7 +38,8 @@
 | **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
 | **下载机理矢量图** | [试读 Diels–Alder 第 2 帧](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | 选择 **NVKChem**，点击 **下载本帧 SVG**。5 个专题共 23 帧，离线可用 |
 | **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
-| **接进 AI 智能体协作** | [MCP 服务器（16 工具）](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18（或 Deno / Bun）；可选免 Key 联网查 OPSIN & PubChem |
+| **接进 AI 智能体协作** | [MCP 服务器（18 工具）](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18（或 Deno / Bun）；可选免 Key 联网查 OPSIN & PubChem |
+| **在 ChemDraw 里继续改、出期刊图** | 每个专题的 `.cdxml` · `ochem cdxml` · [ChemDraw Skill](chemdraw/README.zh-cn.md) | 导出零依赖；读回核对、期刊样式、图片识别结构等需要 Python 运行环境（`npm run chemdraw:install`） |
 | **接进命令行或本地脚本** | `ochem` 命令行（[`core/`](core/) 零依赖引擎） | Node ≥ 18；零第三方 npm 运行时依赖 |
 
 三条不会让步的原则：
@@ -99,7 +101,7 @@
 | --- | --- | --- |
 | **专题总目录** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | 按反应类型与关键词检索全部 8 个可离线下载的单文件机理页 |
 | **结构式与机理工作台** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | 输入 SMILES 实时出图与算物性/IR/pKa，双分子对比、机理规格在线核验与 HTML 导出 |
-| **MCP 与开源服务专页** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | 浏览 16 个工具说明、一键复制各客户端配置与外部开源化学 MCP 选型 |
+| **MCP 与开源服务专页** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | 浏览 18 个工具说明、一键复制各客户端配置与外部开源化学 MCP 选型 |
 | **CHMB42 课程归档** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | 查看 UTSC 有机化学 II 大纲、红外讲义、历年期末真题与实验资料 |
 
 ### 方式二：接入 AI 智能体（MCP + Agent Skill）
@@ -144,6 +146,7 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs groups  "CC(=O)Oc1ccccc1C(
 node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml   topics/fischer-esterification/spec.json -o /tmp/fischer.cdxml
 
 npm test               # 未安装 NVKChem 时跳过实际调用 Python 的可选测试
 ```
@@ -180,6 +183,7 @@ npm run build:topics:nvkchem
 | 🧪 | **30+ 官能团与波谱描述符** | `core/descriptors.js` 内置 Hückel 芳香性判定、30+ 官能团精确识别、Ertl TPSA、HBD/HBA、可旋转键、Fsp³、Lipinski 五规则、逐原子杂化、WL 潜在立体中心、教学参考 IR 峰位与 pKa 区间，以及 Morgan 指纹 Tanimoto 相似度对比。 |
 | 🌐 | **免 Key 开源化学检索** | MCP 内置 EMBL-EBI OPSIN（IUPAC 系统名 → SMILES）与 NCBI PubChem PUG REST / View（物性、XLogP、GHS 象形图与 H/P 语句、2D 相似结构检索），返回前自动经本地引擎复算核验；支持 `OCG_OFFLINE=1` 一键断网纯本地运行。 |
 | 🎨 | **单文件离线 HTML / SVG** | 内置深浅色自适应骨架式 SVG 渲染器（⊕/⊖ 徽章、成对孤对电子、单点自由基、紫/青/琥珀原子追踪圈）与单文件交互页生成器，输出 HTML 可直接发给学生或同事双击离线打开。 |
+| ⚗️ | **ChemDraw 可编辑导出** | `core/cdxml.js` 把核验通过的机理逐帧写成 CDXML：结构、红色弯箭头（含单电子鱼钩）、孤对电子、绑定原子的 ⊕/⊖ 与追踪圈都在原位，质子转移里的 H 保留为独立原子；合并进来的 ChemDraw Skill 再把每个结构读回，按 InChIKey 与规格逐一比对。 |
 | 🖥️ | **浏览器工作台 Playground** | 在线页面无需构建或命令行，直接在浏览器内绘制结构、检查反应守恒、比较双分子相似度、分析 IR/pKa、编辑 JSON 规格并一键下载可交互机理页。 |
 
 ---
@@ -192,7 +196,7 @@ flowchart LR
     C --> V{"<b>自动复算核验</b><br/>价键 · 守恒 · 弯箭头电子账"}
     V -- "逐原子匹配通过" --> O1["<b>单文件离线机理页</b><br/>HTML + 自绘 SVG · 紫/青追踪圈"]
     V -- "工作台实时交互" --> O2["<b>Playground & ochem CLI</b><br/>结构绘图 · TPSA/IR/pKa · 导出 SVG"]
-    V -- "智能体调度" --> O3["<b>16 工具 MCP & Agent Skill</b><br/>+ 免 Key OPSIN / PubChem 复算"]
+    V -- "智能体调度" --> O3["<b>18 工具 MCP & Agent Skill</b><br/>+ 免 Key OPSIN / PubChem 复算"]
 ```
 
 <details>
@@ -209,12 +213,38 @@ flowchart LR
 
 ---
 
+## ChemDraw Skill
+
+<a id="chemdraw-skill"></a>[`chemdraw/`](chemdraw/) 是合并进来的 [ChemDraw Skill](https://github.com/ZiChenWang114514/chemdraw-skill)（作者 ZiChenWang114514，用 `git subtree` 并入，保留上游的目录结构与测试）。它用 `cdxml_toolkit` 生成和检查可编辑的 ChemDraw 文件：按 28 种期刊与课题组样式（JACS、Angew、Nature、Science……）出图、从结构图片或 PDF 识别结构（DECIMER 等 OCSR）、Markush、Excel 驱动的 SAR / 底物范围表、化学计量，以及 Word / PowerPoint 里的 ChemDraw 对象。详细说明见 [`chemdraw/README.zh-cn.md`](chemdraw/README.zh-cn.md)。
+
+两边的分工：本库负责**机理是否成立**（逐原子电子账、弯箭头核验、交互页面），ChemDraw Skill 负责**出版级的可编辑图**。两者通过 CDXML 衔接：
+
+```bash
+# 核验通过的机理 → ChemDraw 文件，并用 ChemDraw Skill 把每个结构读回比对
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml topics/eas-bromination/spec.json -o eas.cdxml --check
+# 只导出第 2、3 帧；单个分子也可以
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml topics/diels-alder/spec.json --frame 2,3 -o da.cdxml
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml "CC(=O)Oc1ccccc1C(=O)O" -o aspirin.cdxml
+# 反过来：读出 .cdxml / .cdx / .mol / .sdf / Office 文件里的结构，逐个做电子账核对，再写进机理规格
+node skills/organic-chemistry-graph/scripts/ochem.mjs read drawing.cdxml
+# 直接使用 ChemDraw Skill 的全部命令（cdx.py）
+node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw doctor --text
+node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspirin aspirin-acs.cdxml
+```
+
+- 导出本身零依赖，浏览器、Deno 里也能用；`npm run build:cdxml` 为每个专题生成 `topics/<id>/<id>.cdxml`，`ochem page` 生成的页面顶部带“⬇ ChemDraw (.cdxml)”下载按钮（内嵌在单文件里，离线可用）。
+- `--check`、`read`、`chemdraw` 需要 ChemDraw Skill 的 Python 运行环境：`npm run chemdraw:install`（同时把 `chemdraw`、`chemdraw-figures` 两个 Skill 装进 `~/.claude/skills` 与 `~/.agents/skills`），或 `node tools/install.mjs --with-chemdraw`。`npm run chemdraw:doctor` 查看状态。原生 PNG 渲染与 Office 嵌入还需要本机装有 ChemDraw 桌面版。
+- 导出按标签字号等比缩放坐标，孤对、电荷与箭头端点相对标签的位置与网页一致；在 ChemDraw 里可用 *File › Apply Document Settings from* 套用 ACS Document 1996 等样式。规格没有写立体时，读回会从二维几何推出 E/Z，核对时按连接性与质子化状态比较并注明。
+- 更新上游：`git subtree pull --prefix=chemdraw https://github.com/ZiChenWang114514/chemdraw-skill.git main --squash`。合并后对上游做的改动只有两处：`chemdraw/package.json`（声明 CommonJS，免得根目录的 `"type": "module"` 影响 `chemdraw/site/*.js`）与 `chemdraw/tests/test_runtime_baseline.py`（识别子目录前缀）。上游测试在 `chemdraw/` 里运行：`npm run test:chemdraw`。
+
+---
+
 ## MCP 与开源生态
 
-`mcp/server.mjs` 提供 **16 个 MCP 工具**与 **3 个工作流提示模板**（其中 12 个纯本地零依赖、4 个可选直连免 Key 公共开源化学服务），支持 stdio、Streamable HTTP（`/mcp`）与 SSE（`/sse`），内置工作线程超时隔离与 `OCG_OUTPUT_DIR` 路径沙箱保护。完整环境变量（如 `OCG_TOKEN`、`OCG_OFFLINE`、`OCG_TOOL_TIMEOUT_MS`、`OCG_PUBCHEM_BASE`、`OCG_OPSIN_BASE`）与安全细节见 [`mcp/README.md`](mcp/README.md)。
+`mcp/server.mjs` 提供 **18 个 MCP 工具**与 **3 个工作流提示模板**（其中 13 个纯本地零依赖、1 个调用合并进来的 ChemDraw Skill、4 个可选直连免 Key 公共开源化学服务；`read_structure_file` 只在本地 stdio 模式提供），支持 stdio、Streamable HTTP（`/mcp`）与 SSE（`/sse`），内置工作线程超时隔离与 `OCG_OUTPUT_DIR` 路径沙箱保护。完整环境变量（如 `OCG_TOKEN`、`OCG_OFFLINE`、`OCG_TOOL_TIMEOUT_MS`、`OCG_PUBCHEM_BASE`、`OCG_OPSIN_BASE`）与安全细节见 [`mcp/README.md`](mcp/README.md)。
 
 <details>
-<summary><b>查看全部 16 个 MCP 工具与 3 个提示模板</b></summary>
+<summary><b>查看全部 18 个 MCP 工具与 3 个提示模板</b></summary>
 
 | 分类 | 工具 / 提示名 | 功能说明 | 联网 |
 | --- | --- | --- | --- |
@@ -225,6 +255,8 @@ flowchart LR
 | **反应与机理** | `check_reaction` | 检查反应 SMILES（`>>` / `>`）元素、电荷、总电子数与原子映射守恒 | 离线 |
 | | `verify_mechanism` | 逐帧电子账、守恒与弯箭头键级/孤对变化对照核验 | 离线 |
 | | `build_mechanism_page` | 核验规格并导出单文件、离线可开的交互式 HTML 机理页 | 离线 |
+| **ChemDraw** | `export_cdxml` | 把核验通过的机理（全部或指定帧）或单个 SMILES 导出为可编辑 CDXML；本地可加 `check` 用 ChemDraw Skill 读回比对 | 离线 |
+| | `read_structure_file` | 读取 `.cdxml` / `.cdx` / `.mol` / `.sdf` / Office 文件里的结构并逐个做电子账核对（仅本地 stdio，需 ChemDraw Skill 运行环境） | 离线 |
 | **专题与检索** | `list_topics` / `get_topic` | 列出或读取仓库内 8 个已核验专题的元数据、README 与规格 | 离线 |
 | | `get_style_guide` | 返回本库绘图风格规范与机理 JSON 规格说明 | 离线 |
 | | `search` / `fetch` | ChatGPT 深度研究兼容连接器，检索专题、文档与工具规则 | 离线 |
@@ -322,4 +354,10 @@ deno run -A source/qa-browser.mjs   # 真实浏览器逐帧渲染检查 → qa-b
 
 ## 许可证
 
-仓库中的核心引擎代码、文档、专题交互页面、工作台、MCP 服务器与 Agent Skill 按 [MIT 许可证](LICENSE) 开源发布。[`courses/`](courses/) 下的课程资料（教学大纲、讲义、往年试题与相关教学材料）版权仍归原作者与所在学校所有，不在 MIT 许可范围内。
+本仓库与 [ChemDraw Skill](https://github.com/ZiChenWang114514/chemdraw-skill)（作者 ZiChenWang114514）合并发布，沿用它的两种 copyleft 许可，分工写在 [LICENSING](LICENSING)：
+
+- **代码**（`core/`、`mcp/`、`skills/*/scripts/`、`tools/`、`tests/`、页面内嵌脚本，以及 `chemdraw/` 中的代码）按 [AGPL-3.0-only](LICENSE) 发布。把修改后的版本作为网络服务提供时，须向用户提供源码。
+- **文字与图示**（README、文档、SKILL.md、专题规格与页面文字、`chemdraw/` 中的提示词与风格卡）按 [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt) 发布。
+- [`courses/`](courses/) 下的课程资料版权仍归原作者与所在学校所有，不在上述许可范围内；`chemdraw/toolkit/` 中上游 cdxml-toolkit 的原始代码保留 MIT 许可，其余第三方材料见 [`chemdraw/LICENSING`](chemdraw/LICENSING)。
+
+合并之前发布的 v1.0.0 及更早版本已按 MIT 发布，那些副本仍可按 MIT 使用。
