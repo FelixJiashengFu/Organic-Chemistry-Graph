@@ -46,6 +46,7 @@ node tools/install.mjs            # 安装 skill，并打印本机绝对路径�
 | `OCG_NET_TIMEOUT_MS` | 外部开源化学服务（OPSIN / PubChem）单次请求超时毫秒数，默认 `10000`（不是正数时回退默认） |
 | `OCG_PUBCHEM_BASE` | 自定义 PubChem REST 基础地址（默认 `https://pubchem.ncbi.nlm.nih.gov/rest`），可用于内网镜像或本地测试 |
 | `OCG_OPSIN_BASE` | 自定义 EMBL-EBI OPSIN 基础地址（默认 `https://www.ebi.ac.uk/opsin/ws`），可用于内网镜像或本地测试 |
+| `OCG_NODE` | 只对 pip 安装的命令（`organic-chemistry-reaction-mcp`、`ochem`）有效：用哪个 Node（≥ 18）运行服务器。未设置时依次用 PATH 里的 `node`、`pip install "organic-chemistry-reaction[node]"` 装上的 Node |
 
 ### 三种传输
 

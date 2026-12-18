@@ -1,0 +1,60 @@
+name: Python package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    name: npm test (engine, MCP, CLI, packaging consistency)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm test
+
+  dist:
+    name: Build, twine check, clean-venv install (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, python: "3.10", node: "18" }
+          - { os: ubuntu-24.04, python: "3.13", node: "22" }
+          - { os: macos-15, python: "3.12", node: "22" }
+          - { os: windows-2025, python: "3.12", node: "22" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Build sdist and wheel (the wheel is built from the sdist)
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "build>=1.2" "twine>=6.1"
+          python -m build --outdir dist .
+          ls -l dist
+      - name: twine check --strict
+        shell: bash
+        run: python -m twine check --strict dist/*
+      - name: Install the wheel in a clean venv and smoke-test ochem, the Python API and both MCP commands
+        shell: bash
+        run: python tools/check-python-dist.py dist/*.whl

@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "organic-chemistry-reaction"
+# Keep in step with package.json, mcp/package.json, core/index.js VERSION and SKILL.md
+# (tests/pypi.test.mjs checks this).
+version = "2.1.0"
+description = "Verified organic reaction mechanisms: curved-arrow electron bookkeeping, conservation checks, skeletal SVG, ChemDraw CDXML and an MCP server · 有机化学图解：逐帧核验的反应机理与合成路线"
+readme = "docs/PYPI.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-only AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "LICENSE-CC-BY-SA-4.0.txt", "LICENSING"]
+authors = [{ name = "Jiasheng Fu" }]
+keywords = [
+  "organic chemistry", "reaction mechanism", "curved arrow", "arrow pushing",
+  "SMILES", "cheminformatics", "ChemDraw", "CDXML", "MCP", "model context protocol",
+  "chemistry education", "有机化学", "反应机理",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Natural Language :: Chinese (Simplified)",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: JavaScript",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Education",
+  "Topic :: Scientific/Engineering :: Chemistry",
+  "Topic :: Scientific/Engineering :: Visualization",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# A Node.js runtime from PyPI, for machines without Node >= 18 on PATH.
+node = ["nodejs-wheel-binaries>=20"]
+# The optional NVKChem renderer (ochem render --nvkchem, MCP "renderer": "nvkchem").
+nvkchem = ["nvkchem==1.0.6"]
+
+[project.urls]
+Homepage = "https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/"
+Repository = "https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction"
+Documentation = "https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/blob/main/README.en.md"
+Issues = "https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/issues"
+Changelog = "https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases"
+
+[project.scripts]
+ochem = "organic_chemistry_reaction.cli:ochem_main"
+organic-chemistry-reaction-mcp = "organic_chemistry_reaction.cli:mcp_main"
+# Same server under the name the npm package and the MCP docs already use.
+organic-chemistry-graph-mcp = "organic_chemistry_reaction.cli:mcp_main"
+
+[tool.setuptools]
+# The JavaScript is shipped from where it already lives (mcp/ and the skill, both kept
+# in sync with core/ by tools/sync.mjs), so there is no third copy to keep in step.
+packages = [
+  "organic_chemistry_reaction",
+  "organic_chemistry_reaction.mcp",
+  "organic_chemistry_reaction.skill",
+]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+organic_chemistry_reaction = "python/organic_chemistry_reaction"
+"organic_chemistry_reaction.mcp" = "mcp"
+"organic_chemistry_reaction.skill" = "skills/organic-chemistry-graph"
+
+[tool.setuptools.package-data]
+organic_chemistry_reaction = ["py.typed"]
+"organic_chemistry_reaction.mcp" = [
+  "server.mjs", "nvkchem.mjs", "chemdraw.mjs", "nvkchem_render.py", "cdxml_check.py",
+  "lib/*.js", "docs/*.md", "docs/*.json", "catalog.json", "package.json", "README.md",
+  "LICENSE", "LICENSE-CC-BY-SA-4.0.txt", "LICENSING",
+]
+"organic_chemistry_reaction.skill" = [
+  "SKILL.md", "LICENSE", "LICENSE-CC-BY-SA-4.0.txt", "LICENSING",
+  "references/*.md", "references/*.json", "assets/*.json",
+  "scripts/*.mjs", "scripts/*.py", "scripts/lib/*.js",
+]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["._*", ".DS_Store"]
