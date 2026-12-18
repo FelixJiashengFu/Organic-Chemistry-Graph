@@ -84,7 +84,7 @@ organic_chemistry_reaction = ["py.typed"]
 "organic_chemistry_reaction.skill" = [
   "SKILL.md", "LICENSE", "LICENSE-CC-BY-SA-4.0.txt", "LICENSING",
   "references/*.md", "references/*.json", "assets/*.json",
-  "scripts/*.mjs", "scripts/*.py", "scripts/lib/*.js",
+  "scripts/*.mjs", "scripts/*.py", "scripts/package.json", "scripts/lib/*.js",
 ]
 
 [tool.setuptools.exclude-package-data]

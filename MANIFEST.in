@@ -9,5 +9,5 @@ include skills/organic-chemistry-graph/SKILL.md skills/organic-chemistry-graph/L
 include skills/organic-chemistry-graph/LICENSE-CC-BY-SA-4.0.txt skills/organic-chemistry-graph/LICENSING
 recursive-include skills/organic-chemistry-graph/references *.md *.json
 recursive-include skills/organic-chemistry-graph/assets *.json
-recursive-include skills/organic-chemistry-graph/scripts *.mjs *.py *.js
+recursive-include skills/organic-chemistry-graph/scripts *.mjs *.py *.js package.json
 global-exclude ._* .DS_Store __pycache__ *.py[cod]
