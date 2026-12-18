@@ -26,9 +26,10 @@
       <a href="#reaction" data-view="reaction">__I_RXN__<span>反应与对比</span></a>
       <a href="#studio" data-view="studio">__I_ARROW__<span>机理工作室</span></a>
       <p class="nav-h">项目</p>
+      <a href="#settings" data-view="settings">__I_GLOBE__<span>联网与模型</span><i class="net-dot" id="nav-net" hidden title="联网功能已打开"></i></a>
       <a href="#about" data-view="about">__I_INFO__<span>关于与许可</span></a>
     </nav>
-    <div class="side-foot"><span class="pulse"></span>离线运行 · v__VERSION__</div>
+    <div class="side-foot"><span class="pulse" id="foot-pulse"></span><span id="foot-txt">离线运行</span> · v__VERSION__</div>
   </aside>
 
   <main class="main" id="main">
@@ -101,6 +102,11 @@
       <div class="page-h"><div><p class="eyebrow">Molecule Workbench</p><h1>分子工作台</h1><p>输入 SMILES，现场画出骨架式，并由同一份数据算出分子式、不饱和度、逐原子电子账与化学信息学描述符。</p></div></div>
       <div class="split">
         <div class="stack">
+          <form class="lookup" id="m-lk" hidden autocomplete="off">
+            <span class="lookup-ic">__I_GLOBE__</span>
+            <input id="m-name" placeholder="按名称查结构：aspirin、ethyl acetate、2-methylpropan-2-ol…" spellcheck="false" autocapitalize="off" aria-label="化合物名称">
+            <button class="btn" type="submit" id="m-name-go">查找</button>
+          </form>
           <div class="input-row">
             <div class="field"><label for="m-smi">SMILES</label><input class="input" id="m-smi" value="COc1ccccc1C(=O)O" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
             <div class="field"><label for="m-hl">追踪圈（映射号:颜色）</label><input class="input sm" id="m-hl" placeholder="1:purple,4:teal" spellcheck="false" autocomplete="off" style="height:44px"></div>
@@ -125,6 +131,10 @@
           <div class="panel pad">
             <p class="tag" style="margin:0 0 10px">官能团</p>
             <div class="groups" id="m-groups"></div>
+          </div>
+          <div class="panel pad pc" id="m-pc" hidden>
+            <div class="pc-h"><p class="tag" style="margin:0">PubChem 核对</p><button class="btn sm" type="button" id="m-pc-go">__I_GLOBE__查询</button></div>
+            <div id="m-pc-body"><p class="tiny" style="margin:8px 0 0">用 PubChem 的记录核对本地算出的分子式、分子量与描述符。</p></div>
           </div>
         </div>
       </div>
@@ -162,6 +172,17 @@
     <!-- 机理工作室 -->
     <section class="view" id="view-studio" aria-label="机理工作室">
       <div class="page-h"><div><p class="eyebrow">Mechanism Studio</p><h1>机理工作室</h1><p>编辑机理规格 JSON，逐帧核验弯箭头的电子账。全部通过后，可导出单文件离线页面、每帧 SVG 和 ChemDraw 可编辑的 CDXML。</p></div></div>
+      <form class="ai-bar" id="s-ai" hidden autocomplete="off">
+        <span class="ai-mark">__I_SPARK__</span>
+        <input id="s-ai-task" placeholder="描述一个反应，让模型起草机理规格，例如：乙醛在稀 NaOH 中的羟醛加成，画到 3-羟基丁醛" spellcheck="false" aria-label="反应描述">
+        <span class="ai-model" id="s-ai-model"></span>
+        <button class="btn pri" type="submit" id="s-ai-go">起草并核验</button>
+        <button class="btn" type="button" id="s-ai-stop" hidden>停止</button>
+      </form>
+      <div class="ai-run" id="s-ai-run" hidden>
+        <ol class="ai-log" id="s-ai-log"></ol>
+        <p class="ai-think" id="s-ai-think"></p>
+      </div>
       <div class="studio">
         <div class="editor">
           <div class="editor-bar">
@@ -178,6 +199,10 @@
           <div class="strip" id="s-strip" role="tablist" aria-label="帧"></div>
           <div class="figure frame-fig" id="s-fig"></div>
           <p class="cap" id="s-cap"></p>
+          <div class="explain" id="s-ex" hidden>
+            <button class="btn ghost sm" type="button" id="s-ex-go">__I_SPARK__讲解这一步</button>
+            <div class="explain-body" id="s-ex-body" hidden></div>
+          </div>
           <div class="species" id="s-species"></div>
           <div class="panel pad">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><p class="tag" style="margin:0">本帧核验</p><span class="tiny" id="s-count"></span></div>
@@ -187,9 +212,61 @@
       </div>
     </section>
 
+    <!-- 联网与模型 -->
+    <section class="view" id="view-settings" aria-label="联网与模型">
+      <div class="page-h"><div><p class="eyebrow">Online &amp; Models</p><h1>联网与模型</h1><p>App 默认完全离线。下面两项都要你手动打开；关着的时候，它不会发出任何网络请求。</p></div></div>
+      <div class="set-grid">
+        <div class="panel set-card" id="set-lk-card">
+          <div class="set-head">
+            <span class="set-ic">__I_GLOBE__</span>
+            <div><h3>化学数据库查询</h3><p>按名称查结构，并用 PubChem 的记录核对分子式、分子量与描述符。只发送你输入的名称或 SMILES，不需要账号。</p></div>
+            <label class="switch big" title="化学数据库查询"><input type="checkbox" id="set-lk" aria-label="打开化学数据库查询"></label>
+          </div>
+          <ul class="srcs">
+            <li><b>OPSIN</b><span>EMBL-EBI · IUPAC 系统命名 → 结构</span><code>www.ebi.ac.uk</code></li>
+            <li><b>PubChem</b><span>NIH / NCBI · 俗名查找与性质核对</span><code>pubchem.ncbi.nlm.nih.gov</code></li>
+          </ul>
+          <p class="tiny" style="margin:0">打开后：分子工作台顶部出现「按名称查结构」，右侧多一张「PubChem 核对」。</p>
+        </div>
+
+        <div class="panel set-card" id="set-ai-card">
+          <div class="set-head">
+            <span class="set-ic">__I_SPARK__</span>
+            <div><h3>模型 API</h3><p>在机理工作室里让模型起草机理规格：引擎逐帧核验，没通过就把核验报告交回模型修改；也可以让它讲解当前这一步。</p></div>
+            <label class="switch big" title="模型 API"><input type="checkbox" id="set-ai" aria-label="打开模型 API"></label>
+          </div>
+          <div class="set-body" id="set-ai-body">
+            <div class="seg" role="radiogroup" aria-label="模型来源" id="set-prov">
+              <button type="button" role="radio" data-p="anthropic">Claude</button>
+              <button type="button" role="radio" data-p="openai">OpenAI 兼容接口</button>
+            </div>
+            <div class="chips" id="set-presets"></div>
+            <div class="set-fields">
+              <div class="field wide"><label for="set-base">接口地址</label><input class="input sm" id="set-base" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
+              <div class="field"><label for="set-model">模型</label><input class="input sm" id="set-model" list="set-models" spellcheck="false" autocomplete="off" autocapitalize="off"><datalist id="set-models"></datalist></div>
+              <div class="field"><label for="set-key">API 密钥</label>
+                <div class="key-row"><input class="input sm" type="password" id="set-key" placeholder="粘贴后点保存" spellcheck="false" autocomplete="off"><button class="btn sm" type="button" id="set-key-save">保存</button><button class="btn ghost sm" type="button" id="set-key-del">删除</button></div>
+              </div>
+            </div>
+            <div class="set-foot"><span class="key-st" id="set-key-st"></span><span class="grow"></span><span class="tiny" id="set-test-st"></span><button class="btn sm" type="button" id="set-test">测试连接</button></div>
+          </div>
+          <div class="set-web" id="set-ai-web" hidden>模型 API 只在 macOS App 里提供：密钥要存进系统钥匙串、由原生代码发出请求，网页版没有安全的地方放它。化学数据库查询在网页版里也能用。</div>
+        </div>
+      </div>
+
+      <h2 class="sec">隐私与费用 <small>PRIVACY</small></h2>
+      <ul class="issues panel pad" id="set-privacy">
+        <li class="info"><span>关掉开关后不发出任何请求；首页的统计会显示本次会话一共发出了多少个。</span></li>
+        <li class="info"><span>数据库查询只能访问上面两个地址；发出去的只有名称或 SMILES。</span></li>
+        <li class="info"><span>密钥只存在 macOS 钥匙串，页面拿不到；请求由 App 的原生代码发往你填的接口地址（http 只允许本机）。密钥和接口地址绑定，换了地址要重新保存。</span></li>
+        <li class="info"><span>起草和讲解时，发给模型的是你写的反应描述、当前的规格和核验结果，不含别的文件。费用按服务商的价格计。</span></li>
+        <li class="info"><span>App 更新后，钥匙串可能问一次是否允许读取密钥，选「始终允许」即可。</span></li>
+      </ul>
+    </section>
+
     <!-- 关于 -->
     <section class="view" id="view-about" aria-label="关于与许可">
-      <div class="panel about-hero">__LOGO__<div><p class="eyebrow" style="margin-bottom:6px">Version __VERSION__ · Build __BUILD__</p><h1>有机化学图解</h1><p>Organic Chemistry Graph：逐帧核验的有机反应机理、零依赖化学引擎、MCP 服务器、Agent Skill 与 ChemDraw 可编辑导出。整个 App 是一个离线文件，不联网也能用。</p></div></div>
+      <div class="panel about-hero">__LOGO__<div><p class="eyebrow" style="margin-bottom:6px">Version __VERSION__ · Build __BUILD__</p><h1>有机化学图解</h1><p>Organic Chemistry Graph：逐帧核验的有机反应机理、零依赖化学引擎、MCP 服务器、Agent Skill 与 ChemDraw 可编辑导出。整个 App 是一个离线文件，不联网也能用；联网查询与模型 API 都是可选的，默认关闭。</p></div></div>
       <h2 class="sec">许可 <small>LICENSING</small></h2>
       <div class="cols">
         <div class="panel lic"><h3>代码 · AGPL-3.0-only</h3><p>引擎（core/）、MCP 服务器、Skill 脚本、工具与本 App 的代码。修改后通过网络提供服务，也要公开对应源码。v1.0.0 及更早版本仍按 MIT 许可。</p></div>
@@ -204,7 +281,7 @@
       <ul class="credits panel pad">
         <li><b>ChemDraw Skill</b><span class="muted">ZiChenWang114514/chemdraw-skill（AGPL-3.0 / CC BY-SA 4.0），合并在仓库 chemdraw/，提供 CDXML 读回与期刊样式。</span></li>
         <li><b>NVKChem</b><span class="muted">专题页的第二套矢量画法。</span></li>
-        <li><b>OPSIN · PubChem</b><span class="muted">MCP 服务器的命名解析与公共化合物数据（需联网，App 内不调用）。</span></li>
+        <li><b>OPSIN · PubChem</b><span class="muted">命名解析与公共化合物数据。MCP 服务器使用；App 里要在「联网与模型」打开后才会调用。</span></li>
         <li><b>RDKit / Ertl</b><span class="muted">官能团、TPSA 与 Morgan 指纹算法的思路来源（本库为独立实现）。</span></li>
       </ul>
       <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">

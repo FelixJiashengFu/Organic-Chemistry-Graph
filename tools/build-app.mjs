@@ -1,7 +1,7 @@
 // 生成独立 App：
 //   dist/app/Organic-Chemistry-Graph.html   单文件离线版（浏览器双击即开）
 //   dist/macos/Organic Chemistry Graph.app  macOS 原生窗口版（--mac，仅在 macOS 上；另出 .zip 与 .dmg）
-// 界面源码在 app/（template.html、app.css、app.js、macos/），引擎来自 core/，专题页来自 topics/。
+// 界面源码在 app/（template.html、app.css、online.js、app.js、macos/），引擎来自 core/，专题页来自 topics/。
 // 运行：node tools/build-app.mjs [--mac] [--out DIR]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -49,6 +49,8 @@ const P = {
   ext: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/>',
   check: '<path d="m5 12.5 4.2 4.2L19 7"/>',
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/>',
+  spark: '<path d="M11 3.5 12.9 9l5.6 1.9-5.6 1.9L11 18.3l-1.9-5.5-5.6-1.9L9.1 9z"/><path d="M18.5 15.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>',
 };
 const icon = (k, size = 18, sw = 1.7) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
 const ICONS = Object.fromEntries(Object.keys(P).map(k => [k, icon(k, k === 'check' || k === 'x' ? 14 : 18, k === 'check' || k === 'x' ? 2.2 : 1.7)]));
@@ -142,14 +144,16 @@ export async function buildAppHTML() {
   const version = pkgVersion();
   const build = new Date().toISOString().slice(0, 10);
   const topics = await topicData(L);
-  const data = { version, build, cats: CATS, topics, featured: FEATURED, stageTopic: STAGE_TOPIC, demos: DEMOS, icons: ICONS };
+  // 模型起草规格时读的格式说明与约定（与 Skill 同一份）
+  const aiGuide = ['spec-format.md', 'conventions.md'].map(f => lf(read('skills/organic-chemistry-graph/references/' + f)).trim()).join('\n\n');
+  const data = { version, build, cats: CATS, topics, featured: FEATURED, stageTopic: STAGE_TOPIC, demos: DEMOS, icons: ICONS, aiGuide };
   const favicon = 'data:image/svg+xml,' + encodeURIComponent(read('docs/assets/logo.svg').replace(/\n\s*/g, ' '));
   let n = 0;
   let html = read('app/template.html')
     .replace('/*__CSS__*/', () => read('app/app.css'))
     .replace('__DATA__', () => scriptJSON(data))
     .replace('/*__LIB__*/', () => bundleCore().replace(/<\/script/gi, '<\\/script'))
-    .replace('/*__APP__*/', () => read('app/app.js').replace(/<\/script/gi, '<\\/script'))
+    .replace('/*__APP__*/', () => (read('app/online.js') + '\n' + read('app/app.js')).replace(/<\/script/gi, '<\\/script'))
     .replace('__FAVICON__', () => favicon)
     .replace(/__LOGO__/g, () => logo(++n))
     .replace(/__VERSION__/g, version)
