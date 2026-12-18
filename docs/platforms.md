@@ -36,6 +36,7 @@ node tools/install.mjs            # 安装 skill，并打印本机绝对路径�
 | `OCG_CHEMDRAW_CDX` | 可选。合并进来的 ChemDraw Skill 的 `cdx.py` 路径。未设置时依次查找仓库里的 `chemdraw/skill/chemdraw/scripts/cdx.py`、`~/.claude/skills/chemdraw`、`~/.agents/skills/chemdraw`。本地 stdio 的 `export_cdxml`（`check: true`）与 `read_structure_file` 使用；导出 CDXML 本身不需要 |
 | `OCG_CHEMDRAW_PYTHON` | 可选。运行 `cdx.py` 的 Python（默认 `python3`，Windows 为 `python`）；`cdx.py` 会自行切换到 ChemDraw Skill 的运行环境（`npm run chemdraw:install` 安装） |
 | `OCG_NVKCHEM_PYTHON` | 可选。指向装有 `nvkchem==1.0.6` 的 Python ≥ 3.10 可执行文件。本地 stdio 的 `render_structure` 和 `build_mechanism_page` 支持传 `"renderer": "nvkchem"`。默认 `ocg` 无需 Python，HTTP / SSE 只支持 `ocg` |
+| `OCG_RDKIT_PYTHON` | 可选。指向装有 `rdkit` 的 Python ≥ 3.10 可执行文件，供 `check_stereochemistry` 与 `ochem stereo` 使用。未装时这两个入口返回安装提示，其余工具不受影响 |
 | `OCG_ALLOW_ANY_PATH` | `1` 时允许 `output_path` / `save_path` 指向 `OCG_OUTPUT_DIR` 以外（只建议本机 stdio 使用） |
 | `OCG_TOKEN` | HTTP 模式的访问令牌：请求头 `Authorization: Bearer <令牌>`，或者地址里带 `?token=<令牌>`（给不能自定义请求头的平台用，见第 4 节）。除健康检查 `/`、`/health` 外，`/mcp`、`/sse`、`/messages` 都要过令牌（设了令牌时，不带令牌访问健康检查只回 `{"ok":true}`）。**暴露到公网时必须设置** |
 | `OCG_HTTP_WRITE` | `1` 时 HTTP 模式也写文件（默认远程模式只把 HTML / SVG 放在返回结果里） |

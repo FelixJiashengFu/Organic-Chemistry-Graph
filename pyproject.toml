@@ -45,6 +45,8 @@ dependencies = []
 node = ["nodejs-wheel-binaries>=20"]
 # The optional NVKChem renderer (ochem render --nvkchem, MCP "renderer": "nvkchem").
 nvkchem = ["nvkchem==1.0.6"]
+# The optional stereochemistry guard (ochem stereo, MCP check_stereochemistry).
+rdkit = ["rdkit>=2024.3"]
 
 [project.urls]
 Homepage = "https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/"
@@ -77,7 +79,8 @@ organic_chemistry_reaction = "python/organic_chemistry_reaction"
 [tool.setuptools.package-data]
 organic_chemistry_reaction = ["py.typed"]
 "organic_chemistry_reaction.mcp" = [
-  "server.mjs", "nvkchem.mjs", "chemdraw.mjs", "nvkchem_render.py", "cdxml_check.py",
+  "server.mjs", "nvkchem.mjs", "chemdraw.mjs", "stereo.mjs",
+  "nvkchem_render.py", "cdxml_check.py", "stereo_check.py",
   "lib/*.js", "docs/*.md", "docs/*.json", "catalog.json", "package.json", "README.md",
   "LICENSE", "LICENSE-CC-BY-SA-4.0.txt", "LICENSING",
 ]

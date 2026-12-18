@@ -313,6 +313,7 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspir
 | | `compare_molecules` | 基于 Morgan 圆形指纹的 Tanimoto 相似度、分子式差分与结构关系判定 | 离线 |
 | | `render_structure` | 按本库画风生成骨架式 SVG（浅色/深色、孤对/自由基/电荷与追踪圈） | 离线 |
 | **反应与机理** | `check_reaction` | 检查反应 SMILES（`>>` / `>`）元素、电荷、总电子数与原子映射守恒 | 离线 |
+| | `check_stereochemistry` | 按映射号比对两侧构型：反应中心是否按预期翻转 / 保持、旁观中心有无变动、双键 `E`/`Z` 有无改变（需 `rdkit`） | 离线 |
 | | `verify_mechanism` | 逐帧电子账、守恒与弯箭头键级/孤对变化对照核验 | 离线 |
 | | `build_mechanism_page` | 核验规格并导出单文件、离线可开的交互式 HTML 机理页 | 离线 |
 | **ChemDraw** | `export_cdxml` | 把核验通过的机理（全部或指定帧）或单个 SMILES 导出为可编辑 CDXML；本地可加 `check` 用 ChemDraw Skill 读回比对 | 离线 |

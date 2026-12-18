@@ -81,6 +81,7 @@ const LIMITS = {
 const HEAVY = new Set([
   'analyze_molecule', 'render_structure', 'check_reaction', 'verify_mechanism', 'build_mechanism_page',
   'analyze_functional_groups', 'compare_molecules', 'export_cdxml', 'read_structure_file',
+  'check_stereochemistry',
 ]);
 const DEFAULT_TIMEOUT_MS = 15000;
 const DEFAULT_NET_TIMEOUT_MS = 10000;
@@ -134,6 +135,20 @@ const TOOLS = [
     description: `检查反应 SMILES（"反应物>>产物" 或 "反应物>试剂>产物"）两侧的元素、电荷、电子总数与原子映射号是否守恒，指出差了哪些原子。最长 ${LIMITS.reaction} 个字符。`,
     inputSchema: { type: 'object', properties: { reaction: { type: 'string', description: '如 CC(=O)O.OCC>>CC(=O)OCC.O' } }, required: ['reaction'] },
     annotations: { title: '反应守恒检查', ...RO },
+  },
+  {
+    name: 'check_stereochemistry',
+    title: '立体化学检查',
+    description: `按原子映射号比对反应两侧的构型，补上 check_reaction 和 verify_mechanism 看不见的那一层——它们只读分子图的连接方式，不读 SMILES 里的 @ / @@ 与 / \\，所以构型翻转和构型保持在它们眼里一模一样。要判构型就用这个工具。给出三类结论：参与成键或断键的立体中心有没有按 expect 翻转 / 保持；没参与反应的中心有没有悄悄变（这类一律报 error，与 expect 无关）；两侧都标了的顺反双键 E/Z 有没有动。立体中心必须带映射号才比得了。判定不是简单比两边的 R/S：取代基换掉以后优先级顺序可能跟着变，几何没动标签却变了（反之亦然），所以只有一个取代基变动时会先把它在两边都换成同一个哑原子再比 CIP（结果里 method 为 dummy-aligned），变动不止一处时退回直接比标签并在 issues 里注明。需要本机 Python ≥ 3.10 装有 rdkit；没装时返回安装提示。反应 SMILES 最长 ${LIMITS.reaction} 个字符。`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        reaction: { type: 'string', description: '带映射号的反应 SMILES，如 [CH3:1][C@H:2](Br)[CH2:3][CH3:4].[OH-:5]>>[CH3:1][C@@H:2]([OH:5])[CH2:3][CH3:4].[Br-]' },
+        expect: { type: 'string', enum: ['inversion', 'retention', 'racemize', 'any'], description: '对参与反应的立体中心的预期：inversion 构型翻转（SN2 背面进攻）、retention 构型保持（如邻基参与、两次翻转）、racemize 消旋（SN1，本工具只报事实不判对错）、any 只报事实不判对错。默认 any。' },
+      },
+      required: ['reaction'],
+    },
+    annotations: { title: '立体化学检查', ...RO },
   },
   {
     name: 'verify_mechanism',
@@ -818,6 +833,16 @@ const HANDLERS = {
     return ok(res);
   },
   check_reaction: a => ok(checkReaction(strArg(a, 'reaction', LIMITS.reaction))),
+  check_stereochemistry: async (a, deadline) => {
+    const reaction = strArg(a, 'reaction', LIMITS.reaction);
+    const expect = a.expect == null ? 'any' : a.expect;
+    const { checkStereochemistry, EXPECTATIONS } = await import('./stereo.mjs');
+    if (!EXPECTATIONS.includes(expect)) throw new UserError('expect 只能是 ' + EXPECTATIONS.join(' / '));
+    // 守恒先于构型：映射号对不上时构型无从比起，把 check_reaction 的结论一起带回去
+    const balance = checkReaction(reaction);
+    const res = checkStereochemistry(reaction, expect, deadline);
+    return ok({ ...res, balance: { balanced: balance.balanced, issues: balance.issues } });
+  },
   verify_mechanism: a => ok(slimReport(verifyMechanism(loadSpec(a)))),
   build_mechanism_page: async (a, deadline) => {
     const nvk = useNVKChem(a.renderer);
