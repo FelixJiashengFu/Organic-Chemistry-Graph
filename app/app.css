@@ -6,6 +6,8 @@
   --accent:#c23b28; --accent-hi:#d9472f; --accent-soft:#f8e5df; --accent-line:rgba(194,59,40,.28);
   --ok:#1d7a4c; --ok-soft:#e1f2e8; --warn:#9e5f0a; --warn-soft:#fbeed6; --bad:#c23b28; --link:#2a66ad;
   --purple:#534ab7; --purple-soft:#eeedfe; --teal:#0f6e56; --teal-soft:#e1f5ee; --amber:#a5640b; --amber-soft:#fdf1d8;
+  /* 引擎画的 SVG（core/svg.js）读这些变量：追踪圈填色 / 描边与弯箭头；取值与 core/page.js 的专题页一致 */
+  --arrow:#e24b4a; --p-fill:#eeedfe; --p-line:#534ab7; --t-fill:#e1f5ee; --t-line:#0f6e56; --a-fill:#fdf1d8; --a-line:#a5640b; --b-fill:#e3eefc; --b-line:#2a66ad;
   --code-bg:#1d2026; --code-ink:#e8e6e1; --code-dim:#8d929a;
   --shadow-1:0 1px 2px rgba(40,28,16,.05),0 0 0 1px var(--line);
   --shadow-2:0 1px 2px rgba(40,28,16,.04),0 10px 28px -12px rgba(40,28,16,.18),0 0 0 1px var(--line);
@@ -25,6 +27,7 @@
   --accent:#ff7b62; --accent-hi:#ff8f79; --accent-soft:#3a1f19; --accent-line:rgba(255,123,98,.35);
   --ok:#5dcaa5; --ok-soft:#10342a; --warn:#f0b45a; --warn-soft:#3b2b10; --bad:#ff7b62; --link:#7cb0ff;
   --purple:#afa9ec; --purple-soft:#2e2a63; --teal:#5dcaa5; --teal-soft:#0b3b31; --amber:#f0b45a; --amber-soft:#3b2b10;
+  --arrow:#ff6b66; --p-fill:#3c3489; --p-line:#afa9ec; --t-fill:#085041; --t-line:#5dcaa5; --a-fill:#4a3510; --a-line:#f0b45a; --b-fill:#173459; --b-line:#6ea8ff;
   --code-bg:#0f1114; --code-ink:#e8e6e1; --code-dim:#7a7f88;
   --shadow-1:0 0 0 1px var(--line);
   --shadow-2:0 12px 32px -14px rgba(0,0,0,.7),0 0 0 1px var(--line);
