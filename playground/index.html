@@ -2435,7 +2435,8 @@ function lonePairPoint(A, k = 0) {
 
 function atomSVG(pn, m, A, opts) {
   if (A.showLabel) {
-    const hs = A.h ? 'H' + (A.h > 1 ? `<tspan style="font-size:10px" dy="3">${A.h}</tspan>` : '') : '';
+    // tspan 要自己写上 dominant-baseline：WebKit（Safari、macOS App）不从 <text> 继承，下标会被画成上标
+    const hs = A.h ? 'H' + (A.h > 1 ? `<tspan style="font-size:10px" dy="3" dominant-baseline="central">${A.h}</tspan>` : '') : '';
     const hw = LABEL_HW(A.el);
     pn.text(A.x, A.y, esc(A.el));
     if (A.isotope) pn.text(isoBox(A).x1, A.y - ISO_DY + (A.isoDy || 0), String(A.isotope), { size: ISO_SIZE, anchor: 'end' });
