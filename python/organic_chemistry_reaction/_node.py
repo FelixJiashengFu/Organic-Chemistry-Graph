@@ -82,10 +82,12 @@ def find_node() -> str:
 def node_env() -> Dict[str, str]:
     """Environment for the Node process.
 
-    When ``nvkchem`` is importable from this Python (the ``[nvkchem]`` extra) and
-    ``OCG_NVKCHEM_PYTHON`` is not set, point the NVKChem renderer at this interpreter.
+    When ``nvkchem`` or ``rdkit`` is importable from this Python (the ``[nvkchem]`` and
+    ``[rdkit]`` extras) and the matching variable is not set, point that optional helper
+    at this interpreter.
     """
     env = dict(os.environ)
-    if "OCG_NVKCHEM_PYTHON" not in env and importlib.util.find_spec("nvkchem") is not None:
-        env["OCG_NVKCHEM_PYTHON"] = sys.executable
+    for variable, module in (("OCG_NVKCHEM_PYTHON", "nvkchem"), ("OCG_RDKIT_PYTHON", "rdkit")):
+        if variable not in env and importlib.util.find_spec(module) is not None:
+            env[variable] = sys.executable
     return env

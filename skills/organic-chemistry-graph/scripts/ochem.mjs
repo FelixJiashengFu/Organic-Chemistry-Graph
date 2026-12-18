@@ -18,6 +18,10 @@ const HELP = `ochem ${VERSION} — Organic Chemistry Graph
   ochem render  <SMILES> [-o a.svg] [--hl 1:purple,4:teal] [--maps] [--no-lp] [--nvkchem]
   ochem check   <反应 SMILES>                元素 / 电荷 / 电子 / 映射号守恒；写成 "反应物>>产物" 或 "反应物>试剂>产物"
                                              例：ochem check "CC(=O)O.OCC>>CC(=O)OCC.O"
+  ochem stereo  <反应 SMILES> [--expect inversion|retention|racemize|any]
+                                             按映射号比对两侧构型：参与反应的中心是否按预期翻转 / 保持，
+                                             旁观的中心有没有悄悄变，顺反双键的 E/Z 有没有动。需要 Python 与 rdkit
+                                             例：ochem stereo "C[C@@H:1](Br)CC.[OH-]>>C[C@H:1](O)CC.[Br-]" --expect inversion
   ochem verify  <spec.json> [-o report.json] 逐帧核验机理规格
   ochem frame   <spec.json> --frame N [-o step.svg] [--nvkchem]  核验整条机理并导出第 N 帧（从 1 开始）
   ochem page    <spec.json> [-o out.html] [--home URL] [--nvkchem | --force]  生成单文件离线机理页
@@ -28,6 +32,7 @@ const HELP = `ochem ${VERSION} — Organic Chemistry Graph
   ochem chemdraw <cdx.py 的参数…>            直接调用合并进来的 ChemDraw Skill，如 ochem chemdraw doctor --text
 
   --nvkchem 使用 NVKChem 绘制 SVG，page 会内嵌两套可切换的图。需要 Python ≥ 3.10 与 nvkchem==1.0.6。
+  stereo 需要 Python ≥ 3.10 与 rdkit（pip install "organic-chemistry-reaction[rdkit]"）；check 不看构型，stereo 才看。
   核验失败时 frame 和 page 不输出文件。仅原生 page 支持 --force 强制输出。
 
   未给 -o 时：page 写到 $OCG_OUTPUT_DIR（或当前目录）/<spec.id>.html；-o 的上级目录不存在时自动创建。
@@ -113,6 +118,22 @@ async function main() {
     return outputSVG(render(need(arg, 'SMILES'), { highlight: hl(flag('--hl')), showMaps: has('--maps'), lonePairs: has('--no-lp') ? false : undefined }));
   }
   if (cmd === 'check') { const r = checkReaction(need(arg, '反应 SMILES')); out(r); return r.balanced ? 0 : 2; }
+  if (cmd === 'stereo') {
+    const reaction = need(arg, '反应 SMILES');
+    const { checkStereochemistry, EXPECTATIONS } = await import('./stereo.mjs');
+    const allowed = new Set(['--expect']);
+    for (let i = 2; i < argv.length; i++) {
+      if (!allowed.delete(argv[i])) throw new UsageError(`stereo 的参数无效或重复：${argv[i]}`);
+      flag(argv[i]); i++;
+    }
+    const expect = flag('--expect') || 'any';
+    if (!EXPECTATIONS.includes(expect)) throw new UsageError('--expect 只能是 ' + EXPECTATIONS.join(' / '));
+    // 守恒先于构型：映射号对不上时构型也无从比起，先把 check 的结论一起给出来
+    const balance = checkReaction(reaction);
+    const r = checkStereochemistry(reaction, expect);
+    out({ ...r, balance: { balanced: balance.balanced, issues: balance.issues } });
+    return r.ok && balance.balanced ? 0 : 2;
+  }
   if (cmd === 'verify') {
     const r = verifyMechanism(readSpec(need(arg, 'spec.json 路径')));
     const slim = { ok: r.ok, summary: r.summary, checks: r.checks, frames: r.frames.map(f => ({ title: f.title, species: f.species.map(s => ({ id: s.id, display: s.display })), error: f.error })) };

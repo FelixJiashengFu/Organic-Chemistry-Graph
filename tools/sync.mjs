@@ -33,8 +33,8 @@ for (const t of targets) {
   if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !f.startsWith('._') && !coreFiles.includes(f)) { if (check) drift.push(`${t}/${f}（多余）`); else fs.unlinkSync(path.join(dir, f)); }
 }
 
-// MCP 包也能单独绘制 NVKChem 图、调用 ChemDraw Skill；两个入口共用同一份导出器与桥接脚本。
-for (const file of ['nvkchem.mjs', 'nvkchem_render.py', 'chemdraw.mjs', 'cdxml_check.py']) {
+// MCP 包也能单独绘制 NVKChem 图、调用 ChemDraw Skill、查 RDKit 立体化学；两个入口共用同一份桥接脚本。
+for (const file of ['nvkchem.mjs', 'nvkchem_render.py', 'chemdraw.mjs', 'cdxml_check.py', 'stereo.mjs', 'stereo_check.py']) {
   write('mcp/' + file, read(path.join(root, 'skills/organic-chemistry-graph/scripts', file)));
 }
 

@@ -307,6 +307,7 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspir
 | | `compare_molecules` | Morgan circular fingerprint Tanimoto similarity, formula diff, isomer classification | Offline |
 | | `render_structure` | House-style adaptive SVG (⊕/⊖, lone pairs, radicals, tracking circles) | Offline |
 | **Reactions & Mechanisms** | `check_reaction` | Element, charge, total electron, and atom-map balance for `>>` / `>` reaction SMILES | Offline |
+| | `check_stereochemistry` | Compares configuration across a mapped reaction: whether reacting centres invert or retain as expected, whether spectator centres changed, and whether `E`/`Z` moved (needs `rdkit`) | Offline |
 | | `verify_mechanism` | Per-frame valence, conservation, and arrow-deduced bond/lone-pair delta verification | Offline |
 | | `build_mechanism_page` | Verifies spec JSON and exports an offline-ready single-file HTML mechanism page | Offline |
 | **ChemDraw** | `export_cdxml` | Exports a verified mechanism (all or selected frames) or one SMILES as editable CDXML; locally, `check` reads it back with ChemDraw Skill | Offline |
