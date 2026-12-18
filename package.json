@@ -2,20 +2,29 @@
   "name": "organic-chemistry-graph",
   "version": "1.1.0",
   "private": true,
-  "license": "MIT",
+  "license": "AGPL-3.0-only AND CC-BY-SA-4.0",
   "type": "module",
-  "description": "有机化学图解：机理引擎（core/）、开源化学信息学描述符、Agent Skill（skills/）与 MCP 服务器（mcp/）。",
-  "bin": { "organic-chemistry-graph-mcp": "mcp/server.mjs", "ochem": "skills/organic-chemistry-graph/scripts/ochem.mjs" },
+  "description": "有机化学图解与 ChemDraw Skill 合并版：机理引擎（core/）、化学信息学描述符、Agent Skill（skills/、chemdraw/skill/）、MCP 服务器（mcp/）与 ChemDraw 可编辑 CDXML 导出/读回（chemdraw/）。",
+  "bin": {
+    "organic-chemistry-graph-mcp": "mcp/server.mjs",
+    "ochem": "skills/organic-chemistry-graph/scripts/ochem.mjs"
+  },
   "scripts": {
     "sync": "node tools/sync.mjs",
-    "test": "node tools/sync.mjs --check && node --test tests/core.test.mjs tests/descriptors.test.mjs tests/mechanism.test.mjs tests/render.test.mjs tests/mcp.test.mjs tests/tools.test.mjs tests/nvkchem.test.mjs tests/nvkchem-page.test.mjs",
+    "test": "node tools/sync.mjs --check && node --test tests/core.test.mjs tests/descriptors.test.mjs tests/mechanism.test.mjs tests/render.test.mjs tests/mcp.test.mjs tests/tools.test.mjs tests/cdxml.test.mjs tests/nvkchem.test.mjs tests/nvkchem-page.test.mjs",
     "build:fischer": "node skills/organic-chemistry-graph/scripts/ochem.mjs page topics/fischer-esterification/spec.json -o topics/fischer-esterification/index.html --home ../../index.html && node skills/organic-chemistry-graph/scripts/ochem.mjs verify topics/fischer-esterification/spec.json -o topics/fischer-esterification/verification.json",
     "build:topics": "node tools/build-topics.mjs",
     "build:topics:nvkchem": "node tools/build-topics.mjs --nvkchem",
     "build:playground": "node tools/build-playground.mjs",
+    "build:cdxml": "node tools/build-cdxml.mjs",
     "pack:skill": "node tools/pack-skill.mjs",
     "mcp": "node mcp/server.mjs",
-    "mcp:http": "node mcp/server.mjs --http"
+    "mcp:http": "node mcp/server.mjs --http",
+    "chemdraw:install": "python3 chemdraw/scripts/install.py --agent claude agents --runtime --apply",
+    "chemdraw:doctor": "node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw doctor --text",
+    "test:chemdraw": "cd chemdraw && python3 scripts/ci_local.py"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

@@ -6,6 +6,7 @@
 //   node tools/install.mjs --target trae,qoder
 //   node tools/install.mjs --dry-run       只显示会做什么（新装 / 替换已有安装 / 跳过），不改任何文件
 //   node tools/install.mjs --mcp-only      只打印 MCP 配置
+//   node tools/install.mjs --with-chemdraw 另外安装合并进来的 ChemDraw Skill（chemdraw/）及其 Python 运行环境
 //   node tools/install.mjs --output-dir /path   打印的 MCP 配置里 OCG_OUTPUT_DIR 用这个目录（相对路径按当前目录解析成绝对路径）
 //   node tools/install.mjs --shell powershell   打印的命令行按 PowerShell 加引号（Windows 上默认如此；其他系统默认 posix）
 //
@@ -43,13 +44,14 @@ const USAGE = `用法：node tools/install.mjs [选项]
   --target 平台[,平台…]      只装到这些平台：${Object.keys(TARGETS).join(', ')}
   --dry-run                  只显示会做什么（新装 / 替换 / 跳过），不改任何文件
   --mcp-only                 不装 skill，只打印 MCP 配置
+  --with-chemdraw            另外用 chemdraw/scripts/install.py 安装 ChemDraw Skill（chemdraw、chemdraw-figures）与其 Python 运行环境
   --output-dir 目录          打印的配置里 OCG_OUTPUT_DIR 用这个目录（相对路径、~/… 都换成绝对路径）
   --shell posix|powershell   打印的命令行按哪种 shell 加引号（默认：Windows 上 powershell，其他系统 posix）
   -h, --help                 显示本说明
 带值的选项也可以写成 --output-dir=目录。`;
 
 // ───────── 参数：先全部检查完，再做任何事 ─────────
-const FLAGS = ['--all', '--dry-run', '--mcp-only'];
+const FLAGS = ['--all', '--dry-run', '--mcp-only', '--with-chemdraw'];
 const VALUED = ['--target', '--output-dir', '--shell'];
 const SHELLS = { posix: 'posix', sh: 'posix', bash: 'posix', zsh: 'posix', powershell: 'powershell', pwsh: 'powershell' };
 
@@ -197,6 +199,16 @@ if (!mcpOnly) {
     console.log(`  ✓ ${dest}（${note}${p.action === 'replace' ? '，已替换旧版' : ''}）`);
   }
   if (!opt['--all'] && opt['--target'] == null) console.log('  需要装到 Trae、通义灵码、Qoder、CodeBuddy、Windsurf、Copilot 等：加 --all');
+}
+
+// ───────── ChemDraw Skill（chemdraw/，由它自己的安装器负责 skill 与运行环境）─────────
+if (opt['--with-chemdraw'] && !mcpOnly) {
+  const agents = names.filter(n => n === 'claude' || n === 'agents');
+  const cmd = [path.join(root, 'chemdraw/scripts/install.py'), '--agent', ...(agents.length ? agents : ['claude']), '--runtime', ...(dryRun ? [] : ['--apply'])];
+  const py = process.env.OCG_CHEMDRAW_PYTHON || (WIN ? 'python' : 'python3');
+  console.log(`${dryRun ? '[dry-run] ' : ''}安装 ChemDraw Skill：${py} ${cmd.join(' ')}`);
+  try { execFileSync(py, cmd, { stdio: 'inherit' }); }
+  catch (e) { console.error(`  ✗ ChemDraw Skill 安装失败：${e.message}`); process.exitCode = 1; }
 }
 
 // ───────── MCP 配置 ─────────

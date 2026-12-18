@@ -58,8 +58,23 @@ class RuntimeBaselineTests(unittest.TestCase):
             known = False
         if not known:
             self.skipTest('pinned commit not available in this clone (shallow or no git)')
-        diff = subprocess.run(['git', 'diff', '--stat', commit, '--', 'toolkit/cdxml_toolkit',
-                               'toolkit/pyproject.toml'], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        prefix = subprocess.run(['git', 'rev-parse', '--show-prefix'], cwd=ROOT, capture_output=True,
+                                text=True, timeout=60).stdout.strip()
+        if prefix:
+            # Embedded in a larger repository (git subtree): the pinned commit keeps toolkit/ at its
+            # root, so compare its trees with this checkout's HEAD under the prefix, then HEAD with the
+            # working tree.
+            out = ''
+            for path in ('toolkit/cdxml_toolkit', 'toolkit/pyproject.toml'):
+                out += subprocess.run(['git', 'diff', '--stat', f'{commit}:{path}', f'HEAD:{prefix}{path}'],
+                                      cwd=ROOT, capture_output=True, text=True, timeout=60).stdout
+            out += subprocess.run(['git', 'diff', '--stat', 'HEAD', '--', 'toolkit/cdxml_toolkit',
+                                   'toolkit/pyproject.toml'], cwd=ROOT, capture_output=True, text=True,
+                                  timeout=60).stdout
+            diff = subprocess.CompletedProcess([], 0, stdout=out)
+        else:
+            diff = subprocess.run(['git', 'diff', '--stat', commit, '--', 'toolkit/cdxml_toolkit',
+                                   'toolkit/pyproject.toml'], cwd=ROOT, capture_output=True, text=True, timeout=60)
         self.assertEqual(diff.stdout.strip(), '',
                          f'runtime.json pins {commit[:7]}, whose toolkit differs from toolkit/; '
                          'commit the toolkit change, then pin that commit (toolkit/docs/maintenance.md)')

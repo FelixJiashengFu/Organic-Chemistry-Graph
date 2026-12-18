@@ -6,23 +6,24 @@
 
 **Every curved arrow must balance the atom and electron ledger.**
 
-Single-file offline mechanism viewers · Per-atom valence & arrow verification · 16-tool zero-dep MCP server · Agent Skill
+Single-file offline mechanism viewers · Per-atom valence & arrow verification · Editable ChemDraw export · 18-tool MCP server · Agent Skill
 
 [简体中文](README.md) · **English**
 
 [![Engine](https://img.shields.io/badge/engine-v1.1.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
-[![License](https://img.shields.io/badge/license-MIT-9e2f1f)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
-[![MCP](https://img.shields.io/badge/MCP-16%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+[![MCP](https://img.shields.io/badge/MCP-18%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+[![ChemDraw](https://img.shields.io/badge/ChemDraw-CDXML%20export%20%2B%20Skill-9e2f1f)](#chemdraw-skill)
 ![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
 
-[Live Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [Topic Gallery](#topic-gallery) · [Quick Start](#quick-start) · [Core Capabilities](#core-capabilities) · [How It Works](#how-it-works) · [MCP Ecosystem](#mcp-and-open-source-ecosystem) · [Course Archive](#course-materials) · [Project Rules](#project-rules)
+[Live Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [Topic Gallery](#topic-gallery) · [Quick Start](#quick-start) · [Core Capabilities](#core-capabilities) · [How It Works](#how-it-works) · [ChemDraw Skill](#chemdraw-skill) · [MCP Ecosystem](#mcp-and-open-source-ecosystem) · [Course Archive](#course-materials) · [Project Rules](#project-rules)
 
-<img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph showcase: offline single-file mechanism page with automated ledger verification on the left, and the Playground + 16-tool zero-dep MCP server on the right">
+<img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph showcase: offline single-file mechanism page with automated ledger verification on the left, and the Playground + MCP server on the right">
 
-<sub>Left: single-file offline mechanism viewer with curved arrows, purple/teal tracked atoms, and script-verified ledger checks. Right: browser Playground and 16-tool MCP server sharing the exact same engine.</sub>
+<sub>Left: single-file offline mechanism viewer with curved arrows, purple/teal tracked atoms, and script-verified ledger checks. Right: browser Playground and MCP server sharing the exact same engine.</sub>
 
 </div>
 
@@ -36,7 +37,8 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 | --- | --- | --- |
 | **Explore interactive mechanisms** | [Online Topic Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) ([local `index.html`](index.html)) | Any modern browser; single HTML files work completely offline |
 | **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
-| **Connect to an AI coding agent** | [MCP Server (16 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
+| **Connect to an AI coding agent** | [MCP Server (18 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
+| **Keep editing in ChemDraw, make journal figures** | Each topic's `.cdxml` · `ochem cdxml` · [ChemDraw Skill](chemdraw/README.md) | Export has no dependencies; readback checks, journal styles and image-to-structure need its Python runtime (`npm run chemdraw:install`) |
 | **Run from CLI or scripts** | `ochem` CLI powered by [`core/`](core/) | Node ≥ 18; zero external npm runtime dependencies |
 | **Download a mechanism figure** | [Try Diels–Alder, frame 2](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | Select **NVKChem**, then **下载本帧 SVG** to save the current frame. All 23 frames work offline |
 
@@ -99,7 +101,7 @@ Currently includes **8 fully verified interactive topics**:
 | --- | --- | --- |
 | **Topic Catalog** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | Searchable catalog of all 8 verified single-file offline mechanisms |
 | **Interactive Playground** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | Instant SMILES → SVG rendering, TPSA/IR/pKa analysis, molecule comparison, live mechanism verifier & HTML export |
-| **MCP Overview Page** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | Interactive reference for all 16 MCP tools, client copy snippets, and external open-source MCP pairing |
+| **MCP Overview Page** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | Interactive reference for all 18 MCP tools, client copy snippets, and external open-source MCP pairing |
 | **CHMB42 Course Archive** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | UTSC CHMB42 syllabi, IR spectroscopy notes, past summer exams with keys, and lab resources |
 
 ### 2. Connect to AI Agents (MCP + Agent Skill)
@@ -138,6 +140,7 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs groups  "CC(=O)Oc1ccccc1C(
 node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml   topics/fischer-esterification/spec.json -o /tmp/fischer.cdxml
 
 npm test               # Python rendering tests skip when NVKChem is absent
 ```
@@ -174,6 +177,7 @@ OCG checks the full mechanism before NVKChem validates each requested scene. Bot
 | 🧪 | **Cheminformatics & Spectra** | [`core/descriptors.js`](core/descriptors.js) computes Hückel aromaticity, 30+ functional groups, Ertl TPSA, HBD/HBA, rotatable bonds, Fsp³, Lipinski checks, per-atom hybridization, topological stereocenter candidates, teaching IR bands & pKa ranges, plus Morgan circular fingerprint Tanimoto similarity. |
 | 🌐 | **Keyless Open-Source Chem APIs** | Built-in EMBL-EBI OPSIN (systematic IUPAC → SMILES) and NCBI PubChem PUG REST / View (XLogP, synonyms, GHS hazard pictograms & H/P statements, 2D similarity search), verified locally before returning; set `OCG_OFFLINE=1` for strict air-gapped environments. |
 | 🎨 | **Single-File Offline SVG & HTML** | Generates light/dark adaptive skeletal SVGs (⊕/⊖ badges, paired lone-pair dots, radical dots, purple/teal/amber tracking rings) and self-contained interactive HTML mechanism pages. |
+| ⚗️ | **Editable ChemDraw export** | `core/cdxml.js` writes each verified frame to CDXML: structures, red curved arrows (fishhooks included), lone pairs, ⊕/⊖ bound to their atoms and tracking circles stay where the page draws them, and hydrogens moved in proton transfers stay separate atoms. The merged ChemDraw Skill then reads every structure back and compares its InChIKey with the spec. |
 | 🖥️ | **Browser Playground** | Draw structures, verify balanced reactions, compare molecules by Tanimoto similarity, inspect IR/pKa estimations, and validate/export mechanism pages directly in your browser. |
 
 ---
@@ -186,7 +190,7 @@ flowchart LR
     C --> V{"<b>Automated Ledger Check</b><br/>Valence · Balance · Curved Arrows"}
     V -- "Verified per atom" --> O1["<b>Offline Single-File HTML</b><br/>Hand-drawn SVG · Atom Tracking"]
     V -- "Interactive UI" --> O2["<b>Playground & ochem CLI</b><br/>Structure SVG · TPSA / IR / Compare"]
-    V -- "Agent Bridge" --> O3["<b>16-Tool MCP & Skill</b><br/>Local Checks + OPSIN / PubChem"]
+    V -- "Agent Bridge" --> O3["<b>18-Tool MCP & Skill</b><br/>Local Checks + OPSIN / PubChem"]
 ```
 
 <details>
@@ -203,12 +207,38 @@ flowchart LR
 
 ---
 
+## ChemDraw Skill
+
+<a id="chemdraw-skill"></a>[`chemdraw/`](chemdraw/) is [ChemDraw Skill](https://github.com/ZiChenWang114514/chemdraw-skill) by ZiChenWang114514, merged with `git subtree` so its layout and tests stay as upstream has them. It builds and checks editable ChemDraw files with `cdxml_toolkit`: figures in 28 journal and group house styles (JACS, Angew, Nature, Science, …), structures recognised from images or PDFs (DECIMER and other OCSR engines), Markush structures, SAR and substrate-scope tables from Excel, stoichiometry, and ChemDraw objects in Word and PowerPoint. See [`chemdraw/README.md`](chemdraw/README.md).
+
+The split: this project decides **whether a mechanism holds** (per-atom ledger, arrow checks, interactive pages); ChemDraw Skill makes **publication-grade editable figures**. CDXML connects them:
+
+```bash
+# Verified mechanism → ChemDraw file; ChemDraw Skill reads every structure back and compares it
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml topics/eas-bromination/spec.json -o eas.cdxml --check
+# Selected frames, or a single molecule
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml topics/diels-alder/spec.json --frame 2,3 -o da.cdxml
+node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml "CC(=O)Oc1ccccc1C(=O)O" -o aspirin.cdxml
+# The other way: list the structures in .cdxml / .cdx / .mol / .sdf / Office files with a ledger check each
+node skills/organic-chemistry-graph/scripts/ochem.mjs read drawing.cdxml
+# Every ChemDraw Skill command (cdx.py)
+node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw doctor --text
+node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspirin aspirin-acs.cdxml
+```
+
+- Export needs no dependencies and also runs in the browser and Deno. `npm run build:cdxml` writes `topics/<id>/<id>.cdxml` for each topic, and pages built by `ochem page` carry a "⬇ ChemDraw (.cdxml)" download embedded in the single file.
+- `--check`, `read` and `chemdraw` need the ChemDraw Skill Python runtime: `npm run chemdraw:install` (which also installs the `chemdraw` and `chemdraw-figures` Skills into `~/.claude/skills` and `~/.agents/skills`) or `node tools/install.mjs --with-chemdraw`. `npm run chemdraw:doctor` shows its state. Native PNG rendering and Office embedding also need ChemDraw desktop.
+- Coordinates are scaled with the label size, so lone pairs, charges and arrow ends sit next to labels as on the page; in ChemDraw use *File › Apply Document Settings from* to switch to ACS Document 1996 or another style. When a spec leaves stereo open, readback derives E/Z from the 2D drawing; the check then compares connectivity and protonation and says so.
+- Updating from upstream: `git subtree pull --prefix=chemdraw https://github.com/ZiChenWang114514/chemdraw-skill.git main --squash`. The merge changed two upstream files: `chemdraw/package.json` (declares CommonJS so the root `"type": "module"` does not affect `chemdraw/site/*.js`) and `chemdraw/tests/test_runtime_baseline.py` (understands the subfolder prefix). Upstream tests run inside `chemdraw/`: `npm run test:chemdraw`.
+
+---
+
 ## MCP and Open-Source Ecosystem
 
-`mcp/server.mjs` exposes **16 MCP tools** and **3 workflow prompts** over stdio, Streamable HTTP (`/mcp`), and legacy SSE (`/sse`), isolated with worker-thread execution timeouts and strict `OCG_OUTPUT_DIR` path confinement. See [`mcp/README.md`](mcp/README.md) for all environment variables (`OCG_TOKEN`, `OCG_OFFLINE`, `OCG_TOOL_TIMEOUT_MS`, `OCG_PUBCHEM_BASE`, `OCG_OPSIN_BASE`).
+`mcp/server.mjs` exposes **18 MCP tools** (`read_structure_file` in local stdio mode only) and **3 workflow prompts** over stdio, Streamable HTTP (`/mcp`), and legacy SSE (`/sse`), isolated with worker-thread execution timeouts and strict `OCG_OUTPUT_DIR` path confinement. See [`mcp/README.md`](mcp/README.md) for all environment variables (`OCG_TOKEN`, `OCG_OFFLINE`, `OCG_TOOL_TIMEOUT_MS`, `OCG_PUBCHEM_BASE`, `OCG_OPSIN_BASE`).
 
 <details>
-<summary><b>Inspect All 16 MCP Tools & 3 Prompts</b></summary>
+<summary><b>Inspect All 18 MCP Tools & 3 Prompts</b></summary>
 
 | Category | Name | Purpose | Network |
 | --- | --- | --- | --- |
@@ -219,6 +249,8 @@ flowchart LR
 | **Reactions & Mechanisms** | `check_reaction` | Element, charge, total electron, and atom-map balance for `>>` / `>` reaction SMILES | Offline |
 | | `verify_mechanism` | Per-frame valence, conservation, and arrow-deduced bond/lone-pair delta verification | Offline |
 | | `build_mechanism_page` | Verifies spec JSON and exports an offline-ready single-file HTML mechanism page | Offline |
+| **ChemDraw** | `export_cdxml` | Exports a verified mechanism (all or selected frames) or one SMILES as editable CDXML; locally, `check` reads it back with ChemDraw Skill | Offline |
+| | `read_structure_file` | Lists the structures in `.cdxml` / `.cdx` / `.mol` / `.sdf` / Office files with a ledger check each (local stdio, needs the ChemDraw Skill runtime) | Offline |
 | **Catalog & Docs** | `list_topics` / `get_topic` | Browse and inspect the 8 verified topics and their specs | Offline |
 | | `get_style_guide` | Returns the SVG style rules and JSON specification guide | Offline |
 | | `search` / `fetch` | ChatGPT Deep Research-compatible search & document retrieval | Offline |
@@ -292,4 +324,10 @@ Organic-Chemistry-Graph/
 
 ## License
 
-Core engine code, documentation, generated topic pages, the browser Playground, the MCP server, and the Agent Skill are released under the [MIT License](LICENSE). Course files under [`courses/`](courses/) belong to their original authors and institutions and are excluded from the MIT license.
+This repository is released together with [ChemDraw Skill](https://github.com/ZiChenWang114514/chemdraw-skill) by ZiChenWang114514 and uses its two copyleft licenses; [LICENSING](LICENSING) lists which files fall under which:
+
+- **Code** (`core/`, `mcp/`, `skills/*/scripts/`, `tools/`, `tests/`, scripts embedded in pages, and the code in `chemdraw/`) is licensed under [AGPL-3.0-only](LICENSE). Anyone who runs a modified version as a network service must offer its source to the users of that service.
+- **Prose and figures** (READMEs, docs, SKILL.md, topic specs and page text, and the prompts and style cards in `chemdraw/`) are licensed under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt).
+- Course files under [`courses/`](courses/) belong to their original authors and institutions and are excluded. The upstream cdxml-toolkit code in `chemdraw/toolkit/` keeps its MIT License; other third-party material is listed in [`chemdraw/LICENSING`](chemdraw/LICENSING).
+
+v1.0.0 and earlier releases, published before the merge under the MIT License, remain available under it.

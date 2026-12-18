@@ -9,6 +9,9 @@
 //
 // 环境变量：
 //   OCG_NVKCHEM_PYTHON  可选 NVKChem 1.0.6 导出器的 Python 解释器路径，仅 stdio
+//   OCG_CHEMDRAW_CDX     ChemDraw Skill 的 cdx.py 路径（默认用仓库 chemdraw/ 或 ~/.claude/skills/chemdraw）；
+//                        export_cdxml 的 check 与 read_structure_file 用它，仅 stdio
+//   OCG_CHEMDRAW_PYTHON  运行 cdx.py 的 Python（默认 python3 / Windows 上 python）
 //   OCG_OUTPUT_DIR       写 HTML / SVG 的目录（默认 ~/OrganicChemistryGraph）。output_path / save_path 必须落在这个目录里
 //   OCG_ALLOW_ANY_PATH   =1 时允许 output_path / save_path 指向 OCG_OUTPUT_DIR 以外（只建议本机 stdio 使用）
 //   OCG_TOKEN            设了以后 /mcp、/sse、/messages 都必须带 Authorization: Bearer <OCG_TOKEN>（或 ?token=）；公网暴露时务必设置
@@ -19,7 +22,7 @@
 //                        没设令牌时，监听本机地址默认只接受 Host 为 127.0.0.1 / localhost / [::1] 加本端口（防 DNS 重绑定）；* 表示不检查。
 //                        设了 OCG_TOKEN 就不检查 Host：重绑定的网页拿不到令牌，隧道 / 反向代理的外部域名直接可用
 //   OCG_TOOL_TIMEOUT_MS  单次重计算工具（analyze_molecule、render_structure、check_reaction、verify_mechanism、build_mechanism_page、
-//                        analyze_functional_groups、compare_molecules）的时限，默认 15000。这些工具在 worker 线程里跑，超时就终止该线程、换一个新的，返回 isError
+//                        analyze_functional_groups、compare_molecules、export_cdxml、read_structure_file）的时限，默认 15000。这些工具在 worker 线程里跑，超时就终止该线程、换一个新的，返回 isError
 //   OCG_OFFLINE          =1 时禁用外部开源化学 API 查询（OPSIN / PubChem）
 //   OCG_NET_TIMEOUT_MS   外部化学 API 单次请求时限，毫秒，默认 10000
 //   OCG_PUBCHEM_BASE     自定义 PubChem REST 基础地址（默认 https://pubchem.ncbi.nlm.nih.gov/rest）
@@ -33,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import {
   analyze, renderMolecule, standaloneSVG, checkReaction, verifyMechanism, buildPage, externalResources, toMol, components,
-  descriptors, compareMolecules, VERSION,
+  descriptors, compareMolecules, mechanismToCDXML, moleculeToCDXML, VERSION,
 } from './lib/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -77,7 +80,7 @@ const LIMITS = {
 // 所以重计算工具另在 worker 线程里跑、限时，主线程（健康检查、tools/list、SSE 心跳、别的请求）始终不被卡住
 const HEAVY = new Set([
   'analyze_molecule', 'render_structure', 'check_reaction', 'verify_mechanism', 'build_mechanism_page',
-  'analyze_functional_groups', 'compare_molecules',
+  'analyze_functional_groups', 'compare_molecules', 'export_cdxml', 'read_structure_file',
 ]);
 const DEFAULT_TIMEOUT_MS = 15000;
 const DEFAULT_NET_TIMEOUT_MS = 10000;
@@ -156,6 +159,33 @@ const TOOLS = [
     },
     annotations: { title: '生成机理页', ...WRITES },
   },
+  {
+    name: 'export_cdxml',
+    title: '导出 ChemDraw 文件',
+    description: '把核验通过的机理（全部或指定帧）或单个 SMILES 导出为 ChemDraw CDXML：结构、弯箭头（含单电子鱼钩箭头）、孤对电子、⊕/⊖ 与追踪圈都保留原位，显式写出的 H 保留为独立原子，可在 ChemDraw / ChemDraw JS / MarvinSketch 里继续编辑，或交给 ChemDraw Skill 套用期刊样式。'
+      + (HTTP_MODE ? '远程模式在结果里返回 CDXML 文本。' : '本地模式写入 OCG_OUTPUT_DIR 并返回路径（同名文件已存在时默认报错）；check: true 时再用 ChemDraw Skill 的 cdxml_toolkit 把每个结构读回，按 InChIKey 与规格逐一比对。'),
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...specProps,
+        smiles: { type: 'string', description: '导出单个分子时用：SMILES。与 spec / spec_json / spec_path 二选一。' },
+        frames: { type: 'array', items: { type: 'integer' }, description: '只导出这些帧（从 1 开始）；默认全部帧，自上而下排成一页。' },
+        lone_pairs: { type: 'boolean', description: '是否画孤对电子（默认 true）。' },
+        ...(HTTP_MODE ? {} : { check: { type: 'boolean', description: '导出后用 ChemDraw Skill 读回核对每个结构（需要本机已装其运行环境：npm run chemdraw:install）。' } }),
+        output_path: { type: 'string', description: '可选：输出 .cdxml 路径。相对路径以 OCG_OUTPUT_DIR 为基准；默认机理写成 <spec.id>.cdxml，SMILES 不给路径时只返回文本；仅本地模式写文件。' },
+        overwrite: overwriteProp,
+        return_cdxml: { type: 'boolean', description: '是否在结果里附上 CDXML 文本（远程模式与未写文件时默认 true）。' },
+      },
+    },
+    annotations: { title: '导出 ChemDraw 文件', ...WRITES },
+  },
+  ...(HTTP_MODE ? [] : [{
+    name: 'read_structure_file',
+    title: '读取 ChemDraw / 结构文件',
+    description: '读取本机的 .cdxml / .cdx / .mol / .sdf / .smi 或含 ChemDraw 对象的 Office 文件，用 ChemDraw Skill 的 cdxml_toolkit 列出每个结构的 SMILES、InChIKey、分子式与分子量，并用本库的电子账逐个核对（价键错误、电荷、不饱和度）。得到的 SMILES 可直接写进机理规格。仅本地 stdio 模式，需要本机已装 ChemDraw Skill 运行环境。',
+    inputSchema: { type: 'object', properties: { path: { type: 'string', description: '文件的绝对路径，或相对 OCG_OUTPUT_DIR 的路径。' } }, required: ['path'] },
+    annotations: { title: '读取结构文件', ...RO },
+  }]),
   {
     name: 'list_topics',
     title: '列出专题',
@@ -800,11 +830,12 @@ const HANDLERS = {
       out = resolveOut(a.output_path, name, '.html', /\.html?$/i);
       assertWritable(out, a.overwrite === true);
     }
-    const report = verifyMechanism(spec, { includeScene: nvk });
+    const report = verifyMechanism(spec, { includeScene: true });
     if (!report.ok && !a.force) return { ...ok({ built: false, reason: nvk ? '核验未通过，先修正规格' : '核验未通过，先修正规格（或传 force: true）', ...slimReport(report) }), isError: true };
     const nvkchem = nvk ? (await import('./nvkchem.mjs')).renderNVKFrames(spec, report, undefined, deadline) : undefined;
     const nvkchemWarnings = nvk ? report.frames.map(f => f.nvkchemWarning || '') : undefined;
-    const html = buildPage(spec, { report, nvkchem, nvkchemWarnings });
+    const cdxml = report.ok ? mechanismToCDXML(spec, { report }).cdxml : undefined;
+    const html = buildPage(spec, { report, nvkchem, nvkchemWarnings, cdxml });
     const ext = externalResources(html);
     if (ext.length) throw new UserError('页面引用了在线资源：' + ext.join(', '));
     const res = { built: true, ok: report.ok, summary: report.summary, bytes: Buffer.byteLength(html) };
@@ -821,6 +852,68 @@ const HANDLERS = {
     const result = ok(res);
     if (wantHtml) result.content.push({ type: 'text', text: html });
     return result;
+  },
+  export_cdxml: async (a, deadline) => {
+    const hasSpec = a.spec != null || a.spec_json != null || a.spec_path != null;
+    if (hasSpec === (a.smiles != null)) throw new UserError('smiles 与 spec / spec_json / spec_path 二选一');
+    if (a.check && HTTP_MODE) throw new UserError('check 只支持本机 stdio 模式');
+    const frames = a.frames == null ? undefined : asList(a.frames);
+    if (frames && !frames.every(Number.isInteger)) throw new UserError('frames 必须是整数数组（帧号从 1 开始）');
+    const opts = { frames, lonePairs: a.lone_pairs === false ? false : undefined };
+    let cdxml, spec = null, res;
+    if (hasSpec) {
+      spec = loadSpec(a);
+      const report = verifyMechanism(spec, { includeScene: true });
+      if (!report.ok) return { ...ok({ exported: false, reason: '核验未通过，先修正规格', ...slimReport(report) }), isError: true };
+      const r = mechanismToCDXML(spec, { ...opts, report });
+      cdxml = r.cdxml;
+      res = { exported: true, frames: r.frames, summary: report.summary };
+    } else {
+      const smiles = strArg(a, 'smiles', LIMITS.smiles);
+      const mol = toMol(smiles);
+      if (mol.atoms.length > LIMITS.atoms) throw new UserError(`smiles：有 ${mol.atoms.length} 个原子，超过单个分子上限 ${LIMITS.atoms}`);
+      cdxml = moleculeToCDXML(mol, opts);
+      res = { exported: true };
+    }
+    res.bytes = Buffer.byteLength(cdxml);
+    let out = null;
+    if (WRITABLE && (spec || a.output_path)) {
+      const name = (String(spec?.id || 'structure').replace(/[^\w一-鿿.-]+/g, '-').replace(/^\.+/, '') || 'structure') + '.cdxml';
+      out = resolveOut(a.output_path, name, '.cdxml', /\.cdxml$/i);
+      writeOut(out, cdxml, a.overwrite === true);
+      res.path = out;
+    }
+    if (a.check) {
+      const bridge = await import('./chemdraw.mjs');
+      // worker 里的 writeOut 会推迟到主线程落盘，所以核对用一份临时文件
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ocg-cdxml-'));
+      const tmp = path.join(dir, 'check.cdxml');
+      try {
+        fs.writeFileSync(tmp, cdxml);
+        const expected = spec ? bridge.expectedSpecies(spec, res.frames) : [{ frame: 1, id: 'm', smiles: a.smiles }];
+        res.check = bridge.checkCDXML(tmp, expected, { deadline });
+      } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    }
+    const result = ok(res);
+    if (a.return_cdxml ?? !out) result.content.push({ type: 'text', text: cdxml });
+    return res.check && !res.check.ok ? { ...result, isError: true } : result;
+  },
+  read_structure_file: async (a, deadline) => {
+    if (HTTP_MODE) throw new UserError('read_structure_file 只支持本机 stdio 模式');
+    const p = strArg(a, 'path', 4096);
+    const file = path.isAbsolute(p) ? p : path.resolve(outputDir(), p);
+    if (!fs.existsSync(file)) throw new UserError('文件不存在：' + file);
+    const bridge = await import('./chemdraw.mjs');
+    const r = bridge.inspectFile(file, { deadline });
+    const structures = (r.structures || []).map(s => {
+      let ocg = null;
+      if (s.smiles) {
+        try { const x = analyze(s.smiles); ocg = { display: x.display, ok: x.ok, unsaturation: x.unsaturation, issues: x.issues.filter(i => i.level === 'error') }; }
+        catch (e) { ocg = { error: e.message }; }
+      }
+      return { ...s, ocg };
+    });
+    return ok({ file, count: structures.length, structures, warnings: r.warnings || [] });
   },
   list_topics: () => ok({ site: CATALOG.site, topics: CATALOG.topics.map(({ id, title, summary, url, verification, hasSpec }) => ({ id, title, summary, url, verification, hasSpec })) }),
   get_topic: a => {

@@ -1,0 +1,5 @@
+{
+  "//": "合并进 Organic-Chemistry-Graph 后，根目录 package.json 的 \"type\": \"module\" 会让 Node 把 site/*.js 当成 ES 模块；这里恢复上游的 CommonJS 语义。",
+  "private": true,
+  "type": "commonjs"
+}
