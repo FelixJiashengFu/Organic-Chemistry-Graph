@@ -1,0 +1,65 @@
+name: Release
+
+# Pushing a version tag (for example v0.8.0) builds the toolkit and publishes a GitHub
+# Release with the toolkit distributions and a zip of the Skill folder, after validate.yml passes.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # validate.yml also builds and uploads the toolkit-dist artifact the release publishes.
+  validate:
+    uses: ./.github/workflows/validate.yml
+
+  release:
+    needs: [validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check that the tag matches the toolkit version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' toolkit/pyproject.toml)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match toolkit version $version"; exit 1; }
+
+      - name: Download distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: toolkit-dist
+          path: dist
+
+      - name: Package the Skill folder
+        # The archive is what the installer copies: the Skill without its tests.
+        run: |
+          zip="dist/chemdraw-skill-$GITHUB_REF_NAME.zip"
+          git archive --format=zip --prefix=chemdraw/ -o "$zip" HEAD:skill/chemdraw
+          zip -q -d "$zip" "chemdraw/tests/*"
+          unzip -Z1 "$zip" | grep -q '^chemdraw/SKILL.md$'
+          ! unzip -Z1 "$zip" | grep -q '^chemdraw/tests/'
+
+      - name: Build the Claude Code plugin
+        run: |
+          python3 scripts/build_plugin.py --out build/chemdraw-skill
+          (cd build && zip -q -r "../dist/chemdraw-skill-plugin-$GITHUB_REF_NAME.zip" chemdraw-skill)
+
+      - name: Write checksums
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *a[0-9]*|*b[0-9]*|*rc*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --title "ChemDraw Skill $GITHUB_REF_NAME" --generate-notes --verify-tag $prerelease
