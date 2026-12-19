@@ -2,7 +2,7 @@
 
 不对称烯烃丙烯与 HBr 按 **Markovnikov 规则** 发生离子型亲电加成生成 2-溴丙烷的 3 帧分步机理，3 根成对弯箭头。紫圈追踪含氢较多的端碳 C1，青圈追踪稳定正电荷的仲碳 C2，琥珀圈追踪离去并再亲核进攻的 Br4。
 
-在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/>
+在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/alkene-hbr-addition/>
 
 ## 文件
 

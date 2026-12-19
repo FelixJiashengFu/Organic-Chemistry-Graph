@@ -10,8 +10,8 @@
 ## 0. 准备
 
 ```bash
-git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Graph.git
-cd Organic-Chemistry-Graph
+git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction.git
+cd Organic-Chemistry-Reaction
 node tools/install.mjs            # 安装 skill，并打印本机绝对路径的 MCP 配置
 ```
 

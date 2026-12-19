@@ -4,7 +4,7 @@ description: 把有机反应机理画成逐帧核验过的单文件交互 HTML�
 license: AGPL-3.0-only（代码）与 CC-BY-SA-4.0（文字），见 LICENSING
 metadata:
   version: 2.1.0
-  homepage: https://felixjiashengfu.github.io/Organic-Chemistry-Graph/
+  homepage: https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/
 ---
 
 # Organic Chemistry Graph｜有机化学图解
