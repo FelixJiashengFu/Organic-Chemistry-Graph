@@ -11,4 +11,4 @@ export {
   aromaticRings, hybridization, ertlTPSA, detectFunctionalGroups, predictIR, estimatePkaSites,
   stereocenters, descriptors, morganFingerprint, compareMolecules,
 } from './descriptors.js';
-export const VERSION = '2.1.0';
+export const VERSION = '2.2.0';

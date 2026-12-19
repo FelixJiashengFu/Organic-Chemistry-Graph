@@ -3,7 +3,7 @@ name: organic-chemistry-graph
 description: 把有机反应机理画成逐帧核验过的单文件交互 HTML（骨架式 SVG、红色弯箭头、⊕/⊖、孤对电子、追踪圈），并用脚本核对每个结构的价键与电子账、每一步的元素/电荷/电子守恒、以及弯箭头推出的键级变化是否与下一帧一致。也能单独分析 SMILES（分子式、分子量、不饱和度、自由基）、画结构式 SVG、检查反应式配平，把核验过的机理导出成 ChemDraw 可编辑的 CDXML 并读回比对，或读出 .cdxml/.cdx/.mol/.sdf 里的结构。用户说“画机理”“弯箭头”“反应机理图解”“推电子”“这一步电荷守恒吗”“画个结构式”“检查这个反应配平”“arrow pushing”“draw the mechanism”“导出 ChemDraw / cdxml”，或给出一道有机机理题、合成路线题时使用。
 license: AGPL-3.0-only（代码）与 CC-BY-SA-4.0（文字），见 LICENSING
 metadata:
-  version: 2.1.0
+  version: 2.2.0
   homepage: https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/
 ---
 
@@ -71,8 +71,9 @@ metadata:
 
 ## 也有 MCP 服务器
 
-同一引擎还打包成 MCP 服务器（仓库 `mcp/`），本地 stdio 共 18 个工具（HTTP 17 个）：
+同一引擎还打包成 MCP 服务器（仓库 `mcp/`），本地 stdio 共 19 个工具（HTTP 18 个）：
 - 本地核心：`analyze_molecule`、`analyze_functional_groups`、`compare_molecules`、`render_structure`、`check_reaction`、`verify_mechanism`、`build_mechanism_page`
+- 立体化学：`check_stereochemistry`（需要 RDKit）
 - ChemDraw：`export_cdxml`（本地可加 `check`）、`read_structure_file`（仅本地 stdio）
 - 专题检索：`list_topics`、`get_topic`、`get_style_guide`、`search`、`fetch`
 - 开源公共服务（OPSIN / PubChem，免 Key）：`name_to_smiles`、`lookup_compound`、`get_compound_safety`、`search_similar_compounds`

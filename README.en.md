@@ -10,11 +10,11 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 
 [简体中文](README.md) · **English**
 
-[![Engine](https://img.shields.io/badge/engine-v2.1.0-9e2f1f)](package.json)
+[![Engine](https://img.shields.io/badge/engine-v2.2.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
-[![MCP](https://img.shields.io/badge/MCP-18%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+[![MCP](https://img.shields.io/badge/MCP-19%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
 [![ChemDraw](https://img.shields.io/badge/ChemDraw-CDXML%20export%20%2B%20Skill-9e2f1f)](#chemdraw-skill)
 ![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
@@ -35,10 +35,10 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 
 | How you want to use it | Entry point | Requirements |
 | --- | --- | --- |
-| **Install a desktop app** | [Download v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest): macOS `.dmg` or single-file `.html` | macOS 13+ (Apple silicon and Intel); the single-file app opens in any modern browser |
+| **Install a desktop app** | [Download v2.2.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest): macOS `.dmg` or single-file `.html` | macOS 13+ (Apple silicon and Intel); the single-file app opens in any modern browser |
 | **Explore interactive mechanisms** | [Online Topic Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/) ([local `index.html`](index.html)) | Any modern browser; single HTML files work completely offline |
 | **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
-| **Connect to an AI coding agent** | [MCP Server (18 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
+| **Connect to an AI coding agent** | [MCP Server (19 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
 | **Keep editing in ChemDraw, make journal figures** | Each topic's `.cdxml` · `ochem cdxml` · [ChemDraw Skill](chemdraw/README.md) | Export has no dependencies; readback checks, journal styles and image-to-structure need its Python runtime (`npm run chemdraw:install`) |
 | **Run from CLI or scripts** | `ochem` CLI powered by [`core/`](core/) | Node ≥ 18; zero external npm runtime dependencies |
 | **Download a mechanism figure** | [Try Diels–Alder, frame 2](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/diels-alder/?view=nvkchem#s2) | Select **NVKChem**, then **下载本帧 SVG** to save the current frame. All 23 frames work offline |
@@ -107,8 +107,8 @@ Starting with v2.0.0 there is a standalone app. The 8 mechanism topics, the mole
 
 | Form | Download from [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest) | Notes |
 | --- | --- | --- |
-| **macOS app** | `Organic-Chemistry-Graph-2.1.0-macOS.dmg` (or `.zip`) | Native window with a translucent sidebar that follows the system light or dark mode. Menus and shortcuts: ⌘1–⌘7 switch pages, ⌘, opens the online and model settings, ⌘K search, ⌘O open a mechanism spec, ⌘+/⌘− zoom; downloads use the system save panel. Universal binary, macOS 13 or later |
-| **Single-file HTML** | `Organic-Chemistry-Graph-2.1.0.html` | Opens in any modern browser on Windows, Linux or iPad; easy to send to classmates |
+| **macOS app** | `Organic-Chemistry-Graph-2.2.0-macOS.dmg` (or `.zip`) | Native window with a translucent sidebar that follows the system light or dark mode. Menus and shortcuts: ⌘1–⌘7 switch pages, ⌘, opens the online and model settings, ⌘K search, ⌘O open a mechanism spec, ⌘+/⌘− zoom; downloads use the system save panel. Universal binary, macOS 13 or later |
+| **Single-file HTML** | `Organic-Chemistry-Graph-2.2.0.html` | Opens in any modern browser on Windows, Linux or iPad; easy to send to classmates |
 
 What the app does:
 
@@ -288,7 +288,7 @@ flowchart LR
     C --> V{"<b>Automated Ledger Check</b><br/>Valence · Balance · Curved Arrows"}
     V -- "Verified per atom" --> O1["<b>Offline Single-File HTML</b><br/>Hand-drawn SVG · Atom Tracking"]
     V -- "Interactive UI" --> O2["<b>Playground & ochem CLI</b><br/>Structure SVG · TPSA / IR / Compare"]
-    V -- "Agent Bridge" --> O3["<b>18-Tool MCP & Skill</b><br/>Local Checks + OPSIN / PubChem"]
+    V -- "Agent Bridge" --> O3["<b>19-Tool MCP & Skill</b><br/>Local Checks + OPSIN / PubChem"]
 ```
 
 <details>
