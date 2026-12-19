@@ -9,6 +9,32 @@ let repoURL = URL(string: "https://github.com/FelixJiashengFu/Organic-Chemistry-
 let releasesURL = URL(string: "https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases")!
 let siteURL = URL(string: "https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/")!
 
+/// 界面语言：「跟随系统」或手动选的中 / 英文。手动选择同时写进 App 自己的 AppleLanguages，
+/// 下次启动时系统面板（打开、保存）也用同一种语言。
+/// 只在主线程读写。
+enum Lang {
+  static var pref: String {
+    let p = UserDefaults.standard.string(forKey: "ocg.language") ?? "auto"
+    return ["zh", "en"].contains(p) ? p : "auto"
+  }
+  static var system = Locale.preferredLanguages.first ?? "zh-Hans"
+  static var code: String { pref != "auto" ? pref : system.lowercased().hasPrefix("zh") ? "zh" : "en" }
+
+  static func set(_ p: String) {
+    let d = UserDefaults.standard
+    if p == "zh" || p == "en" {
+      d.set(p, forKey: "ocg.language")
+      d.set([p == "en" ? "en" : "zh-Hans"], forKey: "AppleLanguages")
+    } else {
+      d.removeObject(forKey: "ocg.language")
+      d.removeObject(forKey: "AppleLanguages")
+      let all = CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String]
+      system = all?.first ?? system
+    }
+  }
+}
+func tr(_ zh: String, _ en: String) -> String { Lang.code == "en" ? en : zh }
+
 /// 顶部 52px 的透明条：拖动窗口、双击按系统设置缩放或最小化。
 final class DragStrip: NSView {
   override var mouseDownCanMoveWindow: Bool { true }
@@ -30,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
   var loaded = false
   var downloadNames: [ObjectIdentifier: String] = [:]
   let net = NetBridge()
+  var scripts: WKUserContentController?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     buildMenu()
@@ -38,13 +65,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     let ucc = WKUserContentController()
     ucc.add(self, name: "ocg")
     ucc.addScriptMessageHandler(net, contentWorld: .page, name: "ocgNet")
-    ucc.addUserScript(WKUserScript(source: "window.__OCG_SHELL__='mac';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    scripts = ucc
+    injectShell()
     config.userContentController = ucc
     config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
 
     let frame = NSRect(x: 0, y: 0, width: 1280, height: 820)
     window = NSWindow(contentRect: frame, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-    window.title = "有机化学图解"
+    window.title = tr("有机化学图解", "Organic Chemistry Graph")
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.minSize = NSSize(width: 960, height: 620)
@@ -116,33 +144,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
     let appName = "Organic Chemistry Graph"
     _ = submenu(appName, [
-      item("关于 \(appName)", #selector(showAbout), target: self),
+      item(tr("关于 \(appName)", "About \(appName)"), #selector(showAbout), target: self),
       .separator(),
-      item("联网与模型…", #selector(showSettings), ",", target: self),
+      item(tr("联网与模型…", "Online & Models…"), #selector(showSettings), ",", target: self),
       .separator(),
-      item("隐藏 \(appName)", #selector(NSApplication.hide(_:)), "h"),
-      item("隐藏其他", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
-      item("全部显示", #selector(NSApplication.unhideAllApplications(_:))),
+      item(tr("隐藏 \(appName)", "Hide \(appName)"), #selector(NSApplication.hide(_:)), "h"),
+      item(tr("隐藏其他", "Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
+      item(tr("全部显示", "Show All"), #selector(NSApplication.unhideAllApplications(_:))),
       .separator(),
-      item("退出 \(appName)", #selector(NSApplication.terminate(_:)), "q"),
+      item(tr("退出 \(appName)", "Quit \(appName)"), #selector(NSApplication.terminate(_:)), "q"),
     ])
-    _ = submenu("文件", [
-      item("打开机理规格…", #selector(openSpecPanel), "o", target: self),
+    _ = submenu(tr("文件", "File"), [
+      item(tr("打开机理规格…", "Open Mechanism Spec…"), #selector(openSpecPanel), "o", target: self),
       .separator(),
-      item("关闭窗口", #selector(NSWindow.performClose(_:)), "w"),
+      item(tr("关闭窗口", "Close Window"), #selector(NSWindow.performClose(_:)), "w"),
     ])
-    _ = submenu("编辑", [
-      item("撤销", Selector(("undo:")), "z"),
-      item("重做", Selector(("redo:")), "z", [.command, .shift]),
+    _ = submenu(tr("编辑", "Edit"), [
+      item(tr("撤销", "Undo"), Selector(("undo:")), "z"),
+      item(tr("重做", "Redo"), Selector(("redo:")), "z", [.command, .shift]),
       .separator(),
-      item("剪切", #selector(NSText.cut(_:)), "x"),
-      item("拷贝", #selector(NSText.copy(_:)), "c"),
-      item("粘贴", #selector(NSText.paste(_:)), "v"),
-      item("全选", #selector(NSText.selectAll(_:)), "a"),
+      item(tr("剪切", "Cut"), #selector(NSText.cut(_:)), "x"),
+      item(tr("拷贝", "Copy"), #selector(NSText.copy(_:)), "c"),
+      item(tr("粘贴", "Paste"), #selector(NSText.paste(_:)), "v"),
+      item(tr("全选", "Select All"), #selector(NSText.selectAll(_:)), "a"),
       .separator(),
-      item("搜索专题与命令…", #selector(showPalette), "k", target: self),
+      item(tr("搜索专题与命令…", "Search or Jump To…"), #selector(showPalette), "k", target: self),
     ])
-    let views: [(String, String)] = [("概览", "home"), ("机理专题", "library"), ("分子工作台", "molecule"), ("反应与对比", "reaction"), ("机理工作室", "studio"), ("联网与模型", "settings"), ("关于与许可", "about")]
+    let views: [(String, String)] = [(tr("概览", "Overview"), "home"), (tr("机理专题", "Mechanisms"), "library"), (tr("分子工作台", "Molecule Workbench"), "molecule"), (tr("反应与对比", "Reactions & Similarity"), "reaction"), (tr("机理工作室", "Mechanism Studio"), "studio"), (tr("联网与模型", "Online & Models"), "settings"), (tr("关于与许可", "About & License"), "about")]
     var viewItems: [NSMenuItem] = views.enumerated().map { i, v in
       let m = item(v.0, #selector(goView(_:)), "\(i + 1)", target: self, tag: i)
       m.representedObject = v.1
@@ -150,26 +178,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
     viewItems += [
       .separator(),
-      item("实际大小", #selector(zoomReset), "0", target: self),
-      item("放大", #selector(zoomIn), "+", target: self),
-      item("缩小", #selector(zoomOut), "-", target: self),
+      item(tr("实际大小", "Actual Size"), #selector(zoomReset), "0", target: self),
+      item(tr("放大", "Zoom In"), #selector(zoomIn), "+", target: self),
+      item(tr("缩小", "Zoom Out"), #selector(zoomOut), "-", target: self),
       .separator(),
-      item("进入全屏幕", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
+      item(tr("进入全屏幕", "Enter Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
     ]
-    _ = submenu("显示", viewItems)
-    let windowMenu = submenu("窗口", [
-      item("最小化", #selector(NSWindow.performMiniaturize(_:)), "m"),
-      item("缩放", #selector(NSWindow.performZoom(_:))),
+    let language = NSMenuItem(title: tr("语言", "Language"), action: nil, keyEquivalent: "")
+    let languages = NSMenu(title: language.title)
+    for (title, p) in [(tr("跟随系统", "Follow System"), "auto"), ("中文", "zh"), ("English", "en")] {
+      let m = item(title, #selector(chooseLanguage(_:)), target: self)
+      m.representedObject = p
+      m.state = p == Lang.pref ? .on : .off
+      languages.addItem(m)
+    }
+    language.submenu = languages
+    viewItems += [.separator(), language]
+    _ = submenu(tr("显示", "View"), viewItems)
+    let windowMenu = submenu(tr("窗口", "Window"), [
+      item(tr("最小化", "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"),
+      item(tr("缩放", "Zoom"), #selector(NSWindow.performZoom(_:))),
     ])
     NSApp.windowsMenu = windowMenu.submenu
-    let help = submenu("帮助", [
-      item("项目主页", #selector(openLink(_:)), target: self, tag: 0),
-      item("版本发布", #selector(openLink(_:)), target: self, tag: 1),
-      item("在线网站", #selector(openLink(_:)), target: self, tag: 2),
+    let help = submenu(tr("帮助", "Help"), [
+      item(tr("项目主页", "Project Home"), #selector(openLink(_:)), target: self, tag: 0),
+      item(tr("版本发布", "Releases"), #selector(openLink(_:)), target: self, tag: 1),
+      item(tr("在线网站", "Website"), #selector(openLink(_:)), target: self, tag: 2),
     ])
     NSApp.helpMenu = help.submenu
     NSApp.mainMenu = main
   }
+
+  /// 页面加载前就知道外壳与语言；换语言后重新登记，页面重载时仍是新语言。
+  func injectShell() {
+    scripts?.removeAllUserScripts()
+    scripts?.addUserScript(WKUserScript(source: "window.__OCG_SHELL__='mac';window.__OCG_LANG__='\(Lang.code)';window.__OCG_LANG_PREF__='\(Lang.pref)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+  }
+  func setLanguage(_ pref: String) {
+    Lang.set(pref)
+    buildMenu()
+    window.title = tr("有机化学图解", "Organic Chemistry Graph")
+    injectShell()
+    js("window.OCG&&OCG.applyLang('\(Lang.pref)','\(Lang.code)')")
+  }
+  @objc func chooseLanguage(_ sender: NSMenuItem) { if let p = sender.representedObject as? String { setLanguage(p) } }
 
   func js(_ code: String) { webView?.evaluateJavaScript(code, completionHandler: nil) }
   func jsString(_ s: String) -> String {
@@ -190,11 +242,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
   @objc func openLink(_ sender: NSMenuItem) { NSWorkspace.shared.open([repoURL, releasesURL, siteURL][sender.tag]) }
 
   @objc func showAbout() {
-    let credits = NSMutableAttributedString(string: "逐帧核验的有机反应机理、分子工作台、机理工作室与 ChemDraw 可编辑导出。默认离线运行；联网查询与模型 API 需要在「联网与模型」里手动打开。\n\n代码：AGPL-3.0-only · 文字与图示：CC BY-SA 4.0\n合并了 ChemDraw Skill（ZiChenWang114514/chemdraw-skill）。", attributes: [
+    let credits = NSMutableAttributedString(string: tr("逐帧核验的有机反应机理、分子工作台、机理工作室与 ChemDraw 可编辑导出。默认离线运行；联网查询与模型 API 需要在「联网与模型」里手动打开。\n\n代码：AGPL-3.0-only · 文字与图示：CC BY-SA 4.0\n合并了 ChemDraw Skill（ZiChenWang114514/chemdraw-skill）。", "Organic reaction mechanisms verified frame by frame, with Molecule Workbench, Mechanism Studio and editable ChemDraw export. Runs offline by default; turn on database lookups and the model API yourself in Online & Models.\n\nCode: AGPL-3.0-only · Text and figures: CC BY-SA 4.0\nIncludes ChemDraw Skill (ZiChenWang114514/chemdraw-skill)."), attributes: [
       .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor,
     ])
     NSApp.orderFrontStandardAboutPanel(options: [
-      .applicationName: "有机化学图解",
+      .applicationName: tr("有机化学图解", "Organic Chemistry Graph"),
       .credits: credits,
     ])
   }
@@ -203,7 +255,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.json]
     panel.allowsMultipleSelection = false
-    panel.message = "选择一个机理规格 JSON 文件"
+    panel.message = tr("选择一个机理规格 JSON 文件", "Choose a mechanism spec JSON file")
     panel.beginSheetModal(for: window) { [weak self] resp in
       guard resp == .OK, let url = panel.url else { return }
       self?.openSpec(at: url)
@@ -222,6 +274,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     if type == "open", let s = body["url"] as? String, let url = URL(string: s), ["http", "https", "mailto"].contains(url.scheme ?? "") {
       NSWorkspace.shared.open(url)
     }
+    if type == "lang", let p = body["pref"] as? String, ["auto", "zh", "en"].contains(p) { setLanguage(p) }
   }
 
   // MARK: 导航与下载
@@ -271,7 +324,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
   func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
     downloadNames.removeValue(forKey: ObjectIdentifier(download))
-    js("window.OCG&&OCG.toast(\(jsString("保存失败：" + error.localizedDescription)),'bad')")
+    js("window.OCG&&OCG.toast(\(jsString(tr("保存失败：", "Could not save: ") + error.localizedDescription)),'bad')")
   }
 
   // MARK: 页面里的弹窗、新窗口与文件选择
@@ -298,8 +351,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
   func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable (Bool) -> Void) {
     let alert = NSAlert()
     alert.messageText = message
-    alert.addButton(withTitle: "好")
-    alert.addButton(withTitle: "取消")
+    alert.addButton(withTitle: tr("好", "OK"))
+    alert.addButton(withTitle: tr("取消", "Cancel"))
     alert.beginSheetModal(for: window) { resp in completionHandler(resp == .alertFirstButtonReturn) }
   }
 
@@ -349,13 +402,13 @@ struct OnlineConfig {
     var c = OnlineConfig()
     c.lookups = d["lookups"] as? Bool ?? false
     c.ai = d["ai"] as? Bool ?? false
-    guard let p = d["provider"] as? String, ["anthropic", "openai"].contains(p) else { throw NetError.bad("未知的模型来源") }
+    guard let p = d["provider"] as? String, ["anthropic", "openai"].contains(p) else { throw NetError.bad(tr("未知的模型来源", "Unknown model provider")) }
     c.provider = p
     for (name, kp) in [("anthropic", \OnlineConfig.anthropic), ("openai", \OnlineConfig.openai)] {
       let e = d[name] as? [String: Any] ?? [:]
-      guard let b = OnlineConfig.cleanBaseURL(e["baseURL"] as? String ?? "") else { throw NetError.bad("接口地址要用 https，只有本机（localhost）可以用 http") }
+      guard let b = OnlineConfig.cleanBaseURL(e["baseURL"] as? String ?? "") else { throw NetError.bad(tr("接口地址要用 https，只有本机（localhost）可以用 http", "The base URL must use https; http is allowed only for localhost")) }
       let m = (e["model"] as? String ?? "").trimmingCharacters(in: .whitespaces)
-      guard m.isEmpty || OnlineConfig.validModel(m) else { throw NetError.bad("模型名里有不支持的字符") }
+      guard m.isEmpty || OnlineConfig.validModel(m) else { throw NetError.bad(tr("模型名里有不支持的字符", "The model name contains unsupported characters")) }
       c[keyPath: kp] = Endpoint(baseURL: b, model: m)
     }
     return c
@@ -428,7 +481,7 @@ enum Keychain {
     var q = base(provider)
     q[kSecValueData as String] = Data(key.utf8)
     q[kSecAttrComment as String] = host
-    q[kSecAttrLabel as String] = "Organic Chemistry Graph — \(provider == "openai" ? "OpenAI 兼容接口" : "Claude") API 密钥"
+    q[kSecAttrLabel as String] = "Organic Chemistry Graph — " + (provider == "openai" ? tr("OpenAI 兼容接口 API 密钥", "OpenAI-compatible API key") : tr("Claude API 密钥", "Claude API key"))
     return SecItemAdd(q as CFDictionary, nil)
   }
 
@@ -463,7 +516,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
 
   func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
     guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any], let op = body["op"] as? String else {
-      replyHandler(nil, "只接受主页面的请求")
+      replyHandler(nil, tr("只接受主页面的请求", "Only requests from the main page are accepted"))
       return
     }
     switch op {
@@ -479,14 +532,14 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
       let key = (body["key"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
       let cfg = OnlineConfig.load()
       let ep = provider == "openai" ? cfg.openai : cfg.anthropic
-      guard ["anthropic", "openai"].contains(provider) else { replyHandler(nil, "未知的模型来源"); return }
-      guard !key.isEmpty, key.count <= 1000, !key.contains(where: { $0.isWhitespace }) else { replyHandler(nil, "密钥格式不对"); return }
-      guard let host = OnlineConfig.hostKey(ep.baseURL) else { replyHandler(nil, "先填好接口地址，再保存密钥"); return }
+      guard ["anthropic", "openai"].contains(provider) else { replyHandler(nil, tr("未知的模型来源", "Unknown model provider")); return }
+      guard !key.isEmpty, key.count <= 1000, !key.contains(where: { $0.isWhitespace }) else { replyHandler(nil, tr("密钥格式不对", "The key format is invalid")); return }
+      guard let host = OnlineConfig.hostKey(ep.baseURL) else { replyHandler(nil, tr("先填好接口地址，再保存密钥", "Enter a base URL before saving the key")); return }
       let st = Keychain.save(provider, key: key, host: host)
-      if st == errSecSuccess { replyHandler(state(), nil) } else { replyHandler(nil, "钥匙串写入失败（\(st)）") }
+      if st == errSecSuccess { replyHandler(state(), nil) } else { replyHandler(nil, tr("钥匙串写入失败（\(st)）", "Could not write to Keychain (\(st))")) }
     case "key.delete":
       let provider = body["provider"] as? String ?? ""
-      guard ["anthropic", "openai"].contains(provider) else { replyHandler(nil, "未知的模型来源"); return }
+      guard ["anthropic", "openai"].contains(provider) else { replyHandler(nil, tr("未知的模型来源", "Unknown model provider")); return }
       Keychain.delete(provider)
       replyHandler(state(), nil)
     case "fetch":
@@ -497,7 +550,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
       if let id = body["id"] as? String { tasks[id]?.cancel() }
       replyHandler(true, nil)
     default:
-      replyHandler(nil, "未知操作")
+      replyHandler(nil, tr("未知操作", "Unknown operation"))
     }
   }
 
@@ -530,12 +583,12 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
   }
 
   func lookup(_ body: [String: Any], _ reply: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
-    guard OnlineConfig.load().lookups else { reply(nil, "联网查询没有打开"); return }
-    guard let s = body["url"] as? String, let url = URL(string: s), NetBridge.allowedLookup(url) else { reply(nil, "这个地址不在允许名单里"); return }
+    guard OnlineConfig.load().lookups else { reply(nil, tr("联网查询没有打开", "Database lookups are off")); return }
+    guard let s = body["url"] as? String, let url = URL(string: s), NetBridge.allowedLookup(url) else { reply(nil, tr("这个地址不在允许名单里", "This address is not on the allowlist")); return }
     var req = URLRequest(url: url, timeoutInterval: 25)
     req.setValue("application/json", forHTTPHeaderField: "Accept")
     if (body["method"] as? String) == "POST" {
-      guard let form = body["form"] as? [String: String], form.values.allSatisfy({ $0.count <= 4000 }) else { reply(nil, "表单格式不对"); return }
+      guard let form = body["form"] as? [String: String], form.values.allSatisfy({ $0.count <= 4000 }) else { reply(nil, tr("表单格式不对", "The form data is invalid")); return }
       req.httpMethod = "POST"
       req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
       req.httpBody = NetBridge.formEncode(form)
@@ -547,7 +600,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
         let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
         reply(["status": status, "body": String(decoding: data.prefix(2_000_000), as: UTF8.self)], nil)
       } catch {
-        reply(nil, "网络错误：" + error.localizedDescription)
+        reply(nil, tr("网络错误：", "Network error: ") + error.localizedDescription)
       }
     }
   }
@@ -555,14 +608,14 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
   // 模型：地址与鉴权全由设置决定；页面只给请求体
   func model(_ body: [String: Any], _ reply: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
     let cfg = OnlineConfig.load()
-    guard cfg.ai else { reply(nil, "模型 API 没有打开"); return }
-    guard let id = body["id"] as? String, !id.isEmpty, id.count <= 80, tasks[id] == nil else { reply(nil, "请求编号不对"); return }
+    guard cfg.ai else { reply(nil, tr("模型 API 没有打开", "The model API is off")); return }
+    guard let id = body["id"] as? String, !id.isEmpty, id.count <= 80, tasks[id] == nil else { reply(nil, tr("请求编号不对", "The request ID is invalid")); return }
     let kind = body["kind"] as? String ?? ""
     let ep = cfg.current
-    guard !ep.baseURL.isEmpty, let host = OnlineConfig.hostKey(ep.baseURL) else { reply(nil, "还没填接口地址"); return }
+    guard !ep.baseURL.isEmpty, let host = OnlineConfig.hostKey(ep.baseURL) else { reply(nil, tr("还没填接口地址", "No base URL entered yet")); return }
     let local = URLComponents(string: ep.baseURL).flatMap { $0.host }.map(OnlineConfig.isLocalHost) ?? false
     let key = Keychain.read(cfg.provider, host: host)
-    if key == nil && !(cfg.provider == "openai" && local) { reply(nil, "还没有为 \(host) 保存密钥"); return }
+    if key == nil && !(cfg.provider == "openai" && local) { reply(nil, tr("还没有为 \(host) 保存密钥", "No key saved for \(host) yet")); return }
 
     let path: String
     switch (cfg.provider, kind) {
@@ -570,13 +623,13 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
     case ("anthropic", "models"): path = "/v1/models?limit=1000"
     case ("openai", "chat"): path = "/chat/completions"
     case ("openai", "models"): path = "/models"
-    default: reply(nil, "未知请求"); return
+    default: reply(nil, tr("未知请求", "Unknown request")); return
     }
-    guard let url = URL(string: ep.baseURL + path) else { reply(nil, "接口地址不对"); return }
+    guard let url = URL(string: ep.baseURL + path) else { reply(nil, tr("接口地址不对", "The base URL is invalid")); return }
     var req = URLRequest(url: url, timeoutInterval: 180)
     if kind == "chat" {
       guard let text = body["body"] as? String, text.utf8.count <= 4_000_000, let data = text.data(using: .utf8),
-            (try? JSONSerialization.jsonObject(with: data)) is [String: Any] else { reply(nil, "请求体不对"); return }
+            (try? JSONSerialization.jsonObject(with: data)) is [String: Any] else { reply(nil, tr("请求体不对", "The request body is invalid")); return }
       req.httpMethod = "POST"
       req.httpBody = data
       req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -586,7 +639,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
       req.setValue(key, forHTTPHeaderField: "x-api-key")
       req.setValue(anthropicVersion, forHTTPHeaderField: "anthropic-version")
       if let beta = body["beta"] as? String, !beta.isEmpty {
-        guard beta.range(of: "^[a-z0-9-]+(,[a-z0-9-]+)*$", options: .regularExpression) != nil else { reply(nil, "beta 头不对"); return }
+        guard beta.range(of: "^[a-z0-9-]+(,[a-z0-9-]+)*$", options: .regularExpression) != nil else { reply(nil, tr("beta 头不对", "The beta header is invalid")); return }
         req.setValue(beta, forHTTPHeaderField: "anthropic-beta")
       }
     } else if let key {
@@ -615,7 +668,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
         var total = 0
         for try await line in bytes.lines {
           total += line.utf8.count
-          if total > 30_000_000 { throw NetError.bad("回复太长") }
+          if total > 30_000_000 { throw NetError.bad(tr("回复太长", "The reply is too long")) }
           batch.append(line)
           if Date().timeIntervalSince(last) > 0.08 {
             self?.push(id, batch)
@@ -629,7 +682,7 @@ final class NetBridge: NSObject, WKScriptMessageHandlerWithReply {
       } catch let e as URLError where e.code == .cancelled {
         reply(["status": 0, "cancelled": true], nil)
       } catch {
-        reply(nil, "网络错误：" + error.localizedDescription)
+        reply(nil, tr("网络错误：", "Network error: ") + error.localizedDescription)
       }
     }
   }

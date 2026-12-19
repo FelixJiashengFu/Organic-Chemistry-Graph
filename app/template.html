@@ -15,7 +15,7 @@
 <body>
 <div class="app">
   <aside class="side" aria-label="导航">
-    <a class="brand" href="#home" aria-label="有机化学图解 首页">__LOGO__<div><b>有机化学图解</b><small>Organic Chemistry Graph</small></div></a>
+    <a class="brand" href="#home" aria-label="有机化学图解 首页">__LOGO__<div><b>有机化学图解</b><small data-i18n>Organic Chemistry Graph</small></div></a>
     <button class="search-btn" type="button" data-cmd="palette" aria-label="搜索与命令">__I_SEARCH__<span>搜索专题与命令</span><kbd class="mod-k">⌘K</kbd></button>
     <nav class="nav">
       <p class="nav-h">浏览</p>
@@ -29,7 +29,7 @@
       <a href="#settings" data-view="settings">__I_GLOBE__<span>联网与模型</span><i class="net-dot" id="nav-net" hidden title="联网功能已打开"></i></a>
       <a href="#about" data-view="about">__I_INFO__<span>关于与许可</span></a>
     </nav>
-    <div class="side-foot"><span class="pulse" id="foot-pulse"></span><span id="foot-txt">离线运行</span> · v__VERSION__</div>
+    <div class="side-foot"><span class="pulse" id="foot-pulse"></span><span id="foot-txt">离线运行</span><span>· v__VERSION__</span><button class="lang-btn" type="button" id="lang-btn" title="Switch to English" aria-label="Switch to English">EN</button></div>
   </aside>
 
   <main class="main" id="main">
@@ -40,7 +40,7 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow">Organic Chemistry Graph · v__VERSION__</p>
-          <h1>每一根弯箭头，<br>都要对得上<em>电子账</em>。</h1>
+          <h1 data-i18n>每一根弯箭头，<br>都要对得上<em>电子账</em>。</h1>
           <p>把反应机理拆成逐帧结构：脚本从画出的分子重新读回每个原子，核对价键、孤对与电荷，再逐根检查弯箭头的电子去向。核验通过，就能导出离线页面和 ChemDraw 可编辑文件。</p>
           <div class="hero-actions">
             <a class="btn pri lg" href="#library">浏览机理专题 __I_RIGHT__</a>
@@ -74,7 +74,7 @@
 
     <!-- 专题库 -->
     <section class="view" id="view-library" aria-label="机理专题">
-      <div class="page-h"><div><p class="eyebrow">Mechanism Library</p><h1>机理专题</h1><p>每个专题都是独立的交互页：骨架式、弯箭头、追踪圈与守恒核验都来自同一份数据，带帧导航，可单独下载分享。</p></div></div>
+      <div class="page-h"><div><p class="eyebrow" data-i18n>Mechanism Library</p><h1>机理专题</h1><p>每个专题都是独立的交互页：骨架式、弯箭头、追踪圈与守恒核验都来自同一份数据，带帧导航，可单独下载分享。</p></div></div>
       <div class="lib-bar">
         <div class="search-wrap">__I_SEARCH__<input class="input" id="lib-q" type="search" placeholder="搜索：酯化、Birch、马氏规则…" aria-label="搜索专题"></div>
         <div class="chips" id="lib-cats"></div>
@@ -99,7 +99,7 @@
 
     <!-- 分子工作台 -->
     <section class="view" id="view-molecule" aria-label="分子工作台">
-      <div class="page-h"><div><p class="eyebrow">Molecule Workbench</p><h1>分子工作台</h1><p>输入 SMILES，现场画出骨架式，并由同一份数据算出分子式、不饱和度、逐原子电子账与化学信息学描述符。</p></div></div>
+      <div class="page-h"><div><p class="eyebrow" data-i18n>Molecule Workbench</p><h1>分子工作台</h1><p>输入 SMILES，现场画出骨架式，并由同一份数据算出分子式、不饱和度、逐原子电子账与化学信息学描述符。</p></div></div>
       <div class="split">
         <div class="stack">
           <form class="lookup" id="m-lk" hidden autocomplete="off">
@@ -154,7 +154,7 @@
 
     <!-- 反应与对比 -->
     <section class="view" id="view-reaction" aria-label="反应与对比">
-      <div class="page-h"><div><p class="eyebrow">Reactions &amp; Similarity</p><h1>反应与对比</h1><p>检查反应式两侧的元素、同位素、电荷、电子总数与原子映射号是否守恒；比较两个分子的指纹相似度与官能团差异。</p></div></div>
+      <div class="page-h"><div><p class="eyebrow" data-i18n>Reactions &amp; Similarity</p><h1>反应与对比</h1><p>检查反应式两侧的元素、同位素、电荷、电子总数与原子映射号是否守恒；比较两个分子的指纹相似度与官能团差异。</p></div></div>
       <div class="field"><label for="r-rx">反应 SMILES（反应物&gt;&gt;产物，或 反应物&gt;试剂&gt;产物）</label><input class="input" id="r-rx" value="CC(=O)O.OCC>>CC(=O)OCC.O" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
       <div class="chips" id="r-ex" style="margin-top:12px"></div>
       <div class="panel pad" style="margin-top:16px" id="r-out"></div>
@@ -171,7 +171,7 @@
 
     <!-- 机理工作室 -->
     <section class="view" id="view-studio" aria-label="机理工作室">
-      <div class="page-h"><div><p class="eyebrow">Mechanism Studio</p><h1>机理工作室</h1><p>编辑机理规格 JSON，逐帧核验弯箭头的电子账。全部通过后，可导出单文件离线页面、每帧 SVG 和 ChemDraw 可编辑的 CDXML。</p></div></div>
+      <div class="page-h"><div><p class="eyebrow" data-i18n>Mechanism Studio</p><h1>机理工作室</h1><p>编辑机理规格 JSON，逐帧核验弯箭头的电子账。全部通过后，可导出单文件离线页面、每帧 SVG 和 ChemDraw 可编辑的 CDXML。</p></div></div>
       <form class="ai-bar" id="s-ai" hidden autocomplete="off">
         <span class="ai-mark">__I_SPARK__</span>
         <input id="s-ai-task" placeholder="描述一个反应，让模型起草机理规格，例如：乙醛在稀 NaOH 中的羟醛加成，画到 3-羟基丁醛" spellcheck="false" aria-label="反应描述">
@@ -214,7 +214,7 @@
 
     <!-- 联网与模型 -->
     <section class="view" id="view-settings" aria-label="联网与模型">
-      <div class="page-h"><div><p class="eyebrow">Online &amp; Models</p><h1>联网与模型</h1><p>App 默认完全离线。下面两项都要你手动打开；关着的时候，它不会发出任何网络请求。</p></div></div>
+      <div class="page-h"><div><p class="eyebrow" data-i18n>Online &amp; Models</p><h1>联网与模型</h1><p>App 默认完全离线。下面两项都要你手动打开；关着的时候，它不会发出任何网络请求。</p></div></div>
       <div class="set-grid">
         <div class="panel set-card" id="set-lk-card">
           <div class="set-head">
@@ -254,7 +254,7 @@
         </div>
       </div>
 
-      <h2 class="sec">隐私与费用 <small>PRIVACY</small></h2>
+      <h2 class="sec">隐私与费用 <small data-i18n>PRIVACY</small></h2>
       <ul class="issues panel pad" id="set-privacy">
         <li class="info"><span>关掉开关后不发出任何请求；首页的统计会显示本次会话一共发出了多少个。</span></li>
         <li class="info"><span>数据库查询只能访问上面两个地址；发出去的只有名称或 SMILES。</span></li>
@@ -267,17 +267,17 @@
     <!-- 关于 -->
     <section class="view" id="view-about" aria-label="关于与许可">
       <div class="panel about-hero">__LOGO__<div><p class="eyebrow" style="margin-bottom:6px">Version __VERSION__ · Build __BUILD__</p><h1>有机化学图解</h1><p>Organic Chemistry Graph：逐帧核验的有机反应机理、零依赖化学引擎、MCP 服务器、Agent Skill 与 ChemDraw 可编辑导出。整个 App 是一个离线文件，不联网也能用；联网查询与模型 API 都是可选的，默认关闭。</p></div></div>
-      <h2 class="sec">许可 <small>LICENSING</small></h2>
+      <h2 class="sec">许可 <small data-i18n>LICENSING</small></h2>
       <div class="cols">
         <div class="panel lic"><h3>代码 · AGPL-3.0-only</h3><p>引擎（core/）、MCP 服务器、Skill 脚本、工具与本 App 的代码。修改后通过网络提供服务，也要公开对应源码。v1.0.0 及更早版本仍按 MIT 许可。</p></div>
         <div class="panel lic"><h3>文字与图示 · CC BY-SA 4.0</h3><p>README、文档、SKILL.md、专题页文字与说明。转载请署名并以相同许可发布。课程资料与第三方内容各归原作者，见仓库 LICENSING。</p></div>
       </div>
       <h2 class="sec">在终端里使用 <small>同一套引擎</small></h2>
       <div class="cols">
-        <div class="panel lic"><h3>MCP 服务器（18 个工具）</h3><p>Claude、Codex、Cursor、Gemini 等客户端可直接调用核验与导出。</p><div class="cmd"><code>claude mcp add --scope user organic-chemistry-graph -- node /ABS/PATH/mcp/server.mjs</code><button type="button" data-copy>拷贝</button></div></div>
+        <div class="panel lic"><h3>MCP 服务器（19 个工具）</h3><p>Claude、Codex、Cursor、Gemini 等客户端可直接调用核验与导出。</p><div class="cmd"><code>claude mcp add --scope user organic-chemistry-graph -- node /ABS/PATH/mcp/server.mjs</code><button type="button" data-copy>拷贝</button></div></div>
         <div class="panel lic"><h3>Agent Skill 与 ChemDraw Skill</h3><p>在仓库里一条命令安装两个 Skill 和 ChemDraw 运行环境。</p><div class="cmd"><code>node tools/install.mjs --with-chemdraw</code><button type="button" data-copy>拷贝</button></div></div>
       </div>
-      <h2 class="sec">致谢 <small>Credits</small></h2>
+      <h2 class="sec">致谢 <small data-i18n>Credits</small></h2>
       <ul class="credits panel pad">
         <li><b>ChemDraw Skill</b><span class="muted">ZiChenWang114514/chemdraw-skill（AGPL-3.0 / CC BY-SA 4.0），合并在仓库 chemdraw/，提供 CDXML 读回与期刊样式。</span></li>
         <li><b>NVKChem</b><span class="muted">专题页的第二套矢量画法。</span></li>

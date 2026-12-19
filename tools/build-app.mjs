@@ -1,13 +1,14 @@
 // 生成独立 App：
 //   dist/app/Organic-Chemistry-Graph.html   单文件离线版（浏览器双击即开）
 //   dist/macos/Organic Chemistry Graph.app  macOS 原生窗口版（--mac，仅在 macOS 上；另出 .zip 与 .dmg）
-// 界面源码在 app/（template.html、app.css、online.js、app.js、macos/），引擎来自 core/，专题页来自 topics/。
+// 界面源码在 app/（template.html、app.css、i18n.js、online.js、app.js、macos/），引擎来自 core/，专题页来自 topics/。
 // 运行：node tools/build-app.mjs [--mac] [--out DIR]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CATS_EN, TOPICS_EN, DEMO_LABELS_EN, specInEnglish, coverInEnglish } from '../app/catalog-en.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lf = s => s.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
@@ -113,14 +114,21 @@ async function topicData(L) {
     const spec = fs.existsSync(specPath) ? JSON.parse(fs.readFileSync(specPath, 'utf8')) : null;
     const cdxPath = path.join(dir, `${t.id}.cdxml`);
     const cdxml = fs.existsSync(cdxPath) ? lf(fs.readFileSync(cdxPath, 'utf8')) : null;
+    const en = { ...TOPICS_EN[t.id] };
     let checks, kind = t.kind, cover;
     if (spec) {
       const rep = L.verifyMechanism(spec);
       if (!rep.ok) throw new Error(`专题 ${t.id} 的规格未通过核验`);
       checks = `${rep.summary.passed}/${rep.summary.total}`;
       kind = `${t.kind} · ${spec.frames.length} 帧`;
-      const f = rep.frames[t.coverFrame ?? 0];
-      cover = f.svg;
+      en.kind = `${en.kind} · ${spec.frames.length} frames`;
+      const at = t.coverFrame ?? 0;
+      cover = rep.frames[at].svg;
+      const specEn = specInEnglish(spec);
+      if (specEn) en.spec = specEn;
+      const repEn = L.verifyMechanism(specEn || coverInEnglish(spec, at));
+      if (!repEn.ok || repEn.summary.passed !== rep.summary.passed) throw new Error(`专题 ${t.id} 的英文规格核验结果与中文版不同`);
+      en.cover = repEn.frames[at].svg;
     } else {
       const v = JSON.parse(fs.readFileSync(path.join(dir, 'verification.json'), 'utf8'));
       checks = `${v.passed}/${v.total}`;
@@ -130,7 +138,7 @@ async function topicData(L) {
       const draw = s => L.renderMolecule(s, { bondLength: r ? 24 : 30, highlight: t.coverHl || {} });
       cover = r ? `<div class="rx"><div>${draw(l)}</div><span class="arr">→</span><div>${draw(r)}</div></div>` : draw(l);
     }
-    out.push({ id: t.id, cat: t.cat, short: t.short, title: t.title, subtitle: t.subtitle, kind, keywords: t.keywords, checks, cover, html, spec, cdxml });
+    out.push({ id: t.id, cat: t.cat, short: t.short, title: t.title, subtitle: t.subtitle, kind, keywords: t.keywords, checks, cover, html, spec, cdxml, en });
   }
   return out;
 }
@@ -146,14 +154,15 @@ export async function buildAppHTML() {
   const topics = await topicData(L);
   // 模型起草规格时读的格式说明与约定（与 Skill 同一份）
   const aiGuide = ['spec-format.md', 'conventions.md'].map(f => lf(read('skills/organic-chemistry-graph/references/' + f)).trim()).join('\n\n');
-  const data = { version, build, cats: CATS, topics, featured: FEATURED, stageTopic: STAGE_TOPIC, demos: DEMOS, icons: ICONS, aiGuide };
+  const demos = DEMOS.map(d => ({ ...d, en: { label: DEMO_LABELS_EN[d.id], spec: specInEnglish(d.spec) } }));
+  const data = { version, build, cats: CATS, catsEn: CATS_EN, topics, featured: FEATURED, stageTopic: STAGE_TOPIC, demos, icons: ICONS, aiGuide };
   const favicon = 'data:image/svg+xml,' + encodeURIComponent(read('docs/assets/logo.svg').replace(/\n\s*/g, ' '));
   let n = 0;
   let html = read('app/template.html')
     .replace('/*__CSS__*/', () => read('app/app.css'))
     .replace('__DATA__', () => scriptJSON(data))
     .replace('/*__LIB__*/', () => bundleCore().replace(/<\/script/gi, '<\\/script'))
-    .replace('/*__APP__*/', () => (read('app/online.js') + '\n' + read('app/app.js')).replace(/<\/script/gi, '<\\/script'))
+    .replace('/*__APP__*/', () => ['i18n', 'online', 'app'].map(f => read(`app/${f}.js`)).join('\n').replace(/<\/script/gi, '<\\/script'))
     .replace('__FAVICON__', () => favicon)
     .replace(/__LOGO__/g, () => logo(++n))
     .replace(/__VERSION__/g, version)

@@ -118,9 +118,11 @@ What the app does:
 - **Reactions and similarity**: balance checks (elements, isotopes, charge, electrons, atom maps) and Morgan similarity between two molecules.
 - **Mechanism studio**: edit a mechanism spec in JSON and verify it frame by frame; once it passes, export an offline page, per-frame SVG and CDXML. It ships with the 5 topic specs and a "reversed arrow" example that fails on purpose.
 
+The interface is available in **English and Chinese** and follows the system language by default. Switch at any time with the `EN` / `中文` button at the bottom of the sidebar, or with **View › Language** on macOS. Models draft and explain in the interface language. The engine's verification messages, the reference IR and pKa tables, and the topic pages are still in Chinese only.
+
 ### Online lookups and models (optional, off by default)
 
-Both features are turned on by hand on the **联网与模型** (Online & models) page. While they are off the app makes no network requests at all; the overview shows how many requests this session has made.
+Both features are turned on by hand on the **Online & Models** page. While they are off the app makes no network requests at all; the overview shows how many requests this session has made.
 
 | Feature | What it does | What gets sent | Available in |
 | --- | --- | --- | --- |
