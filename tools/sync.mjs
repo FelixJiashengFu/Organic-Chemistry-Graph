@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
-const SITE = 'https://felixjiashengfu.github.io/Organic-Chemistry-Graph/';
+const SITE = 'https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/';
 const targets = ['mcp/lib', 'skills/organic-chemistry-graph/scripts/lib'];
 const coreFiles = fs.readdirSync(path.join(root, 'core')).filter(f => f.endsWith('.js') && !f.startsWith('._'));
 let drift = [];
@@ -64,7 +64,7 @@ for (const id of fs.readdirSync(path.join(root, 'topics')).sort()) {
   const spec = fs.existsSync(path.join(dir, 'spec.json')) ? JSON.parse(read(path.join(dir, 'spec.json'))) : null;
   topics.push({
     id, title, summary: para.replace(/\s+/g, ' ').slice(0, 400),
-    url: `${SITE}topics/${id}/`, source: `https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/tree/main/topics/${id}`,
+    url: `${SITE}topics/${id}/`, source: `https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/tree/main/topics/${id}`,
     verification: ver, hasSpec: !!spec, readme,
     ...(fs.existsSync(path.join(dir, `${id}.cdxml`)) ? { cdxml: `${SITE}topics/${id}/${id}.cdxml` } : {}),
   });

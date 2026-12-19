@@ -2,7 +2,7 @@
 
 苯在 Lewis 酸催化剂 **FeBr₃** 存在下与 Br₂ 发生亲电芳香取代生成溴苯与 HBr 的 4 帧分步机理，5 根成对弯箭头。苯环全程采用凯库勒式以逐键追踪 π 键开裂、**Wheland σ-络合物** 形成与去质子芳构化恢复过程。紫圈追踪发生取代的 C1，青圈追踪亲电溴 Br7，琥珀圈追踪离去的质子 H10。
 
-在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/>
+在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/eas-bromination/>
 
 ## 文件
 

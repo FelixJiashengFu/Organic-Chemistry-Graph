@@ -2,7 +2,7 @@
 
 两分子乙醛在稀碱（OH⁻）催化下经 **羟醛加成** 生成 β-羟基醛，加热后经 **E1cb 消除** 脱水得到共轭 α,β-不饱和醛（巴豆醛）的 6 帧分步机理，14 根成对弯箭头。紫圈追踪亲核 α-碳 C1，青圈追踪亲电端羰基碳 C4，琥珀圈追踪随 OH⁻ 离去的 β-羟基氧 O5。
 
-在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/aldol-condensation/>
+在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/aldol-condensation/>
 
 ## 文件
 

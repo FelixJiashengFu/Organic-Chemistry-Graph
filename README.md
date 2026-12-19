@@ -11,7 +11,7 @@
 **简体中文** · [English](README.en.md)
 
 [![Engine](https://img.shields.io/badge/engine-v2.1.0-9e2f1f)](package.json)
-[![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
+[![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
 [![MCP](https://img.shields.io/badge/MCP-18%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
@@ -19,7 +19,7 @@
 ![Zero Dependencies](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
 
-[在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [下载 App](#独立-app) · [专题图库](#专题图库) · [快速开始](#快速开始) · [核心能力](#核心能力) · [工作原理](#工作原理) · [ChemDraw Skill](#chemdraw-skill) · [MCP 与开源生态](#mcp-与开源生态) · [课程资料](#课程资料) · [本库规则](#本库规则)
+[在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/) · [下载 App](#独立-app) · [专题图库](#专题图库) · [快速开始](#快速开始) · [核心能力](#核心能力) · [工作原理](#工作原理) · [ChemDraw Skill](#chemdraw-skill) · [MCP 与开源生态](#mcp-与开源生态) · [课程资料](#课程资料) · [本库规则](#本库规则)
 
 <img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph 界面示意：左侧为单文件离线机理页与逐帧电子账核验，右侧为结构式工作台与 MCP 服务器">
 
@@ -35,10 +35,10 @@
 
 | 你想怎么用 | 入口 | 需要什么 |
 | --- | --- | --- |
-| **装成桌面 App** | [下载 v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest)：macOS `.dmg` 或单文件 `.html` | macOS 13+（Apple 芯片与 Intel）；单文件版任何现代浏览器都能开 |
-| **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
-| **下载机理矢量图** | [试读 Diels–Alder 第 2 帧](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | 选择 **NVKChem**，点击 **下载本帧 SVG**。5 个专题共 23 帧，离线可用 |
-| **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
+| **装成桌面 App** | [下载 v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest)：macOS `.dmg` 或单文件 `.html` | macOS 13+（Apple 芯片与 Intel）；单文件版任何现代浏览器都能开 |
+| **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
+| **下载机理矢量图** | [试读 Diels–Alder 第 2 帧](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/diels-alder/?view=nvkchem#s2) | 选择 **NVKChem**，点击 **下载本帧 SVG**。5 个专题共 23 帧，离线可用 |
+| **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
 | **接进 AI 智能体协作** | [MCP 服务器（18 工具）](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18（或 Deno / Bun）；可选免 Key 联网查 OPSIN & PubChem |
 | **在 ChemDraw 里继续改、出期刊图** | 每个专题的 `.cdxml` · `ochem cdxml` · [ChemDraw Skill](chemdraw/README.zh-cn.md) | 导出零依赖；读回核对、期刊样式、图片识别结构等需要 Python 运行环境（`npm run chemdraw:install`） |
 | **接进命令行或本地脚本** | `ochem` 命令行（[`core/`](core/) 零依赖引擎） | Node ≥ 18；零第三方 npm 运行时依赖 |
@@ -56,25 +56,25 @@
 <table>
   <tr>
     <td width="33%" align="center">
-      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-steps/">
         <img src="topics/birch-anisic-acid-steps/preview.png" alt="Birch 还原–烷基化分步机理页截图">
       </a>
       <br>
-      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">Birch 还原–烷基化（11 帧）</a></b> · 核验 92/92</sub>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-steps/">Birch 还原–烷基化（11 帧）</a></b> · 核验 92/92</sub>
     </td>
     <td width="33%" align="center">
-      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-animation/">
         <img src="topics/birch-anisic-acid-animation/preview.png" alt="Birch 2D 机理动画页截图">
       </a>
       <br>
-      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">Birch 2D 机理动画（13 幕）</a></b> · 核验 74/74</sub>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-animation/">Birch 2D 机理动画（13 幕）</a></b> · 核验 74/74</sub>
     </td>
     <td width="33%" align="center">
-      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/ruo4-phenyl-to-cooh/">
         <img src="topics/ruo4-phenyl-to-cooh/preview.png" alt="RuO4 芳环降解 2D 与 3D 机理页截图">
       </a>
       <br>
-      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">RuO₄ 芳环降解（2D + 3D）</a></b> · 76/76 + 43/43</sub>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/ruo4-phenyl-to-cooh/">RuO₄ 芳环降解（2D + 3D）</a></b> · 76/76 + 43/43</sub>
     </td>
   </tr>
 </table>
@@ -83,14 +83,14 @@
 
 | 专题 | 反应路线与内容亮点 | 形式与核验 | 在线 / 源码 |
 | --- | --- | --- | --- |
-| **Birch 还原–烷基化分步机理** | 邻甲氧基苯甲酸 → 2-丁基环己-2-烯酮；串联还原烷基化、烯醇醚水解、β-酮酸脱羧与异构化，19 根弯箭头，紫/青追踪 C1 与 C2 | 手绘引擎 · 11 帧 · **92/92** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/) · [`topics/birch-anisic-acid-steps/`](topics/birch-anisic-acid-steps/) |
-| **Birch 2D 全程机理动画** | 同一合成路线的连续动态演示；试剂进场、弯箭头逐笔画出、成断键插值与副产物离场，可暂停与拖拽进度条 | 2D 动画 · 13 幕 · **74/74** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/) · [`topics/birch-anisic-acid-animation/`](topics/birch-anisic-acid-animation/) |
-| **RuO₄ 催化芳环氧化降解** | 环己基苯 → 环己甲酸（Sharpless 条件 `RuCl₃ / NaIO₄`）；三次 [3+2] 环加成–碎裂、α-酮酸氧化脱羧、Ru 价态与 28 电子账 | 2D **76/76** + 3D 球棍 **43/43** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/) · [`topics/ruo4-phenyl-to-cooh/`](topics/ruo4-phenyl-to-cooh/) |
-| **Fischer 酸催化酯化（PADPED）** | 乙酸 + 乙醇 → 乙酸乙酯；标准六步质子化/加成/消除（12 根弯箭头），青圈追踪乙醇氧留存，首个 Spec 驱动生成专题 | 引擎生成 · 7 帧 · **42/42** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/fischer-esterification/) · [`topics/fischer-esterification/`](topics/fischer-esterification/) |
-| **羟醛缩合与 E1cb 脱水** | 乙醛 → 巴豆醛；碱催化 α-去质子、烯醇负离子亲核加成与 E1cb 消除得共轭 α,β-不饱和醛（14 根弯箭头） | 引擎生成 · 6 帧 · **39/39** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/aldol-condensation/) · [`topics/aldol-condensation/`](topics/aldol-condensation/) |
-| **亲电芳香取代：苯的溴代** | 苯 + Br₂ / FeBr₃ → 溴苯；Lewis 酸活化 Br₂、Wheland σ-络合物形成、[FeBr₄]⁻ 夺质子恢复 6π 芳香性 | 引擎生成 · 4 帧 · **21/21** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
-| **Diels–Alder [4+2] 环加成** | 1,3-丁二烯 + 丙烯醛 → 环己-3-烯甲醛；s-trans 到 s-cis 构象翻转与协同闭环，示范成键端点 `to: [端, X]` 写法 | 引擎生成 · 3 帧 · **11/11** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
-| **烯烃亲电加成与马氏规则** | 丙烯 + HBr → 2-溴丙烷；对比演示 π 键质子化指向仲碳正离子中间体形成与 Br⁻ 捕获，3 根弯箭头全对照 | 引擎生成 · 3 帧 · **12/12** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
+| **Birch 还原–烷基化分步机理** | 邻甲氧基苯甲酸 → 2-丁基环己-2-烯酮；串联还原烷基化、烯醇醚水解、β-酮酸脱羧与异构化，19 根弯箭头，紫/青追踪 C1 与 C2 | 手绘引擎 · 11 帧 · **92/92** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-steps/) · [`topics/birch-anisic-acid-steps/`](topics/birch-anisic-acid-steps/) |
+| **Birch 2D 全程机理动画** | 同一合成路线的连续动态演示；试剂进场、弯箭头逐笔画出、成断键插值与副产物离场，可暂停与拖拽进度条 | 2D 动画 · 13 幕 · **74/74** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-animation/) · [`topics/birch-anisic-acid-animation/`](topics/birch-anisic-acid-animation/) |
+| **RuO₄ 催化芳环氧化降解** | 环己基苯 → 环己甲酸（Sharpless 条件 `RuCl₃ / NaIO₄`）；三次 [3+2] 环加成–碎裂、α-酮酸氧化脱羧、Ru 价态与 28 电子账 | 2D **76/76** + 3D 球棍 **43/43** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/ruo4-phenyl-to-cooh/) · [`topics/ruo4-phenyl-to-cooh/`](topics/ruo4-phenyl-to-cooh/) |
+| **Fischer 酸催化酯化（PADPED）** | 乙酸 + 乙醇 → 乙酸乙酯；标准六步质子化/加成/消除（12 根弯箭头），青圈追踪乙醇氧留存，首个 Spec 驱动生成专题 | 引擎生成 · 7 帧 · **42/42** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/fischer-esterification/) · [`topics/fischer-esterification/`](topics/fischer-esterification/) |
+| **羟醛缩合与 E1cb 脱水** | 乙醛 → 巴豆醛；碱催化 α-去质子、烯醇负离子亲核加成与 E1cb 消除得共轭 α,β-不饱和醛（14 根弯箭头） | 引擎生成 · 6 帧 · **39/39** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/aldol-condensation/) · [`topics/aldol-condensation/`](topics/aldol-condensation/) |
+| **亲电芳香取代：苯的溴代** | 苯 + Br₂ / FeBr₃ → 溴苯；Lewis 酸活化 Br₂、Wheland σ-络合物形成、[FeBr₄]⁻ 夺质子恢复 6π 芳香性 | 引擎生成 · 4 帧 · **21/21** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
+| **Diels–Alder [4+2] 环加成** | 1,3-丁二烯 + 丙烯醛 → 环己-3-烯甲醛；s-trans 到 s-cis 构象翻转与协同闭环，示范成键端点 `to: [端, X]` 写法 | 引擎生成 · 3 帧 · **11/11** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
+| **烯烃亲电加成与马氏规则** | 丙烯 + HBr → 2-溴丙烷；对比演示 π 键质子化指向仲碳正离子中间体形成与 Br⁻ 捕获，3 根弯箭头全对照 | 引擎生成 · 3 帧 · **12/12** | [在线阅读](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
 
 ---
 
@@ -105,7 +105,7 @@ v2.0.0 起有独立 App：8 个机理专题、分子工作台、反应与对比�
 <td width="50%"><img src="docs/assets/app-studio.png" alt="机理工作室：左侧编辑机理规格 JSON，右侧逐帧核验并导出"></td>
 </tr></table>
 
-| 形式 | 在 [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest) 下载 | 说明 |
+| 形式 | 在 [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest) 下载 | 说明 |
 | --- | --- | --- |
 | **macOS App** | `Organic-Chemistry-Graph-2.1.0-macOS.dmg`（或 `.zip`） | 原生窗口，侧栏透出系统毛玻璃，跟随系统深浅色。菜单与快捷键：⌘1–⌘7 切换页面、⌘, 打开联网与模型设置、⌘K 搜索、⌘O 打开机理规格、⌘+/⌘− 缩放；下载走系统保存面板。通用二进制，macOS 13 及以上 |
 | **单文件 HTML** | `Organic-Chemistry-Graph-2.1.0.html` | 双击用浏览器打开，Windows、Linux、iPad 都能用；可以直接发给同学 |
@@ -146,18 +146,18 @@ App 里能做的事：
 
 | 入口 | 在线地址 | 用途 |
 | --- | --- | --- |
-| **专题总目录** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | 按反应类型与关键词检索全部 8 个可离线下载的单文件机理页 |
-| **结构式与机理工作台** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | 输入 SMILES 实时出图与算物性/IR/pKa，双分子对比、机理规格在线核验与 HTML 导出 |
-| **MCP 与开源服务专页** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | 浏览 19 个工具说明、一键复制各客户端配置与外部开源化学 MCP 选型 |
-| **CHMB42 课程归档** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | 查看 UTSC 有机化学 II 大纲、红外讲义、历年期末真题与实验资料 |
+| **专题总目录** | [felixjiashengfu.github.io/Organic-Chemistry-Reaction](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/) | 按反应类型与关键词检索全部 8 个可离线下载的单文件机理页 |
+| **结构式与机理工作台** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/playground/) | 输入 SMILES 实时出图与算物性/IR/pKa，双分子对比、机理规格在线核验与 HTML 导出 |
+| **MCP 与开源服务专页** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/mcp/) | 浏览 19 个工具说明、一键复制各客户端配置与外部开源化学 MCP 选型 |
+| **CHMB42 课程归档** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/courses/chmb42/) | 查看 UTSC 有机化学 II 大纲、红外讲义、历年期末真题与实验资料 |
 
 ### 方式二：接入 AI 智能体（MCP + Agent Skill）
 
 先克隆仓库并运行安装辅助脚本（建议先加 `--dry-run` 预览安装位置与配置）：
 
 ```bash
-git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Graph.git
-cd Organic-Chemistry-Graph
+git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction.git
+cd Organic-Chemistry-Reaction
 node tools/install.mjs --dry-run   # 预览安装路径与各平台 MCP 配置
 node tools/install.mjs             # 安装 Agent Skill 并输出本机绝对路径配置
 ```
@@ -406,7 +406,7 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspir
 
 | 目录 | 内容 | 在线访问 |
 | --- | --- | --- |
-| [`courses/chmb42`](courses/chmb42/) | UTSC CHMB42 有机化学 II：教学大纲（2026 夏、2015 冬）、CHMB41 复习清单、第 4 讲红外光谱讲义、2010 / 2018 / 2019 / 2022 夏季期末真题与三套答案、第 11 周 FSG 杂环练习、实验 4（苯偶酰还原）Seminar、实验报告模板与本人报告、研究信息图（18 份 PDF / Word） | [`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
+| [`courses/chmb42`](courses/chmb42/) | UTSC CHMB42 有机化学 II：教学大纲（2026 夏、2015 冬）、CHMB41 复习清单、第 4 讲红外光谱讲义、2010 / 2018 / 2019 / 2022 夏季期末真题与三套答案、第 11 周 FSG 杂环练习、实验 4（苯偶酰还原）Seminar、实验报告模板与本人报告、研究信息图（18 份 PDF / Word） | [`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/courses/chmb42/) |
 
 ---
 

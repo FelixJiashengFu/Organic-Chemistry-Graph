@@ -2,7 +2,7 @@
 
 酸催化下羧酸与醇缩合成酯的 7 帧分步机理（PADPED：质子化、加成、去质子、质子化、消除、去质子），12 根成对弯箭头。紫圈追踪羰基碳 C1，青圈追踪乙醇氧 O4——它留在酯里，离去的水带走原羧基上的 O3。这是本库第一个完全由 **机理引擎**（`core/`）从一份 JSON 规格生成并核验的专题。
 
-在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/fischer-esterification/>
+在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/fischer-esterification/>
 
 ## 文件
 

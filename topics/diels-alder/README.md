@@ -2,7 +2,7 @@
 
 共轭二烯烃 1,3-丁二烯与缺电子亲双烯体丙烯醛发生协同 **[4+2] 环加成** 生成环己-3-烯-1-甲醛的 3 帧机理。第 1 帧展示优势 **s-trans** 构象旋转至反应活性 **s-cis** 构象；第 2 帧由 3 根协同闭环弯箭头一次形成两根 σ 键并重排一根 π 键。紫/青圈标出二烯端碳 C1/C4，琥珀/蓝圈标出亲双烯体烯碳 C5/C6。
 
-在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/>
+在线阅读：<https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/diels-alder/>
 
 ## 文件
 

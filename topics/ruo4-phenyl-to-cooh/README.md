@@ -1,6 +1,6 @@
 # 环己基苯 → 环己甲酸：RuO₄ 把苯环拆成羧基
 
-> [打开页面](./index.html) · 在线：<https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/>
+> [打开页面](./index.html) · 在线：<https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/ruo4-phenyl-to-cooh/>
 
 题目：环己基苯（cyclohexylbenzene）在 RuCl₃、NaIO₄、MeCN/CCl₄ 中反应 24 h，得到环己甲酸（cyclohexanecarboxylic acid），收率 94%。这就是 Sharpless 等改进的 RuO₄ 催化氧化。苯环的 6 个碳里，连着环己基的 C1（ipso）留下来成为羧基碳，其余 5 个全部变成 CO₂。原题截图见 [`source/problem.png`](./source/problem.png)。
 

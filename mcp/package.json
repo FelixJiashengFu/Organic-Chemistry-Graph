@@ -10,6 +10,6 @@
   "engines": { "node": ">=18" },
   "scripts": { "start": "node server.mjs", "http": "node server.mjs --http" },
   "keywords": ["mcp", "model-context-protocol", "chemistry", "organic-chemistry", "smiles", "reaction-mechanism", "education"],
-  "repository": { "type": "git", "url": "git+https://github.com/FelixJiashengFu/Organic-Chemistry-Graph.git", "directory": "mcp" },
-  "homepage": "https://felixjiashengfu.github.io/Organic-Chemistry-Graph/"
+  "repository": { "type": "git", "url": "git+https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction.git", "directory": "mcp" },
+  "homepage": "https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/"
 }

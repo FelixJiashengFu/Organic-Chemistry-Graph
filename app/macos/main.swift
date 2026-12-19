@@ -5,9 +5,9 @@ import Cocoa
 import WebKit
 import UniformTypeIdentifiers
 
-let repoURL = URL(string: "https://github.com/FelixJiashengFu/Organic-Chemistry-Graph")!
-let releasesURL = URL(string: "https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases")!
-let siteURL = URL(string: "https://felixjiashengfu.github.io/Organic-Chemistry-Graph/")!
+let repoURL = URL(string: "https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction")!
+let releasesURL = URL(string: "https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases")!
+let siteURL = URL(string: "https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/")!
 
 /// 顶部 52px 的透明条：拖动窗口、双击按系统设置缩放或最小化。
 final class DragStrip: NSView {

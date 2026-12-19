@@ -11,7 +11,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 [简体中文](README.md) · **English**
 
 [![Engine](https://img.shields.io/badge/engine-v2.1.0-9e2f1f)](package.json)
-[![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/)
+[![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
 [![MCP](https://img.shields.io/badge/MCP-18%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
@@ -19,7 +19,7 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 ![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
 
-[Live Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) · [Desktop App](#desktop-app) · [Topic Gallery](#topic-gallery) · [Quick Start](#quick-start) · [Core Capabilities](#core-capabilities) · [How It Works](#how-it-works) · [ChemDraw Skill](#chemdraw-skill) · [MCP Ecosystem](#mcp-and-open-source-ecosystem) · [Course Archive](#course-materials) · [Project Rules](#project-rules)
+[Live Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/) · [Desktop App](#desktop-app) · [Topic Gallery](#topic-gallery) · [Quick Start](#quick-start) · [Core Capabilities](#core-capabilities) · [How It Works](#how-it-works) · [ChemDraw Skill](#chemdraw-skill) · [MCP Ecosystem](#mcp-and-open-source-ecosystem) · [Course Archive](#course-materials) · [Project Rules](#project-rules)
 
 <img src="docs/assets/hero-preview.svg" width="880" alt="Organic Chemistry Graph showcase: offline single-file mechanism page with automated ledger verification on the left, and the Playground + MCP server on the right">
 
@@ -35,13 +35,13 @@ Single-file offline mechanism viewers · Per-atom valence & arrow verification �
 
 | How you want to use it | Entry point | Requirements |
 | --- | --- | --- |
-| **Install a desktop app** | [Download v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest): macOS `.dmg` or single-file `.html` | macOS 13+ (Apple silicon and Intel); the single-file app opens in any modern browser |
-| **Explore interactive mechanisms** | [Online Topic Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) ([local `index.html`](index.html)) | Any modern browser; single HTML files work completely offline |
-| **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
+| **Install a desktop app** | [Download v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest): macOS `.dmg` or single-file `.html` | macOS 13+ (Apple silicon and Intel); the single-file app opens in any modern browser |
+| **Explore interactive mechanisms** | [Online Topic Catalog](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/) ([local `index.html`](index.html)) | Any modern browser; single HTML files work completely offline |
+| **Inspect structures, spectra & build pages** | [Structure & Mechanism Playground](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/playground/) ([`playground/`](playground/index.html)) | Runs 100% locally in browser (SMILES, TPSA, IR/pKa, Morgan similarity, export) |
 | **Connect to an AI coding agent** | [MCP Server (18 tools)](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18 (or Deno / Bun); optional keyless OPSIN & PubChem lookup |
 | **Keep editing in ChemDraw, make journal figures** | Each topic's `.cdxml` · `ochem cdxml` · [ChemDraw Skill](chemdraw/README.md) | Export has no dependencies; readback checks, journal styles and image-to-structure need its Python runtime (`npm run chemdraw:install`) |
 | **Run from CLI or scripts** | `ochem` CLI powered by [`core/`](core/) | Node ≥ 18; zero external npm runtime dependencies |
-| **Download a mechanism figure** | [Try Diels–Alder, frame 2](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/?view=nvkchem#s2) | Select **NVKChem**, then **下载本帧 SVG** to save the current frame. All 23 frames work offline |
+| **Download a mechanism figure** | [Try Diels–Alder, frame 2](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/diels-alder/?view=nvkchem#s2) | Select **NVKChem**, then **下载本帧 SVG** to save the current frame. All 23 frames work offline |
 
 Three non-negotiable engineering principles:
 
@@ -56,25 +56,25 @@ Three non-negotiable engineering principles:
 <table>
   <tr>
     <td width="33%" align="center">
-      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-steps/">
         <img src="topics/birch-anisic-acid-steps/preview.png" alt="Birch reduction-alkylation step-by-step mechanism preview">
       </a>
       <br>
-      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/">Birch Reduction–Alkylation (11 frames)</a></b> · 92/92 checks</sub>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-steps/">Birch Reduction–Alkylation (11 frames)</a></b> · 92/92 checks</sub>
     </td>
     <td width="33%" align="center">
-      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-animation/">
         <img src="topics/birch-anisic-acid-animation/preview.png" alt="Birch 2D interactive mechanism animation preview">
       </a>
       <br>
-      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/">Birch 2D Animation (13 scenes)</a></b> · 74/74 checks</sub>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-animation/">Birch 2D Animation (13 scenes)</a></b> · 74/74 checks</sub>
     </td>
     <td width="33%" align="center">
-      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">
+      <a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/ruo4-phenyl-to-cooh/">
         <img src="topics/ruo4-phenyl-to-cooh/preview.png" alt="RuO4 oxidative phenyl cleavage 2D and 3D mechanism preview">
       </a>
       <br>
-      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/">RuO₄ Oxidative Cleavage (2D + 3D)</a></b> · 76/76 + 43/43</sub>
+      <sub><b><a href="https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/ruo4-phenyl-to-cooh/">RuO₄ Oxidative Cleavage (2D + 3D)</a></b> · 76/76 + 43/43</sub>
     </td>
   </tr>
 </table>
@@ -83,14 +83,14 @@ Currently includes **8 fully verified interactive topics**:
 
 | Topic | Reaction & Highlights | Format & Checks | Live / Source |
 | --- | --- | --- | --- |
-| **Birch Reduction–Alkylation** | *o*-Anisic acid → 2-butylcyclohex-2-enone; cascade reduction–alkylation, enol ether hydrolysis, β-ketoacid decarboxylation, 19 curved arrows | Custom SVG · 11 frames · **92/92** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-steps/) · [`topics/birch-anisic-acid-steps/`](topics/birch-anisic-acid-steps/) |
-| **Birch 2D Mechanism Animation** | Continuous interpolated animation of the same synthesis; reagent entry, stroke-drawn arrows, bond cleavage/formation & scrubber playback | 2D Animation · 13 scenes · **74/74** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/birch-anisic-acid-animation/) · [`topics/birch-anisic-acid-animation/`](topics/birch-anisic-acid-animation/) |
-| **RuO₄ Arene Oxidative Cleavage** | Cyclohexylbenzene → cyclohexanecarboxylic acid (Sharpless `RuCl₃ / NaIO₄`); three [3+2] cycloadditions/cleavages, Ru oxidation states & 28 e⁻ ledger | 2D **76/76** + 3D **43/43** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/ruo4-phenyl-to-cooh/) · [`topics/ruo4-phenyl-to-cooh/`](topics/ruo4-phenyl-to-cooh/) |
-| **Fischer Esterification (PADPED)** | Acetic acid + ethanol → ethyl acetate; textbook 6-step acid-catalyzed sequence (12 arrows) tracking ethanol O retention; first spec-driven topic | Engine Spec · 7 frames · **42/42** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/fischer-esterification/) · [`topics/fischer-esterification/`](topics/fischer-esterification/) |
-| **Aldol Condensation & E1cb** | Acetaldehyde → crotonaldehyde; base-catalyzed α-deprotonation, nucleophilic C–C addition, and E1cb dehydration to the conjugated enal (14 arrows) | Engine Spec · 6 frames · **39/39** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/aldol-condensation/) · [`topics/aldol-condensation/`](topics/aldol-condensation/) |
-| **Electrophilic Aromatic Substitution** | Benzene + Br₂ / FeBr₃ → bromobenzene; Lewis acid polarization, Wheland σ-complex formation, and [FeBr₄]⁻ rearomatization | Engine Spec · 4 frames · **21/21** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
-| **Diels–Alder [4+2] Cycloaddition** | 1,3-Butadiene + acrolein → cyclohex-3-ene-1-carbaldehyde; s-trans → s-cis rotation & concerted pericyclic closure (`to: [end, X]` bond targeting) | Engine Spec · 3 frames · **11/11** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
-| **Alkene HBr Addition (Markovnikov)** | Propene + HBr → 2-bromopropane; regioselective π-protonation via secondary carbocation intermediate and bromide capture | Engine Spec · 3 frames · **12/12** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
+| **Birch Reduction–Alkylation** | *o*-Anisic acid → 2-butylcyclohex-2-enone; cascade reduction–alkylation, enol ether hydrolysis, β-ketoacid decarboxylation, 19 curved arrows | Custom SVG · 11 frames · **92/92** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-steps/) · [`topics/birch-anisic-acid-steps/`](topics/birch-anisic-acid-steps/) |
+| **Birch 2D Mechanism Animation** | Continuous interpolated animation of the same synthesis; reagent entry, stroke-drawn arrows, bond cleavage/formation & scrubber playback | 2D Animation · 13 scenes · **74/74** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/birch-anisic-acid-animation/) · [`topics/birch-anisic-acid-animation/`](topics/birch-anisic-acid-animation/) |
+| **RuO₄ Arene Oxidative Cleavage** | Cyclohexylbenzene → cyclohexanecarboxylic acid (Sharpless `RuCl₃ / NaIO₄`); three [3+2] cycloadditions/cleavages, Ru oxidation states & 28 e⁻ ledger | 2D **76/76** + 3D **43/43** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/ruo4-phenyl-to-cooh/) · [`topics/ruo4-phenyl-to-cooh/`](topics/ruo4-phenyl-to-cooh/) |
+| **Fischer Esterification (PADPED)** | Acetic acid + ethanol → ethyl acetate; textbook 6-step acid-catalyzed sequence (12 arrows) tracking ethanol O retention; first spec-driven topic | Engine Spec · 7 frames · **42/42** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/fischer-esterification/) · [`topics/fischer-esterification/`](topics/fischer-esterification/) |
+| **Aldol Condensation & E1cb** | Acetaldehyde → crotonaldehyde; base-catalyzed α-deprotonation, nucleophilic C–C addition, and E1cb dehydration to the conjugated enal (14 arrows) | Engine Spec · 6 frames · **39/39** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/aldol-condensation/) · [`topics/aldol-condensation/`](topics/aldol-condensation/) |
+| **Electrophilic Aromatic Substitution** | Benzene + Br₂ / FeBr₃ → bromobenzene; Lewis acid polarization, Wheland σ-complex formation, and [FeBr₄]⁻ rearomatization | Engine Spec · 4 frames · **21/21** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/eas-bromination/) · [`topics/eas-bromination/`](topics/eas-bromination/) |
+| **Diels–Alder [4+2] Cycloaddition** | 1,3-Butadiene + acrolein → cyclohex-3-ene-1-carbaldehyde; s-trans → s-cis rotation & concerted pericyclic closure (`to: [end, X]` bond targeting) | Engine Spec · 3 frames · **11/11** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/diels-alder/) · [`topics/diels-alder/`](topics/diels-alder/) |
+| **Alkene HBr Addition (Markovnikov)** | Propene + HBr → 2-bromopropane; regioselective π-protonation via secondary carbocation intermediate and bromide capture | Engine Spec · 3 frames · **12/12** | [Open Live](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/alkene-hbr-addition/) · [`topics/alkene-hbr-addition/`](topics/alkene-hbr-addition/) |
 
 ---
 
@@ -105,7 +105,7 @@ Starting with v2.0.0 there is a standalone app. The 8 mechanism topics, the mole
 <td width="50%"><img src="docs/assets/app-studio.png" alt="Mechanism studio: edit the JSON spec on the left, verify and export on the right"></td>
 </tr></table>
 
-| Form | Download from [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Graph/releases/latest) | Notes |
+| Form | Download from [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest) | Notes |
 | --- | --- | --- |
 | **macOS app** | `Organic-Chemistry-Graph-2.1.0-macOS.dmg` (or `.zip`) | Native window with a translucent sidebar that follows the system light or dark mode. Menus and shortcuts: ⌘1–⌘7 switch pages, ⌘, opens the online and model settings, ⌘K search, ⌘O open a mechanism spec, ⌘+/⌘− zoom; downloads use the system save panel. Universal binary, macOS 13 or later |
 | **Single-file HTML** | `Organic-Chemistry-Graph-2.1.0.html` | Opens in any modern browser on Windows, Linux or iPad; easy to send to classmates |
@@ -146,16 +146,16 @@ Build from source: `npm run build:app` makes the single-file app, and `npm run b
 
 | Surface | URL | What it does |
 | --- | --- | --- |
-| **Topic Catalog** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | Searchable catalog of all 8 verified single-file offline mechanisms |
-| **Interactive Playground** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | Instant SMILES → SVG rendering, TPSA/IR/pKa analysis, molecule comparison, live mechanism verifier & HTML export |
-| **MCP Overview Page** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | Interactive reference for all 19 MCP tools, client copy snippets, and external open-source MCP pairing |
-| **CHMB42 Course Archive** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | UTSC CHMB42 syllabi, IR spectroscopy notes, past summer exams with keys, and lab resources |
+| **Topic Catalog** | [felixjiashengfu.github.io/Organic-Chemistry-Reaction](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/) | Searchable catalog of all 8 verified single-file offline mechanisms |
+| **Interactive Playground** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/playground/) | Instant SMILES → SVG rendering, TPSA/IR/pKa analysis, molecule comparison, live mechanism verifier & HTML export |
+| **MCP Overview Page** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/mcp/) | Interactive reference for all 19 MCP tools, client copy snippets, and external open-source MCP pairing |
+| **CHMB42 Course Archive** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/courses/chmb42/) | UTSC CHMB42 syllabi, IR spectroscopy notes, past summer exams with keys, and lab resources |
 
 ### 2. Connect to AI Agents (MCP + Agent Skill)
 
 ```bash
-git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Graph.git
-cd Organic-Chemistry-Graph
+git clone https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction.git
+cd Organic-Chemistry-Reaction
 node tools/install.mjs --dry-run   # Preview Skill install locations & platform MCP configs
 node tools/install.mjs             # Install Agent Skill and print ready-to-paste client configs
 ```
@@ -400,7 +400,7 @@ This project holds the **verification and rendering** layer: the electronic ledg
 
 | Directory | Contents | Online |
 | --- | --- | --- |
-| [`courses/chmb42`](courses/chmb42/) | UTSC CHMB42 Organic Chemistry II archive: syllabi (Summer 2026 & Winter 2015), CHMB41 review checklist, Lecture 4 IR spectroscopy slides, 2010 / 2018 / 2019 / 2022 summer finals (3 with answer keys), Week 11 FSG heterocycles, Lab 4 (benzil reduction) seminar, lab report template & original lab report, and research infographic (18 PDF / Word files) | [`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) |
+| [`courses/chmb42`](courses/chmb42/) | UTSC CHMB42 Organic Chemistry II archive: syllabi (Summer 2026 & Winter 2015), CHMB41 review checklist, Lecture 4 IR spectroscopy slides, 2010 / 2018 / 2019 / 2022 summer finals (3 with answer keys), Week 11 FSG heterocycles, Lab 4 (benzil reduction) seminar, lab report template & original lab report, and research infographic (18 PDF / Word files) | [`courses/chmb42/index.html`](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/courses/chmb42/) |
 
 ---
 
