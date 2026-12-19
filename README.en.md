@@ -148,7 +148,7 @@ Build from source: `npm run build:app` makes the single-file app, and `npm run b
 | --- | --- | --- |
 | **Topic Catalog** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | Searchable catalog of all 8 verified single-file offline mechanisms |
 | **Interactive Playground** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | Instant SMILES → SVG rendering, TPSA/IR/pKa analysis, molecule comparison, live mechanism verifier & HTML export |
-| **MCP Overview Page** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | Interactive reference for all 18 MCP tools, client copy snippets, and external open-source MCP pairing |
+| **MCP Overview Page** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | Interactive reference for all 19 MCP tools, client copy snippets, and external open-source MCP pairing |
 | **CHMB42 Course Archive** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | UTSC CHMB42 syllabi, IR spectroscopy notes, past summer exams with keys, and lab resources |
 
 ### 2. Connect to AI Agents (MCP + Agent Skill)
@@ -186,10 +186,11 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs analyze "COc1ccccc1C(=O)O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs groups  "CC(=O)Oc1ccccc1C(=O)O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
+node skills/organic-chemistry-graph/scripts/ochem.mjs stereo  "C[C@H:1](Br)CC.[OH-]>>C[C@@H:1](O)CC.[Br-]" --expect inversion
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
 node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml   topics/fischer-esterification/spec.json -o /tmp/fischer.cdxml
 
-npm test               # Python rendering tests skip when NVKChem is absent
+npm test               # Python tests skip when NVKChem or RDKit is absent
 ```
 
 ### 4. Install with pip (PyPI)
@@ -226,6 +227,40 @@ Frame numbers start at 1. Use `build:topics:nvkchem` for publication. The origin
 
 OCG checks the full mechanism before NVKChem validates each requested scene. Both checks block export on errors, with one documented exception for two-coordinate Br⁺. NVKChem 1.0.6 applies the neutral Br bond-order limit of 1. The second bromination frame preserves the OCG-verified structure and flags the discrepancy on the page and in the SVG description. The displayed check counts come from OCG.
 
+### Optional stereochemistry check (RDKit)
+
+`check` and `verify` read connectivity only. They do not read `@` / `@@` or `/` `\` in SMILES, so for one and the same SN2, inversion and retention look identical to them:
+
+```bash
+ochem check "C[C@@H](Br)CC.[OH-]>>C[C@H](O)CC.[Br-]"     # inversion, chemically right → balanced: true
+ochem check "C[C@@H](Br)CC.[OH-]>>C[C@@H](O)CC.[Br-]"    # retention, chemically wrong → balanced: true
+```
+
+The `stereocenters` field of `groups` finds candidate stereocentres by topological equivalence classes only, and says so: it does not parse the `@`/`\` designations in SMILES. A mechanism spec can therefore balance perfectly and still draw the wrong configuration, with nothing in the verification saying a word.
+
+`ochem stereo` and the MCP tool `check_stereochemistry` fill that gap: they line up the stereocentres on both sides by atom map number and hand the call to RDKit's CIP implementation (`rdCIPLabeler`). Install [RDKit](https://www.rdkit.org/) (BSD-3-Clause) with Python 3.10 or later, or `pip install "organic-chemistry-reaction[rdkit]"`; `OCG_RDKIT_PYTHON` points at a specific interpreter.
+
+```bash
+pip install "organic-chemistry-reaction[rdkit]"
+ochem stereo "[CH3:1][C@H:2]([Br:3])[CH2:4][CH3:5].[OH-:6]>>[CH3:1][C@@H:2]([OH:6])[CH2:4][CH3:5].[Br-:3]" --expect inversion
+# → "ok": true, centers: [{ "map": 2, "before": "S", "after": "R", "method": "dummy-aligned", "verdict": "pass" }]
+# change the product to [C@H:2] (retention) → "ok": false, exit code 2
+```
+
+`--expect` takes `inversion` (backside SN2), `retention` (neighbouring-group participation, two inversions), `racemize` (SN1; facts only) or `any` (the default; facts only). Three kinds of verdict come back:
+
+| Verdict | What is judged |
+| --- | --- |
+| Stereocentres that make or break a bond | whether they invert or retain as `--expect` says |
+| Stereocentres that take no part in the reaction | whether they changed quietly — **always an `error`, whatever `--expect` says** |
+| Double bonds with a configuration on both sides | whether `E`/`Z` moved |
+
+The result also carries the balance verdict from `check`: when the atom maps do not line up, there is nothing to compare configurations against. Exit code 0 passes and 2 fails, as with `check` and `verify`.
+
+**Why not simply compare R/S on both sides.** Swapping a substituent can reorder the CIP priorities, so the label changes while the geometry does not, and the other way round. Replace the Br of `CH3-CHBr-CH2OH` with CN: Br ranks first in the reactant, while in the product CH2OH moves up to first and CN drops to second. Those two priorities trade places, so a step that **retains** configuration looks like an inversion. When exactly one substituent changes, the tool first replaces it with the same dummy atom (`*`) on both sides, which makes the substituent sets identical, so any difference in label reflects geometry alone (`method` reads `dummy-aligned`). When more than one changes, it falls back to comparing labels directly and notes in `issues` that a priority change may confound that verdict.
+
+Users without RDKit are unaffected: every existing command and the other 18 MCP tools work as before, and only these two entry points return an install hint.
+
 ---
 
 ## Core Capabilities
@@ -234,6 +269,7 @@ OCG checks the full mechanism before NVKChem validates each requested scene. Bot
 | --- | --- | --- |
 | ⚛️ | **Zero-Dep Chemical Graph Engine** | Pure ES modules in [`core/`](core/) (Node ≥ 18 / Deno / browser): parses SMILES (charges, atom maps, isotopes `[13C]`/`[2H]`, aromatic Kekulization) and computes formulas, MW, monoisotopic mass, resonance-invariant unsaturation, electron counts, and per-atom valence diagnostics. |
 | 🎯 | **Arrow-by-Arrow Electronic Ledger** | Derives expected bond-order deltas and lone-pair transfers directly from each curved arrow's `from` / `to` fields and checks them against the drawn next frame—flagging reversed arrows, hypervalent violations, and unannotated proton transfers. |
+| 🔬 | **Stereochemistry guard (optional)** | `ochem stereo` and the MCP tool `check_stereochemistry` line up the stereocentres on both sides by atom map number and use RDKit's CIP rules to judge whether reacting centres invert or retain as expected, whether spectator centres changed quietly, and whether `E`/`Z` moved — the layer the electronic ledger cannot see. When substituent priorities trade places, it aligns with a dummy atom first, so retention is never mistaken for inversion. |
 | 🧪 | **Cheminformatics & Spectra** | [`core/descriptors.js`](core/descriptors.js) computes Hückel aromaticity, 30+ functional groups, Ertl TPSA, HBD/HBA, rotatable bonds, Fsp³, Lipinski checks, per-atom hybridization, topological stereocenter candidates, teaching IR bands & pKa ranges, plus Morgan circular fingerprint Tanimoto similarity. |
 | 🌐 | **Keyless Open-Source Chem APIs** | Built-in EMBL-EBI OPSIN (systematic IUPAC → SMILES) and NCBI PubChem PUG REST / View (XLogP, synonyms, GHS hazard pictograms & H/P statements, 2D similarity search), verified locally before returning; set `OCG_OFFLINE=1` for strict air-gapped environments. |
 | 🎨 | **Single-File Offline SVG & HTML** | Generates light/dark adaptive skeletal SVGs (⊕/⊖ badges, paired lone-pair dots, radical dots, purple/teal/amber tracking rings) and self-contained interactive HTML mechanism pages. |
@@ -295,10 +331,10 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspir
 
 ## MCP and Open-Source Ecosystem
 
-`mcp/server.mjs` exposes **18 MCP tools** (`read_structure_file` in local stdio mode only) and **3 workflow prompts** over stdio, Streamable HTTP (`/mcp`), and legacy SSE (`/sse`), isolated with worker-thread execution timeouts and strict `OCG_OUTPUT_DIR` path confinement. See [`mcp/README.md`](mcp/README.md) for all environment variables (`OCG_TOKEN`, `OCG_OFFLINE`, `OCG_TOOL_TIMEOUT_MS`, `OCG_PUBCHEM_BASE`, `OCG_OPSIN_BASE`).
+`mcp/server.mjs` exposes **19 MCP tools** (`read_structure_file` in local stdio mode only; `check_stereochemistry` needs RDKit on the machine) and **3 workflow prompts** over stdio, Streamable HTTP (`/mcp`), and legacy SSE (`/sse`), isolated with worker-thread execution timeouts and strict `OCG_OUTPUT_DIR` path confinement. See [`mcp/README.md`](mcp/README.md) for all environment variables (`OCG_TOKEN`, `OCG_OFFLINE`, `OCG_TOOL_TIMEOUT_MS`, `OCG_PUBCHEM_BASE`, `OCG_OPSIN_BASE`).
 
 <details>
-<summary><b>Inspect All 18 MCP Tools & 3 Prompts</b></summary>
+<summary><b>Inspect All 19 MCP Tools & 3 Prompts</b></summary>
 
 | Category | Name | Purpose | Network |
 | --- | --- | --- | --- |
@@ -329,6 +365,34 @@ Need 3D conformers, bulk SMARTS matching, retrosynthesis, or QSAR dataset curati
 - [`tandemai-inc/rdkit-mcp-server`](https://github.com/tandemai-inc/rdkit-mcp-server) · Full Python RDKit bindings (3D conformers, force fields, SMARTS)
 - [`molML/ChemLint`](https://github.com/molML/ChemLint) · Molecular dataset curation, Bemis–Murcko scaffolds, and activity cliffs
 - [`Augmented-Nature/PubChem-MCP-Server`](https://github.com/Augmented-Nature/PubChem-MCP-Server) · Deep PubChem BioAssay and patent mining
+
+### Open-source chemistry tools that pair with this one
+
+This project holds the **verification and rendering** layer: the electronic ledger, balance checks, curved-arrow derivation, SVG and CDXML output. Each tool below adds one thing this project does not do. The licence column was read from each repository's own `LICENSE` and from PyPI metadata; versions are as of December 2026.
+
+| Gap it fills | Tool | Licence | How it connects |
+| --- | --- | --- | --- |
+| Stereochemistry and molecular plumbing | [RDKit](https://github.com/rdkit/rdkit) | BSD-3-Clause | Already wired in: `ochem stereo` / `check_stereochemistry` (above) |
+| Atom-atom mapping | [RXNMapper](https://github.com/rxn4chemistry/rxnmapper) | MIT | Numbers the atoms of a reaction automatically; its output feeds straight into `ochem check` (which verifies that each map number keeps its element) and into a mechanism spec |
+| Reaction class and name | [rxn-insight](https://github.com/schwallergroup/rxn-insight) | MIT | One call returns the class and the name (esterification, nitration, Suzuki, Diels–Alder, …), ready for a spec's `title` / `title_en`; it bundles RXNMapper already |
+| Real literature conditions and yields | [Open Reaction Database](https://github.com/open-reaction-database/ord-schema) | Apache-2.0 for the code, **CC BY-SA 4.0 for the data** | The data licence matches this project's prose licence. The data lives as parquet on a Hugging Face mirror, and a subset can be downloaded on its own |
+| Retrosynthetic routes | [AiZynthFinder](https://github.com/MolecularAI/aizynthfinder) | MIT | Plans multi-step routes, which this project then draws step by step. **Needs Python 3.10–3.12**, so it cannot share a 3.13 environment with RXNMapper: give it its own environment or Docker |
+| Barriers and reaction paths | [GFN2-xTB](https://github.com/grimme-lab/xtb) | LGPL-3.0-or-later | Called as a CLI subprocess, which forms no combined work. The PyPI package stopped at 2022 and has no cp313 wheel, so use the GitHub release binary or conda-forge |
+| Rigorous transition-state search | [autodE](https://github.com/duartegroup/autodE) | MIT | Conformer search, NEB and a frequency check, which is stricter than a hand-rolled scan. conda-forge only; it does not install from PyPI |
+
+**Three pitfalls already hit.**
+
+1. **RXNMapper fails on a fresh install.** Its bundled weights are in the pre-PyTorch-1.6 pickle format, and torch ≥ 2.6 defaults to `weights_only=True`, so loading raises `UnpicklingError`. Convert the weights to safetensors (ALBERT shares its embedding tensors, so `detach().clone()` them before `save_file`), or pin `torch` below 2.6.
+2. **RXNMapper does not map hydrogens.** It handles heavy atoms only, so implicit hydrogens get no number, while a spec here needs a transferred proton written as an explicit `[H:n]`. Its output is therefore enough for `check` (overall balance) but not enough to generate a mechanism spec on its own: the proton still needs a number from somewhere.
+3. **xTB without a solvent model produces a barrier that is simply wrong.** For one SN2 (bromoethane + hydroxide), a gas-phase relaxed scan climbs monotonically to **+56 kcal/mol** — the first optimization stretches C–Br from 1.94 Å to 3.63 Å, so the curve is not that reaction at all. Add `--alpb water` and the same scan starts at C–Br 1.94 Å, passes through C–O 2.19 Å / C–Br 2.50 Å (a textbook SN2 transition state) and ends at C–O 1.40 Å, giving ΔE‡ ≈ **3.9 kcal/mol** and ΔE ≈ **−58 kcal/mol**. `xtb --path` also fails to converge on this intermolecular reaction; a constrained relaxed scan is steadier. A semi-empirical absolute value is not trustworthy, so use the number only to rank two competing paths.
+
+**Two kinds of data whose licence does not fit — keep them out of the repository.** This project is AGPL-3.0-only plus CC BY-SA 4.0, and ShareAlike is incompatible with NonCommercial and with NoDerivatives:
+
+- The [IUPAC Digitized pKa Dataset](https://github.com/IUPAC/Dissociation-Constants) is **CC BY-NC 4.0** (no commercial use). For pKa prediction, [Uni-pKa](https://github.com/dptech-corp/Uni-pKa) (Apache-2.0) is an alternative.
+- [RMechDB / PMechDB](https://deeprxn.ics.uci.edu/pmechdb) are **CC BY-NC-ND**. They store each elementary step as a balanced SMIRKS with an "arrow code", which maps almost one to one onto the `arrows` field here, but NC and ND both block inclusion: download them yourself and use them as a reference only.
+- The atom-mapping model [LocalMapper](https://github.com/snu-micc/LocalMapper) is **CC BY-NC-SA 4.0**, so it is out too.
+
+**Pipeline order.** Mapping → this project's balance and atom-map checks → the stereochemistry check → the frame-by-frame ledger → the drawing. pKa, barriers and literature evidence fire only where there is a dispute, and never block the drawing. The two slow ones (retrosynthesis, xTB) belong in asynchronous jobs rather than blocking calls, and a model should not run them on every step.
 
 ---
 

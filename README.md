@@ -148,7 +148,7 @@ App 里能做的事：
 | --- | --- | --- |
 | **专题总目录** | [felixjiashengfu.github.io/Organic-Chemistry-Graph](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/) | 按反应类型与关键词检索全部 8 个可离线下载的单文件机理页 |
 | **结构式与机理工作台** | […/playground/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/playground/) | 输入 SMILES 实时出图与算物性/IR/pKa，双分子对比、机理规格在线核验与 HTML 导出 |
-| **MCP 与开源服务专页** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | 浏览 18 个工具说明、一键复制各客户端配置与外部开源化学 MCP 选型 |
+| **MCP 与开源服务专页** | […/mcp/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/mcp/) | 浏览 19 个工具说明、一键复制各客户端配置与外部开源化学 MCP 选型 |
 | **CHMB42 课程归档** | […/courses/chmb42/](https://felixjiashengfu.github.io/Organic-Chemistry-Graph/courses/chmb42/) | 查看 UTSC 有机化学 II 大纲、红外讲义、历年期末真题与实验资料 |
 
 ### 方式二：接入 AI 智能体（MCP + Agent Skill）
@@ -192,10 +192,11 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs analyze "COc1ccccc1C(=O)O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs groups  "CC(=O)Oc1ccccc1C(=O)O"
 node skills/organic-chemistry-graph/scripts/ochem.mjs compare "CCO" "COC"
 node skills/organic-chemistry-graph/scripts/ochem.mjs check   "CC(=O)O.OCC>>CC(=O)OCC.O"
+node skills/organic-chemistry-graph/scripts/ochem.mjs stereo  "C[C@H:1](Br)CC.[OH-]>>C[C@@H:1](O)CC.[Br-]" --expect inversion
 node skills/organic-chemistry-graph/scripts/ochem.mjs page    topics/fischer-esterification/spec.json -o /tmp/fischer.html
 node skills/organic-chemistry-graph/scripts/ochem.mjs cdxml   topics/fischer-esterification/spec.json -o /tmp/fischer.cdxml
 
-npm test               # 未安装 NVKChem 时跳过实际调用 Python 的可选测试
+npm test               # 未安装 NVKChem 或 RDKit 时跳过实际调用 Python 的可选测试
 ```
 
 ### 方式四：用 pip 安装（PyPI）
@@ -232,6 +233,40 @@ npm run build:topics:nvkchem
 
 机理先通过 OCG 电子账和守恒检查，再由 NVKChem 校验绘图场景。任一错误都会停止导出，唯一的兼容例外是 **二配位 Br⁺**。NVKChem 1.0.6 对它使用中性 Br 的键级上限 1。苯溴代第 2 帧保留原结构，并在图下和 SVG 描述中标明差异。页面核验计数来自 OCG。
 
+### 可选的立体化学检查（RDKit）
+
+`check` 和 `verify` 只读分子图的连接方式，不读 SMILES 里的 `@` / `@@` 与 `/` `\`。所以同一条 SN2，构型翻转和构型保持在它们眼里完全一样：
+
+```bash
+ochem check "C[C@@H](Br)CC.[OH-]>>C[C@H](O)CC.[Br-]"     # 构型翻转，化学正确 → balanced: true
+ochem check "C[C@@H](Br)CC.[OH-]>>C[C@@H](O)CC.[Br-]"    # 构型保持，化学错误 → balanced: true
+```
+
+`groups` 的 `stereocenters` 只按拓扑等价类找出潜在手性中心，字段里写明「不含 SMILES @/\ 手性指定解析」。也就是说，一份机理规格可以把守恒算得分毫不差、构型却画反了，而核验一句都不会说。
+
+`ochem stereo` 与 MCP 工具 `check_stereochemistry` 补上这一层：按原子映射号把两侧的立体中心对上，交给 RDKit 的 CIP 规则实现（`rdCIPLabeler`）判定。用 Python 3.10 以上安装 [RDKit](https://www.rdkit.org/)（BSD-3-Clause），或 `pip install "organic-chemistry-reaction[rdkit]"`；也可以用 `OCG_RDKIT_PYTHON` 指定解释器。
+
+```bash
+pip install "organic-chemistry-reaction[rdkit]"
+ochem stereo "[CH3:1][C@H:2]([Br:3])[CH2:4][CH3:5].[OH-:6]>>[CH3:1][C@@H:2]([OH:6])[CH2:4][CH3:5].[Br-:3]" --expect inversion
+# → "ok": true, centers: [{ "map": 2, "before": "S", "after": "R", "method": "dummy-aligned", "verdict": "pass" }]
+# 产物改成 [C@H:2]（构型保持）→ "ok": false，退出码 2
+```
+
+`--expect` 取 `inversion`（背面进攻的 SN2）、`retention`（邻基参与、两次翻转）、`racemize`（SN1，只报事实）或 `any`（默认，只报事实）。返回三类结论：
+
+| 结论 | 判定 |
+| --- | --- |
+| 参与成键或断键的立体中心 | 有没有按 `--expect` 翻转 / 保持 |
+| 没参与反应的立体中心 | 有没有悄悄变——**一律报 `error`，与 `--expect` 无关** |
+| 两侧都标了构型的顺反双键 | `E`/`Z` 有没有动 |
+
+结果里还带一份 `check` 的守恒结论：映射号对不上时构型本来也无从比起。退出码 0 通过、2 未通过，与 `check`、`verify` 一致。
+
+**为什么不是简单比两侧的 R/S。** 取代基换掉以后优先级顺序可能跟着变，几何没动标签却变了，反之亦然。例如 `CH3-CHBr-CH2OH` 上的 Br 换成 CN：反应物里 Br 排第一，产物里 CH2OH 升到第一、CN 退到第二，两个优先级互换，于是**构型保持**的那一步看上去像翻转。只有一个取代基变动时，工具先把它在两边都换成同一个哑原子（`*`）再比 CIP，两侧取代基集合一致，标签差异就只反映几何差异（结果里 `method` 为 `dummy-aligned`）；变动不止一处时退回直接比标签，并在 `issues` 里注明这条结论可能被优先级变化干扰。
+
+没装 RDKit 的用户不受影响：现有命令与其余 18 个 MCP 工具照常，只有这两个入口返回安装提示。
+
 ---
 
 ## 核心能力
@@ -240,6 +275,7 @@ npm run build:topics:nvkchem
 | --- | --- | --- |
 | ⚛️ | **零依赖化学图引擎** | `core/` 纯 ES 模块（Node ≥ 18 / Deno / 浏览器通用）：解析 SMILES（含电荷、原子映射、同位素 `[13C]`/`[2H]` 与芳香自动凯库勒化），输出分子式、分子量、单同位素质量、共振式无关不饱和度、总电子数及逐原子非键电子检查。 |
 | 🎯 | **逐原子弯箭头核验** | 按每根弯箭头的 `from` / `to` 推算下一帧每个映射原子的键级变化与孤对电子转移，并与下一帧画出的实际结构对照——自动抓出箭头指反、超八隅体、隐藏 H 迁移或自由基电子数奇偶不符。 |
+| 🔬 | **立体化学护栏（可选）** | `ochem stereo` 与 MCP 的 `check_stereochemistry` 按映射号把两侧的立体中心对上，用 RDKit 的 CIP 规则判定反应中心是否按预期翻转 / 保持、旁观中心有没有悄悄变、双键 `E`/`Z` 有没有动——补上电子账看不见的那一层。取代基优先级互换时先用哑原子对齐再比，不会把构型保持误判成翻转。 |
 | 🧪 | **30+ 官能团与波谱描述符** | `core/descriptors.js` 内置 Hückel 芳香性判定、30+ 官能团精确识别、Ertl TPSA、HBD/HBA、可旋转键、Fsp³、Lipinski 五规则、逐原子杂化、WL 潜在立体中心、教学参考 IR 峰位与 pKa 区间，以及 Morgan 指纹 Tanimoto 相似度对比。 |
 | 🌐 | **免 Key 开源化学检索** | MCP 内置 EMBL-EBI OPSIN（IUPAC 系统名 → SMILES）与 NCBI PubChem PUG REST / View（物性、XLogP、GHS 象形图与 H/P 语句、2D 相似结构检索），返回前自动经本地引擎复算核验；支持 `OCG_OFFLINE=1` 一键断网纯本地运行。 |
 | 🎨 | **单文件离线 HTML / SVG** | 内置深浅色自适应骨架式 SVG 渲染器（⊕/⊖ 徽章、成对孤对电子、单点自由基、紫/青/琥珀原子追踪圈）与单文件交互页生成器，输出 HTML 可直接发给学生或同事双击离线打开。 |
@@ -301,10 +337,10 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspir
 
 ## MCP 与开源生态
 
-`mcp/server.mjs` 提供 **18 个 MCP 工具**与 **3 个工作流提示模板**（其中 13 个纯本地零依赖、1 个调用合并进来的 ChemDraw Skill、4 个可选直连免 Key 公共开源化学服务；`read_structure_file` 只在本地 stdio 模式提供），支持 stdio、Streamable HTTP（`/mcp`）与 SSE（`/sse`），内置工作线程超时隔离与 `OCG_OUTPUT_DIR` 路径沙箱保护。完整环境变量（如 `OCG_TOKEN`、`OCG_OFFLINE`、`OCG_TOOL_TIMEOUT_MS`、`OCG_PUBCHEM_BASE`、`OCG_OPSIN_BASE`）与安全细节见 [`mcp/README.md`](mcp/README.md)。
+`mcp/server.mjs` 提供 **19 个 MCP 工具**与 **3 个工作流提示模板**（其中 13 个纯本地零依赖、1 个调用合并进来的 ChemDraw Skill、1 个需要本机 RDKit、4 个可选直连免 Key 公共开源化学服务；`read_structure_file` 只在本地 stdio 模式提供），支持 stdio、Streamable HTTP（`/mcp`）与 SSE（`/sse`），内置工作线程超时隔离与 `OCG_OUTPUT_DIR` 路径沙箱保护。完整环境变量（如 `OCG_TOKEN`、`OCG_OFFLINE`、`OCG_TOOL_TIMEOUT_MS`、`OCG_PUBCHEM_BASE`、`OCG_OPSIN_BASE`）与安全细节见 [`mcp/README.md`](mcp/README.md)。
 
 <details>
-<summary><b>查看全部 18 个 MCP 工具与 3 个提示模板</b></summary>
+<summary><b>查看全部 19 个 MCP 工具与 3 个提示模板</b></summary>
 
 | 分类 | 工具 / 提示名 | 功能说明 | 联网 |
 | --- | --- | --- | --- |
@@ -335,6 +371,34 @@ node skills/organic-chemistry-graph/scripts/ochem.mjs chemdraw draw --name aspir
 - [`tandemai-inc/rdkit-mcp-server`](https://github.com/tandemai-inc/rdkit-mcp-server) — Python RDKit 全功能绑定（3D 构象生成、力场优化、SMARTS 批处理）
 - [`molML/ChemLint`](https://github.com/molML/ChemLint) — 分子数据集清洗、Bemis–Murcko 骨架分析与活性悬崖检测
 - [`Augmented-Nature/PubChem-MCP-Server`](https://github.com/Augmented-Nature/PubChem-MCP-Server) — 更深入的 PubChem BioAssay 生物活性与专利文献检索
+
+### 可以搭配的开源化学工具
+
+本库守在**核验与渲染**这一层：电子记账、守恒检查、弯箭头推算、SVG / CDXML 输出。下面这些工具各自补上一块本库不做的事。许可证一栏是读各仓库 `LICENSE` 原文与 PyPI 元数据得到的，版本为 2026 年 12 月的状态。
+
+| 补的短板 | 工具 | 许可证 | 怎么接 |
+| --- | --- | --- | --- |
+| 立体化学与分子底层 | [RDKit](https://github.com/rdkit/rdkit) | BSD-3-Clause | 已接：`ochem stereo` / `check_stereochemistry`（见上） |
+| 原子映射（AAM） | [RXNMapper](https://github.com/rxn4chemistry/rxnmapper) | MIT | 自动给反应编映射号，输出可直接喂给 `ochem check`（它会校映射号两侧元素是否一致）与机理规格 |
+| 反应分类与命名 | [rxn-insight](https://github.com/schwallergroup/rxn-insight) | MIT | 一次调用给出反应类别与名称（酯化、硝化、Suzuki、Diels–Alder 等），可直接填规格的 `title` / `title_en`；内部已带 RXNMapper |
+| 真实文献条件与产率 | [Open Reaction Database](https://github.com/open-reaction-database/ord-schema) | 代码 Apache-2.0，**数据 CC BY-SA 4.0** | 数据许可与本库文字部分一致。数据以 parquet 形式托管在 Hugging Face 镜像上，可按需只下载一部分 |
+| 逆合成路线 | [AiZynthFinder](https://github.com/MolecularAI/aizynthfinder) | MIT | 规划多步路线，再逐步交给本库出图。**要 Python 3.10–3.12**，不能和 RXNMapper 共用 3.13 环境，需单独环境或 Docker |
+| 能垒与反应路径 | [GFN2-xTB](https://github.com/grimme-lab/xtb) | LGPL-3.0-or-later | 当 CLI 子进程调用，不构成合并作品。PyPI 上的包停在 2022 年且无 cp313 轮子，请用 GitHub release 二进制或 conda-forge |
+| 严格的过渡态搜索 | [autodE](https://github.com/duartegroup/autodE) | MIT | 构象搜索 + NEB + 频率确认，比手工扫描严谨。只在 conda-forge 上，PyPI 装不到 |
+
+**三条已经踩过的坑。**
+
+1. **RXNMapper 装上会直接报错。** 它自带的权重是 PyTorch 1.6 以前的旧 pickle 格式，而 torch ≥ 2.6 默认 `weights_only=True`，加载时抛 `UnpicklingError`。把权重转成 safetensors 即可（ALBERT 的 embedding 是共享张量，`save_file` 之前要先 `detach().clone()`），或者把 `torch` 钉在 2.6 以下。
+2. **RXNMapper 不映射氢。** 它只处理重原子，隐式氢拿不到编号；而本库的规格要求转移的质子写成显式 `[H:n]`。所以它的输出够用来做 `check`（整体配平），但不足以直接生成机理规格，质子那一步要另行补号。
+3. **xTB 不开溶剂模型会算出完全错误的能垒。** 同一条 SN2（溴乙烷 + 氢氧根），气相松弛扫描单调升到 **+56 kcal/mol**——第一步优化就把 C–Br 从 1.94 Å 拉断到 3.63 Å，整条曲线算的根本不是 SN2；加一个 `--alpb water` 之后，起点 C–Br 1.94 Å、中段 C–O 2.19 Å / C–Br 2.50 Å（标准的 SN2 过渡态）、终点 C–O 1.40 Å，得到 ΔE‡ ≈ **3.9 kcal/mol**、ΔE ≈ **−58 kcal/mol**。另外 `xtb --path` 对分子间反应不收敛，带约束的松弛扫描更稳。半经验方法的绝对值不可信，这个数只用来给两条竞争路径排序。
+
+**两类许可证不兼容的数据，别并进仓库。** 本库是 AGPL-3.0-only 加 CC BY-SA 4.0，ShareAlike 与 NonCommercial / NoDerivatives 互不兼容：
+
+- [IUPAC Digitized pKa Dataset](https://github.com/IUPAC/Dissociation-Constants) 是 **CC BY-NC 4.0**（禁商用）。要 pKa 预测可改用 [Uni-pKa](https://github.com/dptech-corp/Uni-pKa)（Apache-2.0）。
+- [RMechDB / PMechDB](https://deeprxn.ics.uci.edu/pmechdb) 是 **CC BY-NC-ND**。它们把每条基元步存成带「箭头码」的平衡 SMIRKS，概念上和本库的 `arrows` 字段几乎一一对应，但 NC 与 ND 两条都挡住了收录，只能自行下载作参考核对。
+- 原子映射模型 [LocalMapper](https://github.com/snu-micc/LocalMapper) 是 **CC BY-NC-SA 4.0**，同样不能用。
+
+**编排顺序。** 映射 → 本库守恒与映射号检查 → 立体检查 → 逐帧电子账 → 出图；pKa、能垒、文献佐证只在出现争议时按需触发，不挡在出图前面。慢的那两类（逆合成、xTB）应做成异步作业，别做成同步阻塞调用，也别让模型对每一步都算一遍。
 
 ---
 
