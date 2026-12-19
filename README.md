@@ -6,15 +6,15 @@
 
 **每一根弯箭头，都要对得上原子账**
 
-单文件离线交互机理页 · 逐原子电子账核验 · ChemDraw 可编辑导出 · 18 工具 MCP 服务器 · Agent Skill
+单文件离线交互机理页 · 逐原子电子账核验 · ChemDraw 可编辑导出 · 19 工具 MCP 服务器 · Agent Skill
 
 **简体中文** · [English](README.en.md)
 
-[![Engine](https://img.shields.io/badge/engine-v2.1.0-9e2f1f)](package.json)
+[![Engine](https://img.shields.io/badge/engine-v2.2.0-9e2f1f)](package.json)
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-9e2f1f)](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20CC%20BY--SA%204.0-9e2f1f)](LICENSING)
 ![Runtime](https://img.shields.io/badge/runtime-Node%20%E2%89%A5%2018%20%7C%20Deno%20%7C%20Browser-9e2f1f)
-[![MCP](https://img.shields.io/badge/MCP-18%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
+[![MCP](https://img.shields.io/badge/MCP-19%20tools%20%2B%203%20prompts-9e2f1f)](mcp/README.md)
 [![ChemDraw](https://img.shields.io/badge/ChemDraw-CDXML%20export%20%2B%20Skill-9e2f1f)](#chemdraw-skill)
 ![Zero Dependencies](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96-0-3a7d5c)
 ![No API Key Needed](https://img.shields.io/badge/API%20key-optional-3a7d5c)
@@ -35,11 +35,11 @@
 
 | 你想怎么用 | 入口 | 需要什么 |
 | --- | --- | --- |
-| **装成桌面 App** | [下载 v2.1.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest)：macOS `.dmg` 或单文件 `.html` | macOS 13+（Apple 芯片与 Intel）；单文件版任何现代浏览器都能开 |
+| **装成桌面 App** | [下载 v2.2.0](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest)：macOS `.dmg` 或单文件 `.html` | macOS 13+（Apple 芯片与 Intel）；单文件版任何现代浏览器都能开 |
 | **直接看反应机理与动画** | [在线专题目录](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/)（[本地索引](index.html)） | 现代浏览器即可，单文件下载后离线可看 |
 | **下载机理矢量图** | [试读 Diels–Alder 第 2 帧](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/topics/diels-alder/?view=nvkchem#s2) | 选择 **NVKChem**，点击 **下载本帧 SVG**。5 个专题共 23 帧，离线可用 |
 | **画结构式、算性质与写机理页** | [结构式与机理工作台](https://felixjiashengfu.github.io/Organic-Chemistry-Reaction/playground/)（[`playground/`](playground/index.html)） | 浏览器本地算 SMILES / TPSA / 官能团 / IR / pKa / Morgan 对比并导出页面 |
-| **接进 AI 智能体协作** | [MCP 服务器（18 工具）](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18（或 Deno / Bun）；可选免 Key 联网查 OPSIN & PubChem |
+| **接进 AI 智能体协作** | [MCP 服务器（19 工具）](mcp/README.md) · [Agent Skill](skills/organic-chemistry-graph/SKILL.md) | Node ≥ 18（或 Deno / Bun）；可选免 Key 联网查 OPSIN & PubChem |
 | **在 ChemDraw 里继续改、出期刊图** | 每个专题的 `.cdxml` · `ochem cdxml` · [ChemDraw Skill](chemdraw/README.zh-cn.md) | 导出零依赖；读回核对、期刊样式、图片识别结构等需要 Python 运行环境（`npm run chemdraw:install`） |
 | **接进命令行或本地脚本** | `ochem` 命令行（[`core/`](core/) 零依赖引擎） | Node ≥ 18；零第三方 npm 运行时依赖 |
 
@@ -107,8 +107,8 @@ v2.0.0 起有独立 App：8 个机理专题、分子工作台、反应与对比�
 
 | 形式 | 在 [Releases](https://github.com/FelixJiashengFu/Organic-Chemistry-Reaction/releases/latest) 下载 | 说明 |
 | --- | --- | --- |
-| **macOS App** | `Organic-Chemistry-Graph-2.1.0-macOS.dmg`（或 `.zip`） | 原生窗口，侧栏透出系统毛玻璃，跟随系统深浅色。菜单与快捷键：⌘1–⌘7 切换页面、⌘, 打开联网与模型设置、⌘K 搜索、⌘O 打开机理规格、⌘+/⌘− 缩放；下载走系统保存面板。通用二进制，macOS 13 及以上 |
-| **单文件 HTML** | `Organic-Chemistry-Graph-2.1.0.html` | 双击用浏览器打开，Windows、Linux、iPad 都能用；可以直接发给同学 |
+| **macOS App** | `Organic-Chemistry-Graph-2.2.0-macOS.dmg`（或 `.zip`） | 原生窗口，侧栏透出系统毛玻璃，跟随系统深浅色。菜单与快捷键：⌘1–⌘7 切换页面、⌘, 打开联网与模型设置、⌘K 搜索、⌘O 打开机理规格、⌘+/⌘− 缩放；下载走系统保存面板。通用二进制，macOS 13 及以上 |
+| **单文件 HTML** | `Organic-Chemistry-Graph-2.2.0.html` | 双击用浏览器打开，Windows、Linux、iPad 都能用；可以直接发给同学 |
 
 App 里能做的事：
 
@@ -294,7 +294,7 @@ flowchart LR
     C --> V{"<b>自动复算核验</b><br/>价键 · 守恒 · 弯箭头电子账"}
     V -- "逐原子匹配通过" --> O1["<b>单文件离线机理页</b><br/>HTML + 自绘 SVG · 紫/青追踪圈"]
     V -- "工作台实时交互" --> O2["<b>Playground & ochem CLI</b><br/>结构绘图 · TPSA/IR/pKa · 导出 SVG"]
-    V -- "智能体调度" --> O3["<b>18 工具 MCP & Agent Skill</b><br/>+ 免 Key OPSIN / PubChem 复算"]
+    V -- "智能体调度" --> O3["<b>19 工具 MCP & Agent Skill</b><br/>+ 免 Key OPSIN / PubChem 复算"]
 ```
 
 <details>

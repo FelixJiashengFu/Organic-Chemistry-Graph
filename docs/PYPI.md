@@ -3,9 +3,9 @@
 **Every curved arrow must balance the atom and electron ledger.**
 **每一根弯箭头，都要对得上原子账。**
 
-A zero-dependency engine that checks organic reaction mechanisms frame by frame (valence, element, charge and electron conservation, and the bond changes each curved arrow implies), draws skeletal structures as SVG, writes self-contained offline mechanism pages and editable ChemDraw CDXML, and serves all of it to AI agents through an MCP server (18 tools, 3 prompts) and an Agent Skill.
+A zero-dependency engine that checks organic reaction mechanisms frame by frame (valence, element, charge and electron conservation, and the bond changes each curved arrow implies), draws skeletal structures as SVG, writes self-contained offline mechanism pages and editable ChemDraw CDXML, and serves all of it to AI agents through an MCP server (19 tools, 3 prompts) and an Agent Skill.
 
-零依赖的有机反应机理引擎：逐帧核对价键，核对元素、电荷与电子守恒，以及每根弯箭头推出的键级变化是否与下一帧一致；把结构式画成 SVG，生成可离线打开的单文件机理页和 ChemDraw 可编辑的 CDXML，并通过 MCP 服务器（18 个工具、3 个提示词）和 Agent Skill 提供给 AI 智能体。
+零依赖的有机反应机理引擎：逐帧核对价键，核对元素、电荷与电子守恒，以及每根弯箭头推出的键级变化是否与下一帧一致；把结构式画成 SVG，生成可离线打开的单文件机理页和 ChemDraw 可编辑的 CDXML，并通过 MCP 服务器（19 个工具、3 个提示词）和 Agent Skill 提供给 AI 智能体。
 
 ![Mechanism studio / 机理工作台](https://raw.githubusercontent.com/FelixJiashengFu/Organic-Chemistry-Reaction/main/docs/assets/app-studio.png)
 
@@ -35,11 +35,16 @@ ochem analyze "COc1ccccc1C(=O)O"            # formula, MW, unsaturation, per-ato
 ochem groups  "CC(=O)Oc1ccccc1C(=O)O"       # functional groups, TPSA, IR bands, pKa ranges
 ochem compare "CCO" "COC"                   # Morgan fingerprint Tanimoto similarity
 ochem check   "CC(=O)O.OCC>>CC(=O)OCC.O"    # element / charge balance
+ochem stereo  "C[C@@H:1](Br)CC.[OH-]>>C[C@H:1](O)CC.[Br-]" --expect inversion   # needs the [rdkit] extra
 ochem render  "CC(=O)O" -o acetic.svg       # skeletal-formula SVG
 ochem verify  spec.json                     # check a whole mechanism, frame by frame
 ochem page    spec.json -o mechanism.html   # single-file offline mechanism page
 ochem cdxml   spec.json -o mechanism.cdxml  # editable ChemDraw file
 ```
+
+`ochem stereo` (and the MCP tool `check_stereochemistry`) compares the stereocentres on both sides of a mapped reaction with RDKit. Install it with `pip install "organic-chemistry-reaction[rdkit]"`; everything else works without it.
+
+`ochem stereo`（以及 MCP 工具 `check_stereochemistry`）用 RDKit 比对带映射号的反应两侧的构型，需要 `pip install "organic-chemistry-reaction[rdkit]"`；其余功能不需要它。
 
 Every command prints JSON (`render` and `frame` print SVG when there is no `-o`). Exit codes: 0 success, 1 usage or input error, 2 verification failed or reaction not conserved (the full JSON report is still printed).
 
